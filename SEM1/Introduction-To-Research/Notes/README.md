@@ -8,10 +8,11 @@
 |:-:|:--|:--|
 | 01 | [Why Research? Course vs Research Degree & the Path to Research](01-Why-Research-and-the-Research-Path.md) | [research methods hands-on](code/01_research_methods_hands_on.ipynb) |
 | 02 | [Assignments Guide & Research Toolkit](02-Assignments-Guide-and-Research-Toolkit.md) | [bibliometrics hands-on](code/02_bibliometrics_hands_on.ipynb) |
+| 03 | [Topic Exploration & Literature Review](03-Topic-Exploration-and-Literature-Review.md) | — |
 
-Note 01 covers research methodology, validity, hypothesis testing and sample size; note 02 covers literature search, bibliometrics, citation, plagiarism and patents. Both have worked examples, 25+ practice problems with full solutions, and case studies.
+Note 01 covers research methodology, validity, hypothesis testing and sample size; note 02 covers literature search, bibliometrics, citation, plagiarism and patents; note 03 covers topic exploration (art & science, four stages, criteria, pitfalls), the bore well analogy, literature review vs critical review, the seven LR steps, and research vs review article structure. All have worked examples and practice problems with full solutions.
 
-**Coming up:** topic exploration & literature review · research gaps & hypotheses · handling results · papers, patents & theses · GenAI for research · research ethics
+**Coming up:** research gaps & hypotheses · handling results · papers, patents & theses · GenAI for research · research ethics
 
 ## Assessment
 
