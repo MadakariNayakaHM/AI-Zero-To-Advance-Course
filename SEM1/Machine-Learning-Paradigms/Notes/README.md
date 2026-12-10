@@ -4,20 +4,20 @@
 
 ## Notes
 
-| # | Topic | Lecture | Notebooks |
+| # | Topic | Lecture | Code |
 |:-:|:--|:--|:--|
 | 01 | [Introduction to ML Paradigms](01-Introduction-to-ML-Paradigms.md) | 1 Oct | [paradigms hands-on](code/01_paradigms_hands_on.ipynb) |
 | 02 | [The ML Pipeline, Hands-On](02-ML-Pipeline-Hands-On.md) | 3 Oct | [class demo](code/02_ml_pipeline_hands_on.ipynb) · [deep dive](code/02_pipeline_deep_dive.ipynb) |
 | 03 | [Regression & Gradient Descent](03-Supervised-Learning-Regression.md) | Week 2 | [basics](code/03_linear_regression.ipynb) · [deep dive](code/03_regression_deep_dive.ipynb) |
 | 04 | [Classification: Logistic Regression & Metrics](04-Supervised-Learning-Classification.md) | 15 Oct | [deep dive](code/04_classification_deep_dive.ipynb) |
-| 05 | [Unsupervised Learning: Clustering, k-Means](05-Unsupervised-Learning-Clustering.md) | 22 Oct | |
-| 06 | [DBSCAN (Density-Based Clustering)](06-Unsupervised-Learning-DBSCAN.md) | 29 Oct | |
-| 07 | [Semi-Supervised Learning](07-Semi-Supervised-Learning.md) | 29 Oct | |
-| 08 | [Active Learning](08-Active-Learning.md) | 9 Nov | |
-| 09 | [Neural Networks, Backprop & Self-Supervised Learning](09-Neural-Networks-and-Self-Supervised-Learning.md) | 9 Nov | |
-| 10 | [Contrastive Learning: SimCLR & NT-Xent](10-Contrastive-Learning.md) | 28 Nov | |
-| 11 | [Transfer Learning: Fine-Tuning, ELMo, ULMFiT](11-Transfer-Learning.md) | 3 Dec | |
-| 12 | [The Transformer Architecture](12-Transformers-Explained.md) | 5 Dec | |
+| 05 | [Unsupervised Learning: Clustering, k-Means](05-Unsupervised-Learning-Clustering.md) | 22 Oct | [figures](code/figures_05.py) |
+| 06 | [DBSCAN (Density-Based Clustering)](06-Unsupervised-Learning-DBSCAN.md) | 29 Oct | [figures](code/figures_06.py) |
+| 07 | [Semi-Supervised Learning](07-Semi-Supervised-Learning.md) | 29 Oct | [figures](code/figures_07.py) |
+| 08 | [Active Learning](08-Active-Learning.md) | 9 Nov | [figures](code/figures_08.py) |
+| 09 | [Neural Networks, Backprop & Self-Supervised Learning](09-Neural-Networks-and-Self-Supervised-Learning.md) | 9 Nov | [figures](code/figures_09.py) |
+| 10 | [Contrastive Learning: SimCLR & NT-Xent](10-Contrastive-Learning.md) | 28 Nov | [figures](code/figures_10.py) |
+| 11 | [Transfer Learning: Fine-Tuning, ELMo, ULMFiT](11-Transfer-Learning.md) | 3 Dec | [figures](code/figures_11.py) |
+| 12 | [The Transformer Architecture](12-Transformers-Explained.md) | 5 Dec | [figures](code/figures_12.py) |
 
 Each note has worked examples, a bank of practice problems with full solutions, and real-world case studies. Notes 05–12 are written for a reader starting from scratch: every idea opens with a plain-language explanation and an analogy before the maths. Their figures come from `code/figures_NN.py`.
 

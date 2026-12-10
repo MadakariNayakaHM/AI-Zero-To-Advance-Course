@@ -4,7 +4,7 @@
 
 ## Notes
 
-| # | Topic | Lectures | Notebook |
+| # | Topic | Lectures | Code |
 |:-:|:--|:--|:--|
 | 01 | [Linear Systems, Determinant & Inverse](01-Linear-Systems-Determinant-Inverse.md) | 16 & 19 Sep | [deep dive](code/01_linear_systems_deep_dive.ipynb) |
 | 02 | [Gaussian Elimination, Row Operations & Rank](02-Gaussian-Elimination-Row-Operations-Rank.md) | 19 & 23 Sep | [deep dive](code/02_elimination_deep_dive.ipynb) |
@@ -14,13 +14,13 @@
 | 06 | [Problem-Solving Session: Complete Solution, Column Space & Rank](06-Problem-Solving-Column-Space-and-Rank.md) | 5 & 7 Oct | [deep dive](code/06_column_space_deep_dive.ipynb) |
 | 07 | [Linear Transformations](07-Linear-Transformations.md) | 7 & 10 Oct | [deep dive](code/07_linear_transformations_deep_dive.ipynb) |
 | 08 | [Dot Product, Projections & Least Squares](08-Dot-Product-Projections-Least-Squares.md) | 10 Oct | [deep dive](code/08_projections_deep_dive.ipynb) |
-| 09 | [Eigenvalues & Eigenvectors](09-Eigenvalues-and-Eigenvectors.md) | 14 Oct | |
-| 10 | [Diagonalization, Symmetric Matrices & Spectral Decomposition](10-Diagonalization-Symmetric-Matrices-Spectral-Decomposition.md) | 17 & 21 Oct | |
-| 11 | [Orthogonal Complements & the Normal Equations](11-Orthogonal-Complements-Normal-Equations.md) | 24 & 28 Oct | |
-| 12 | [Probability Foundations: Sample Spaces, Events & Axioms](12-Probability-Foundations-Sample-Spaces-Axioms.md) | 31 Oct | |
-| 13 | [Conditional Probability, Independence & Bayes' Theorem](13-Conditional-Probability-Independence-Bayes.md) | 11 & 16 Nov | |
-| 14 | [Random Variables, the PMF & Discrete Distributions](14-Random-Variables-PMF-Discrete-Distributions.md) | 21 Nov | |
-| 15 | [Continuous Random Variables: PDF, CDF, Uniform, Exponential, Normal](15-Continuous-Random-Variables-PDF-CDF.md) | 21 & 30 Nov | |
+| 09 | [Eigenvalues & Eigenvectors](09-Eigenvalues-and-Eigenvectors.md) | 14 Oct | [figures](code/figures_09.py) |
+| 10 | [Diagonalization, Symmetric Matrices & Spectral Decomposition](10-Diagonalization-Symmetric-Matrices-Spectral-Decomposition.md) | 17 & 21 Oct | [figures](code/figures_10.py) |
+| 11 | [Orthogonal Complements & the Normal Equations](11-Orthogonal-Complements-Normal-Equations.md) | 24 & 28 Oct | [figures](code/figures_11.py) |
+| 12 | [Probability Foundations: Sample Spaces, Events & Axioms](12-Probability-Foundations-Sample-Spaces-Axioms.md) | 31 Oct | [figures](code/figures_12.py) |
+| 13 | [Conditional Probability, Independence & Bayes' Theorem](13-Conditional-Probability-Independence-Bayes.md) | 11 & 16 Nov | [figures](code/figures_13.py) |
+| 14 | [Random Variables, the PMF & Discrete Distributions](14-Random-Variables-PMF-Discrete-Distributions.md) | 21 Nov | [figures](code/figures_14.py) |
+| 15 | [Continuous Random Variables: PDF, CDF, Uniform, Exponential, Normal](15-Continuous-Random-Variables-PDF-CDF.md) | 21 & 30 Nov | [figures](code/figures_15.py) |
 
 Each note has full proofs, worked examples, a bank of practice problems with full solutions, and real-world case studies. Notes 09–15 are written for a reader starting from scratch: every idea opens with a plain-language explanation and an analogy before the maths. Their figures come from `code/figures_NN.py`.
 

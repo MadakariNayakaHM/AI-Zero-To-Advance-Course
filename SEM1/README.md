@@ -5,6 +5,15 @@
 1. [Introduction to ML Paradigms](Machine-Learning-Paradigms/Notes/01-Introduction-to-ML-Paradigms.md) · [notebook](Machine-Learning-Paradigms/Notes/code/01_paradigms_hands_on.ipynb)
 2. [The ML Pipeline, Hands-On](Machine-Learning-Paradigms/Notes/02-ML-Pipeline-Hands-On.md) · [demo](Machine-Learning-Paradigms/Notes/code/02_ml_pipeline_hands_on.ipynb) · [deep dive](Machine-Learning-Paradigms/Notes/code/02_pipeline_deep_dive.ipynb)
 3. [Regression & Gradient Descent](Machine-Learning-Paradigms/Notes/03-Supervised-Learning-Regression.md) · [basics](Machine-Learning-Paradigms/Notes/code/03_linear_regression.ipynb) · [deep dive](Machine-Learning-Paradigms/Notes/code/03_regression_deep_dive.ipynb)
+4. [Classification: Logistic Regression & Metrics](Machine-Learning-Paradigms/Notes/04-Supervised-Learning-Classification.md) · [notebook](Machine-Learning-Paradigms/Notes/code/04_classification_deep_dive.ipynb)
+5. [Unsupervised Learning: Clustering, k-Means](Machine-Learning-Paradigms/Notes/05-Unsupervised-Learning-Clustering.md) · [figures](Machine-Learning-Paradigms/Notes/code/figures_05.py)
+6. [DBSCAN (Density-Based Clustering)](Machine-Learning-Paradigms/Notes/06-Unsupervised-Learning-DBSCAN.md) · [figures](Machine-Learning-Paradigms/Notes/code/figures_06.py)
+7. [Semi-Supervised Learning](Machine-Learning-Paradigms/Notes/07-Semi-Supervised-Learning.md) · [figures](Machine-Learning-Paradigms/Notes/code/figures_07.py)
+8. [Active Learning](Machine-Learning-Paradigms/Notes/08-Active-Learning.md) · [figures](Machine-Learning-Paradigms/Notes/code/figures_08.py)
+9. [Neural Networks, Backprop & Self-Supervised Learning](Machine-Learning-Paradigms/Notes/09-Neural-Networks-and-Self-Supervised-Learning.md) · [figures](Machine-Learning-Paradigms/Notes/code/figures_09.py)
+10. [Contrastive Learning: SimCLR & NT-Xent](Machine-Learning-Paradigms/Notes/10-Contrastive-Learning.md) · [figures](Machine-Learning-Paradigms/Notes/code/figures_10.py)
+11. [Transfer Learning: Fine-Tuning, ELMo, ULMFiT](Machine-Learning-Paradigms/Notes/11-Transfer-Learning.md) · [figures](Machine-Learning-Paradigms/Notes/code/figures_11.py)
+12. [The Transformer Architecture](Machine-Learning-Paradigms/Notes/12-Transformers-Explained.md) · [figures](Machine-Learning-Paradigms/Notes/code/figures_12.py)
 
 ## Applied Mathematics for DS & AI
 
@@ -16,8 +25,15 @@
 6. [Problem-Solving Session: Complete Solution, Column Space & Rank](Applied-Math-For-AI-DS/Notes/06-Problem-Solving-Column-Space-and-Rank.md) · [notebook](Applied-Math-For-AI-DS/Notes/code/06_column_space_deep_dive.ipynb)
 7. [Linear Transformations](Applied-Math-For-AI-DS/Notes/07-Linear-Transformations.md) · [notebook](Applied-Math-For-AI-DS/Notes/code/07_linear_transformations_deep_dive.ipynb)
 8. [Dot Product, Projections & Least Squares](Applied-Math-For-AI-DS/Notes/08-Dot-Product-Projections-Least-Squares.md) · [notebook](Applied-Math-For-AI-DS/Notes/code/08_projections_deep_dive.ipynb)
+9. [Eigenvalues & Eigenvectors](Applied-Math-For-AI-DS/Notes/09-Eigenvalues-and-Eigenvectors.md) · [figures](Applied-Math-For-AI-DS/Notes/code/figures_09.py)
+10. [Diagonalization, Symmetric Matrices & Spectral Decomposition](Applied-Math-For-AI-DS/Notes/10-Diagonalization-Symmetric-Matrices-Spectral-Decomposition.md) · [figures](Applied-Math-For-AI-DS/Notes/code/figures_10.py)
+11. [Orthogonal Complements & the Normal Equations](Applied-Math-For-AI-DS/Notes/11-Orthogonal-Complements-Normal-Equations.md) · [figures](Applied-Math-For-AI-DS/Notes/code/figures_11.py)
+12. [Probability Foundations: Sample Spaces, Events & Axioms](Applied-Math-For-AI-DS/Notes/12-Probability-Foundations-Sample-Spaces-Axioms.md) · [figures](Applied-Math-For-AI-DS/Notes/code/figures_12.py)
+13. [Conditional Probability, Independence & Bayes' Theorem](Applied-Math-For-AI-DS/Notes/13-Conditional-Probability-Independence-Bayes.md) · [figures](Applied-Math-For-AI-DS/Notes/code/figures_13.py)
+14. [Random Variables, the PMF & Discrete Distributions](Applied-Math-For-AI-DS/Notes/14-Random-Variables-PMF-Discrete-Distributions.md) · [figures](Applied-Math-For-AI-DS/Notes/code/figures_14.py)
+15. [Continuous Random Variables: PDF, CDF, Uniform, Exponential, Normal](Applied-Math-For-AI-DS/Notes/15-Continuous-Random-Variables-PDF-CDF.md) · [figures](Applied-Math-For-AI-DS/Notes/code/figures_15.py)
 
-Class examples: [linear algebra, part 1](Applied-Math-For-AI-DS/Notes/code/linear_algebra_part1.ipynb) · Source: [handwritten lecture notes, typed](Applied-Math-For-AI-DS/Notes/00-Handwritten-Notes-Transcribed.md)
+Class examples: [linear algebra, part 1](Applied-Math-For-AI-DS/Notes/code/linear_algebra_part1.ipynb) · Sources, typed from the handwritten lecture notes: [linear algebra](Applied-Math-For-AI-DS/Notes/00-Handwritten-Notes-Transcribed.md) · [probability & random variables](Applied-Math-For-AI-DS/Notes/00b-Probability-Handwritten-Notes-Transcribed.md)
 
 ## Introduction to Generative AI
 
