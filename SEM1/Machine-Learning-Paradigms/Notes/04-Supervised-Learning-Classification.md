@@ -38,7 +38,7 @@
 20. [Class Imbalance in Practice](#20-class-imbalance-in-practice-)
 21. [Slide Corrections](#21--slide-corrections)
 22. [Real-World Case Studies](#22-real-world-case-studies-)
-23. [Common Confusions](#23--common-confusions)
+23. [Common Confusions](#23-️-common-confusions)
 24. [Exam / Interview Questions](#24--exam--interview-questions)
 25. [Practice Problems](#25--practice-problems)
 26. [Cheat Sheet](#26--cheat-sheet)

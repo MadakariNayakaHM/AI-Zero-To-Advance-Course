@@ -14,7 +14,7 @@
 >
 > **Difficulty tags:** 🟢 core / on the slides · 🟡 needs practice / exam-standard · 🔴 beyond the slides
 >
-> ⚠️ **Important:** the deck's worked k-means example stops one step too early and gets the final answer wrong (point A8 should move clusters in iteration 2). Several distances and all three silhouette scores on the slides are also off. Section 9 does the example correctly; [Section 14](#14--slide-corrections) lists every correction (with slide numbers).
+> ⚠️ **Important:** the deck's worked k-means example stops one step too early and gets the final answer wrong (point A8 should move clusters in iteration 2). Several distances and all three silhouette scores on the slides are also off. Section 9 does the example correctly; [Section 14](#14-️-slide-corrections) lists every correction (with slide numbers).
 
 ---
 
@@ -33,7 +33,7 @@
 11. [Choosing K: The Silhouette Score](#11-choosing-k-the-silhouette-score-)
 12. [When k-Means Goes Wrong (and Fixes)](#12-when-k-means-goes-wrong-and-fixes-)
 13. [Back to the Reviews: Clustering Text in Practice](#13-back-to-the-reviews-clustering-text-in-practice-)
-14. [Slide Corrections](#14--slide-corrections)
+14. [Slide Corrections](#14-️-slide-corrections)
 15. [Real-World Case Studies](#15-real-world-case-studies-)
 16. [Common Confusions](#16--common-confusions)
 17. [Exam / Interview Questions](#17--exam--interview-questions)

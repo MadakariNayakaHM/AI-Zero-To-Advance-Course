@@ -1,8 +1,8 @@
-# Handwritten Lecture Notes: Typed Transcription (pp. 1–81)
+# Handwritten Lecture Notes: Typed Transcription (pp. 1–124)
 
-> Faithful transcription of `Class-PPT/Lecture notes till 10th October.pdf` (16 Sep – 10 Oct 2026) into Markdown + LaTeX, so it can be searched and copied. Pages 1–55 are identical to the earlier `Lecture notes till 3rd October.pdf`.
+> Faithful transcription of `Class-PPT/Complete LA.pdf` (16 Sep – 28 Oct 2026, 124 pages) into Markdown + LaTeX, so it can be searched and copied. Pages 1–81 were first transcribed from the earlier `Lecture notes till 10th October.pdf` (16 Sep – 10 Oct; its pages 1–55 are identical to `Lecture notes till 3rd October.pdf`); those pages are the same in `Complete LA.pdf`. Pages 82–124 (14 Oct – 28 Oct: eigenvalues & eigenvectors, diagonalization, real symmetric matrices, orthogonal complements, least squares) were added from `Complete LA.pdf`.
 >
-> Content is kept as written. `[CHECK: …]` marks a suspected slip in the original; each one is discussed in the topic notes: pp. 1–55 in notes 01–05; pp. 56–81 in notes 06 (5 Oct problem-solving session, column space & rank), 07 (linear transformations) and 08 (dot product, projections & least squares).
+> Content is kept as written. `[CHECK: …]` marks a suspected slip in the original; each one is discussed in the topic notes: pp. 1–55 in notes 01–05; pp. 56–81 in notes 06 (5 Oct problem-solving session, column space & rank), 07 (linear transformations) and 08 (dot product, projections & least squares). pp. 82–124 in notes 09 (14 Oct, eigenvalues & eigenvectors, pp. 82–89), 10 (17 & 21 Oct, diagonalization, symmetric matrices, spectral decomposition, pp. 90–103) and 11 (24 & 28 Oct, orthogonal complements & normal equations, pp. 104–124); the `[CHECK: …]` items on these pages also give the corrected value in place.
 >
 > The study notes are in [README.md](README.md). This file is the raw source.
 
@@ -2086,5 +2086,899 @@ $`y = X\beta \qquad \beta = \begin{pmatrix}m\\c\end{pmatrix}`$ or $`\begin{pmatr
 [CHECK: the pseudo-inverse is the whole matrix $`(X^\top X)^{-1}X^\top`$ (the Moore–Penrose inverse $`X^+`$ when $`X`$ has independent columns), not just $`(X^\top X)^{-1}`$. The note $`v(v^\top v)^{-1}v^\top`$ is the same projection matrix as $`\frac{vv^\top}{v^\top v}`$, written so that it generalises to $`X(X^\top X)^{-1}X^\top`$.]
 
 **eigenvalues & eigenvectors** (next topic)
+
+---
+
+## Page 82
+
+**14.10.2026.**
+
+**Ex 1:** *Find the matrix $`P`$ that projects every vector in the direction of $`\vec{u} = \begin{pmatrix}3\\4\\5\end{pmatrix}`$.*
+
+**Soln:**
+
+```math
+P = \frac{uu^\top}{u^\top u} = \frac{\begin{pmatrix}3\\4\\5\end{pmatrix}\begin{pmatrix}3&4&5\end{pmatrix}}{\begin{pmatrix}3&4&5\end{pmatrix}\begin{pmatrix}3\\4\\5\end{pmatrix}}
+= \frac{\begin{pmatrix}9&12&15\\12&16&20\\15&20&25\end{pmatrix}}{50}
+```
+
+(In green:)
+
+```math
+P \Rightarrow \frac{1}{50}\begin{pmatrix}9&12&15\\12&16&20\\15&20&25\end{pmatrix}
+```
+
+## Page 83
+
+```math
+M(M(M\vec{x})) = \lambda(\lambda(\lambda\vec{x}))
+```
+
+```math
+M\vec{x} = \lambda\vec{x} \qquad A^{n\times n}\vec{x} = \lambda\vec{x}
+```
+
+(Right side:) $`\dfrac{d}{dx}e^{ax} = ae^{ax}.`$ $`\qquad e^{ax} \to \boxed{\tfrac{d}{dx}} \to ae^{ax} \qquad x^2 \to \boxed{\tfrac{d}{dx}} \to 2x`$
+
+$`A = \begin{bmatrix}2&1\\1&2\end{bmatrix}, \quad \vec{x} = \begin{bmatrix}x_1\\x_2\end{bmatrix}, \quad A\vec{x}: \quad \begin{bmatrix}2&1\\1&2\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}`$
+
+(Colour-coded list of test vectors, right:) $`\vec{x} = \begin{pmatrix}1\\0\end{pmatrix}`$ (red), $`\begin{pmatrix}0\\1\end{pmatrix}`$ (yellow), $`\begin{pmatrix}1\\2\end{pmatrix}`$ (purple), $`\begin{pmatrix}1\\1\end{pmatrix}`$ (green), $`\begin{pmatrix}1\\-1\end{pmatrix}`$ (blue); the first three are marked with arrows.
+
+*[Figure: axes $`x_1`$ (0–6) and $`x_2`$ (0–5). Each test vector is drawn with its image under $`A`$: red $`(1,0) \to (2,1)`$; yellow $`(0,1) \to (1,2)`$ (purple arrow); purple $`(1,2) \to (4,5)`$; green $`(1,1) \to (3,3)`$, labelled "$`3\begin{pmatrix}1\\1\end{pmatrix}`$"; blue $`(1,-1) \to (1,-1)`$, labelled "$`1\begin{pmatrix}1\\-1\end{pmatrix}`$". All arrows ticked. Only $`(1,1)`$ and $`(1,-1)`$ keep their direction.]*
+
+## Page 84
+
+*For a linear Transf $`T`$, represented by $`A`$, mapping from $`\mathbb{R}^n`$ to $`\mathbb{R}^n`$, there may be some vectors who do not undergo direction change upon on the action of $`T`$ ($`A`$), but they get scaled.* Such vectors are called as **eigenvectors** & the scalar associated is called the **eigenvalue**.
+
+(In purple:) **Mathematically** $`A\vec{x} = \lambda\vec{x} \qquad \vec{x}`$: eigenvector associated with the eigenval $`\lambda`$.
+
+We want a non-zero vector $`\vec{x}`$ s.t
+
+```math
+\begin{aligned}
+A\vec{x} &= \lambda\vec{x} \\
+= A\vec{x} - \lambda\vec{x} &= \vec{0}
+\end{aligned}
+```
+
+## Page 85
+
+```math
+\begin{aligned}
+&A\vec{x} - \lambda I\vec{x} = \vec{0} \\
+\Rightarrow\ &(A - \lambda I)\vec{x} = \vec{0} \\
+\Rightarrow\ &\det(A - \lambda I) = 0 \;\rightarrow\; \text{Characteristic eqn. of } A.
+\end{aligned}
+```
+
+(In blue, right:) *We want soln to homogeneous sys. of eqn $`(A - \lambda I)\vec{x} = \vec{0}`$*
+
+$`\det(A - \lambda I) \Rightarrow`$ **Characteristic polynomial.**
+
+(In purple:)
+
+```math
+A = \begin{bmatrix}2&1\\1&2\end{bmatrix} \qquad
+A - \lambda I = \begin{bmatrix}2&1\\1&2\end{bmatrix} - \lambda\begin{bmatrix}1&0\\0&1\end{bmatrix}
+```
+
+```math
+A - \lambda I = \begin{pmatrix}2-\lambda & 1\\ 1 & 2-\lambda\end{pmatrix}
+```
+
+```math
+\det(A - \lambda I) = (2-\lambda)^2 - 1 = \lambda^2 - 4\lambda + 3 = 0. \qquad \lambda_1 = 3 \quad \lambda_2 = 1
+```
+
+(In green:) *Eigenvalues of $`A`$ are the roots of the characteristic equation.*
+
+## Page 86
+
+To find the eigenvector
+
+```math
+(A - 3I)\vec{x} = \vec{0} \;\Rightarrow\; \begin{pmatrix}2-3 & 1\\ 1 & 2-3\end{pmatrix}\begin{pmatrix}x_1\\x_2\end{pmatrix} = \begin{pmatrix}0\\0\end{pmatrix}
+```
+
+```math
+\Rightarrow \begin{pmatrix}-1 & 1\\ 1 & -1\end{pmatrix}\begin{pmatrix}x_1\\x_2\end{pmatrix} = \begin{pmatrix}0\\0\end{pmatrix}
+```
+
+```math
+\Rightarrow \begin{aligned} -x_1 + x_2 &= 0 \\ x_1 - x_2 &= 0 \end{aligned} \;\Rightarrow\; x_1 = x_2
+```
+
+If $`x_1 = k;\ x_2 = k.`$
+
+```math
+\text{ev} = \begin{pmatrix}k\\k\end{pmatrix} = \left\{ k\begin{pmatrix}1\\1\end{pmatrix} \right\}
+```
+
+(In green:) $`(A - 1I)\vec{x} = 0 \qquad \vec{x} = ? \qquad`$ **HW**
+
+(In blue:) **Observe:** $`*`$ Product of the eigenvalues $`=`$ Det of $`A`$.
+(In purple:) $`*`$ Sum of the eigenval $`=`$ Sum of diagonal elements of $`A`$ $`=`$ **TRACE** $`(A)`$.
+
+## Page 87
+
+(In yellow:) **Ex: 1.** $`A = \begin{bmatrix}2&1\\1&2\end{bmatrix} \qquad \lambda_1 = 3,\ \begin{pmatrix}1\\1\end{pmatrix} \qquad \lambda_2 = 1,\ \begin{pmatrix}1\\-1\end{pmatrix}.`$
+
+**Ex: 2** $`A = \begin{bmatrix}1&1\\0&1\end{bmatrix}`$ (**Shear**) $`\qquad \lambda_1 = 1\ \begin{pmatrix}1\\0\end{pmatrix}. \qquad \lambda_2 = 1\ \begin{pmatrix}1\\0\end{pmatrix}.`$
+
+$`\lambda^2 - 2\lambda + 1 = 0 \quad (\lambda - 1)^2 \Rightarrow \lambda = 1, 1.`$
+
+(In blue:) *Deficient because it has one eigenvector only.*
+
+(In pink:) **Ex 3:** $`A = \begin{bmatrix}0&-1\\1&0\end{bmatrix} \qquad \lambda_1 = i \qquad \lambda_2 = -i`$
+$`\qquad \lambda^2 + 1 = 0`$
+
+(Purple label pointing at $`A`$:) Rot$`^n`$ by $`90^\circ`$ CCW
+
+(In green:)
+
+```math
+\begin{bmatrix}0&-1\\1&0\end{bmatrix}\begin{bmatrix}1\\0\end{bmatrix} = \begin{bmatrix}0\\1\end{bmatrix}
+\qquad
+\begin{bmatrix}0&-1\\1&0\end{bmatrix}\begin{bmatrix}0\\1\end{bmatrix} = \begin{bmatrix}-1\\0\end{bmatrix}
+```
+
+(In purple:) *Rotation transform$`^n`$ in 2D do not have real eigenvect.*
+
+## Page 88
+
+**Can the Rotation transf in 3D have real eigenvector?**
+
+```math
+R_{\theta,xy} = \begin{bmatrix}\cos\theta & -\sin\theta & 0\\ \sin\theta & \cos\theta & 0\\ 0 & 0 & 1\end{bmatrix} \Rightarrow \text{ev} = \begin{pmatrix}0\\0\\1\end{pmatrix}
+```
+
+```math
+R_{\theta,yz} = \begin{bmatrix}1 & 0 & 0\\ 0 & \cos\theta & -\sin\theta\\ 0 & \sin\theta & \cos\theta\end{bmatrix} \qquad \text{ev} = \begin{pmatrix}1\\0\\0\end{pmatrix}
+```
+
+```math
+R_{\theta,xz} = \begin{bmatrix}\cos\theta & 0 & -\sin\theta\\ 0 & 1 & 0\\ \sin\theta & 0 & \cos\theta\end{bmatrix} \qquad \text{ev} = \begin{pmatrix}0\\1\\0\end{pmatrix}.
+```
+
+(In green:) **Degree of Char eqn:** Cubic eqn $`\rightarrow`$ *Guaranteed to have atleast one real root & hence at least one real eigenvector*
+
+## Page 89
+
+(All in green.) **$`9\times 9`$ Sudoku**
+
+*[Figure: a large $`9\times 9`$ matrix (entries $`1 \dots 9`$ along the top row, the other rows drawn as lines) multiplied by a $`9\times 1`$ column of ones; the result is a column of $`45`$s, written as $`= 45`$ times a $`9\times 1`$ column of ones. So the all-ones vector is an eigenvector of a solved Sudoku grid with eigenvalue $`45`$.]*
+
+$`x_1 + x_2 + x_3 = x_1(1) + x_2(1) + x_3(1)`$
+
+---
+
+## Page 90
+
+**17.10.2026.**
+
+Let $`A^{n\times n}`$ matrix with $`\lambda_1, \lambda_2 \dots \lambda_n`$ ($`n`$ eigenval) and
+
+```math
+\vec{u}_1 = \begin{pmatrix}u_{11}\\u_{21}\\ \vdots\\ u_{n1}\end{pmatrix} \quad \dots \quad \vec{u}_n = \begin{pmatrix}u_{1n}\\u_{2n}\\ \vdots\\ u_{nn}\end{pmatrix}
+```
+
+(In green:) *be the corresponding eigenvectors.* $`\quad Au_1 = \lambda_1 u_1,\ Au_2 = \lambda_2 u_2 \ \dots\ Au_n = \lambda_n u_n`$
+
+Construct
+
+```math
+P = \begin{bmatrix}u_1 & u_2 & \dots & u_n\end{bmatrix} \Rightarrow P = \begin{bmatrix}u_{11} & u_{12} & \dots & u_{1n}\\ \vdots & \vdots & & \vdots\\ u_{n1} & u_{n2} & & u_{nn}\end{bmatrix}^{n\times n}
+```
+
+```math
+\begin{aligned}
+AP = A\begin{bmatrix}u_1 & u_2 & \dots & u_n\end{bmatrix} &= \begin{bmatrix}\lambda_1u_1 & \lambda_2u_2 & \dots & \lambda_nu_n\end{bmatrix} \\
+&= \begin{bmatrix}u_1 & u_2 & \dots & u_n\end{bmatrix}\begin{bmatrix}\lambda_1 & 0 & 0 \dots & 0\\ 0 & \lambda_2 & & \\ 0 & & \lambda_3 & \\ 0 & 0 & 0 & \lambda_n\end{bmatrix}
+\end{aligned}
+```
+
+$`AP = PD.`$
+
+```math
+\Rightarrow P^{-1}AP = (\underbrace{P^{-1}P}_{I})D \Rightarrow P^{-1}AP = D \Rightarrow \boxed{D = P^{-1}AP}
+```
+
+(In red, under the box:) **Diagonaliz$`^n`$ of $`A`$.**
+
+(In orange:)
+
+```math
+\begin{aligned}
+AP &= PD \\
+\Rightarrow A\underbrace{PP^{-1}}_{} &= PDP^{-1} \Rightarrow \boxed{A = PDP^{-1}}
+\end{aligned}
+```
+
+[CHECK: $`P^{-1}`$ exists only if the $`n`$ eigenvectors are linearly independent. The shear $`\begin{bmatrix}1&1\\0&1\end{bmatrix}`$ (p. 87) has only one independent eigenvector, so it cannot be diagonalized this way.]
+
+## Page 91
+
+```math
+\begin{aligned}
+A &= PDP^{-1} \\
+\Rightarrow A^2 &= A\cdot A = PDP^{-1}PDP^{-1} = PD^2P^{-1} \\
+A^3 &= PD^2P^{-1}PDP^{-1} = PD^3P^{-1}
+\end{aligned}
+```
+
+(Boxed, orange:) $`\Rightarrow \boxed{A^n = PD^nP^{-1}}`$
+
+(In orange:) *$`D`$: Diagonal elements are eigenval. All other elements are 0.*
+
+(In green:)
+
+```math
+A^{-1} = (PDP^{-1})^{-1} = (P^{-1})^{-1}D^{-1}(P)^{-1}
+```
+
+$`\boxed{A^{-1} = PD^{-1}P^{-1}}`$ **Inverse of a matrix**
+
+[CHECK: $`D^{-1}`$ (and so $`A^{-1}`$) exists only if no eigenvalue is $`0`$.]
+
+(In orange:) **Diagonalization of $`A \Rightarrow`$ Decorrelation of features.** *How?*
+
+## Page 92
+
+**17.10.2026.**
+
+(In yellow:) $`*`$ Find the matrix that projects every vector in 2D onto the vector a) $`\vec{u} = \begin{pmatrix}1\\0\end{pmatrix}`$ b) $`\vec{v} = \begin{pmatrix}1\\1\end{pmatrix}`$.
+
+a) $`\rightarrow \begin{pmatrix}1&0\\0&0\end{pmatrix}`$ (green) $`\qquad`$ b) $`\rightarrow \dfrac{\begin{pmatrix}1&1\\1&1\end{pmatrix}}{2}`$ (red)
+
+(In purple:) $`*`$ **Real Symmetric Matrices.**
+
+A matrix $`A`$ is symmetric if $`A^\top = A`$.
+
+Ex: $`A = \begin{bmatrix}2&1\\1&2\end{bmatrix} \Rightarrow`$ RSM, eigenvalues: 3, 1
+
+$`A^2 = A\cdot A = A^\top A`$
+
+(In orange:) Ex: $`A = \begin{bmatrix}1&0\\0&0\end{bmatrix} \Rightarrow`$ RSM. ; eigenvalues: 1, 0.
+*Projection Matrix onto $`\begin{pmatrix}1\\0\end{pmatrix} \Rightarrow x_1`$-axis.*
+
+## Page 93
+
+Ex: $`A = \begin{bmatrix}0&-1\\1&0\end{bmatrix}`$ Not a Symm matrix; eigval: $`\pm i`$.
+
+(In blue:) $`*`$ *The eigenvalues of a real symmetric matrix are* **ALWAYS REAL** (red).
+
+| | |
+|---|---|
+| $`*\ A = \begin{bmatrix}2&1\\1&2\end{bmatrix} \quad \lambda_1 = 3 \quad \lambda_2 = 1`$ | $`A = \begin{bmatrix}1&0\\0&0\end{bmatrix} \quad \lambda_1 = 1,\ \lambda_2 = 0`$ |
+| $`\lambda_1 = 3 \Rightarrow`$ evector $`\vec{u}`$: $`\begin{pmatrix}1\\1\end{pmatrix}`$ | $`\lambda_1 = 1 \quad \vec{u}`$ (evec1) $`= \begin{pmatrix}1\\0\end{pmatrix}`$ |
+| $`\lambda_2 = 1 \Rightarrow`$ evector $`\vec{v}`$: $`\begin{pmatrix}1\\-1\end{pmatrix}`$ | $`\lambda_2 = 0 \quad \vec{v}`$ (eigvect2) $`= \begin{bmatrix}0\\1\end{bmatrix}`$ |
+| $`\vec{u}\cdot\vec{v} = 0`$ | $`\vec{u}\cdot\vec{v} = 0`$ |
+
+(Boxed, green:) *The eigenvectors corresponding to distinct eigenvalues of a RSM are always* **ORTHOGONAL** *to each other.*
+
+## Page 94
+
+$`*`$ **Proof:** $`A^{2\times 2}`$ RSM with eigenvals $`\lambda_1 \ne \lambda_2`$, and their respective eigenvectors are $`\vec{u}`$ & $`\vec{v}`$. $`\quad A^\top = A.`$
+
+$`A\vec{u} = \lambda_1\vec{u} \qquad A\vec{v} = \lambda_2\vec{v}. \qquad\qquad (AB)^\top = (B^\top A^\top)`$
+
+(In purple:) $`A\vec{u} = \lambda_1\vec{u} \quad \rightarrow (1)`$
+*Take dot product with $`\vec{v}`$ on both sides*
+
+$`\vec{v}\cdot(A\vec{u}) = \vec{v}\cdot(\lambda_1\vec{u}) \qquad\qquad \vec{x}\cdot\vec{y} = x^\top y = y^\top x`$
+
+```math
+\begin{aligned}
+\Rightarrow\ v^\top(A\vec{u}) &= v^\top\lambda_1\vec{u} \\
+\Rightarrow\ v^\top A^\top\vec{u} &= \lambda_1 v^\top u. && (\text{Since } A^\top = A). \\
+= (Av)^\top\vec{u} &= \lambda_1 v^\top u. && (\because v^\top A^\top = (Av)^\top). \\
+(\lambda_2 v)^\top u &= \lambda_1 v^\top u. && (\because A\vec{v} = \lambda_2\vec{v}) \\
+= \lambda_2(v^\top u) &= \lambda_1(v^\top u).
+\end{aligned}
+```
+
+(The last two lines are in red.)
+
+## Page 95
+
+```math
+\begin{aligned}
+\Rightarrow\ (\lambda_2 - \lambda_1)(v^\top u) &= 0 \qquad (\text{Scalar}) \\
+(\lambda_2 \ne \lambda_1) \Rightarrow v^\top u = 0 &= \vec{v}\cdot\vec{u} = 0 \Rightarrow \vec{v}\ \&\ \vec{u} \text{ are orthogonal.}
+\end{aligned}
+```
+
+$`*`$ Let $`A`$ be a real symmetric matrix of size 2
+
+$`A`$: $`2\times 2`$ RSM. Let $`\vec{x} = \begin{pmatrix}x_1\\x_2\end{pmatrix} \qquad A = \begin{bmatrix}a&b\\b&c\end{bmatrix}`$
+
+**Quadratic form** $`\rightarrow x^\top Ax \Rightarrow`$
+
+```math
+(x_1\ \ x_2)\begin{pmatrix}a&b\\b&c\end{pmatrix}\begin{pmatrix}x_1\\x_2\end{pmatrix} = ax_1^2 + 2bx_1x_2 + cx_2^2 \;\rightarrow
+```
+
+Suppose $`\lambda_1`$ & $`\lambda_2`$ (eigenval) of $`A`$ are both positive:
+
+Look at $`x^\top Ax`$
+
+## Page 96
+
+| $`\lambda_1`$ | $`\lambda_2`$ | RSM. |
+|---|---|---|
+| $`+`$ | $`+`$ | (yellow) **Positive definite** $`\Rightarrow x^\top Ax > 0`$ forall $`x_1, x_2`$ |
+| $`+`$ | $`-`$ | (blue, brace over these two rows) **Matrix is indefinite.** |
+| $`-`$ | $`+`$ | |
+| $`-`$ | $`-`$ | (yellow) **Negative definite** $`\Rightarrow x^\top Ax < 0`$ for all $`x_1, x_2`$ |
+| $`0`$ | $`>0`$ | (blue, brace over these two rows) $`\lambda_i \ge 0 \Rightarrow`$ **Positive Semidefinite.** |
+| $`>0`$ | $`0`$ | |
+| $`0`$ | $`<0`$ | (red, brace over these two rows) $`\lambda_i \le 0 \Rightarrow`$ **Negative Semidefinite.** |
+| $`<0`$ | $`0`$ | |
+
+[CHECK: "for all $`x_1, x_2`$" should be "for all $`\vec{x} \ne \vec{0}`$": at $`\vec{x} = \vec{0}`$, $`x^\top Ax = 0`$.]
+
+$`*`$ Let $`A`$ be a RSM of $`2\times 2`$ size, let $`(\lambda_1, \vec{u})`$ and $`(\lambda_2, \vec{v})`$ be the (eigenvalue, eigenvector pair) & $`\lambda_1 \ne \lambda_2`$ (Distinct eigen values).
+
+(In purple:) **Q:** Let $`A\vec{x} = \vec{b}, \quad A = 2\times 2`$ RSM, $`\vec{x} = \begin{pmatrix}x_1\\x_2\end{pmatrix} \quad \vec{b} = \begin{pmatrix}b_1\\b_2\end{pmatrix}`$
+
+(In orange:) *How does $`A`$ transform $`\vec{x}`$ to $`\vec{b}`$?* (or)
+
+## Page 97
+
+(In green:) *What is the effect of $`A`$ on $`\vec{x}`$ that results in $`\vec{b}`$?*
+
+Ex: $`A = \begin{bmatrix}2&1\\1&2\end{bmatrix} \qquad \vec{x} = \begin{pmatrix}2\\3\end{pmatrix}`$
+
+```math
+A\vec{x} = \begin{pmatrix}2&1\\1&2\end{pmatrix}\begin{pmatrix}2\\3\end{pmatrix} = \begin{pmatrix}7\\8\end{pmatrix}
+```
+
+**Q:** What did $`A`$ do to $`\begin{pmatrix}2\\3\end{pmatrix}`$ that resulted in $`\begin{pmatrix}7\\8\end{pmatrix}`$?
+
+(In purple:) *We can express the RSM as* $`A = PDP^{-1}`$ $`\qquad P`$: Matrix with Eigenvectors of $`A`$.
+
+---
+
+## Page 98
+
+**21.10.2026.**
+
+$`*`$ Let $`A^{2\times 2}`$ be a real symmetric matrix with eigenvalues $`\lambda_1`$ and associated eigenvector $`\vec{u} = \begin{pmatrix}u_1\\u_2\end{pmatrix}`$ and $`\lambda_2`$ with $`\vec{v} = \begin{pmatrix}v_1\\v_2\end{pmatrix}`$ be the eigenvector. Let $`\lambda_1 \ne \lambda_2`$
+
+(In green:) $`\Rightarrow`$ *Recall, the eig.vec. corresp. to distinct eigenval. of a RSM are orthogonal to each other.*
+
+(In yellow:) Let $`P = \begin{bmatrix}u_1 & v_1\\ u_2 & v_2\end{bmatrix} \Rightarrow`$ *Col. of $`P`$ are the eigenvectors of $`A`$.*
+
+```math
+\Rightarrow P^\top P: \begin{bmatrix}u_1 & u_2\\ v_1 & v_2\end{bmatrix}\begin{bmatrix}u_1 & v_1\\ u_2 & v_2\end{bmatrix} = \begin{bmatrix}u_1^2 + u_2^2 & u_1v_1 + u_2v_2\\ u_1v_1 + u_2v_2 & v_1^2 + v_2^2\end{bmatrix}
+```
+
+## Page 99
+
+```math
+= \begin{bmatrix}\|\vec{u}\|^2 & \vec{u}\cdot\vec{v}\\ \vec{u}\cdot\vec{v} & \|\vec{v}\|^2\end{bmatrix}
+= \begin{bmatrix}\|u\|^2 & 0\\ 0 & \|v\|^2\end{bmatrix}
+```
+
+*[Figure, right: axes with $`\vec{u} = \begin{pmatrix}u_1\\u_2\end{pmatrix}`$ drawn in white, its length marked $`\sqrt{u_1^2 + u_2^2}`$ along it and its components $`u_1`$, $`u_2`$ marked on the axes; $`\vec{v} = \begin{pmatrix}v_1\\v_2\end{pmatrix}`$ in purple at a smaller angle, with $`v_1`$ marked along the $`x`$-axis, $`v_2`$ as the vertical drop, and its length labelled $`\sqrt{v_1^2 + v_1^2}`$.]*
+
+[CHECK: the length of $`\vec{v}`$ is $`\sqrt{v_1^2 + v_2^2}`$, not $`\sqrt{v_1^2 + v_1^2}`$.]
+
+(In yellow:) *Scaling by the lengths of $`\vec{u}`$ & $`\vec{v}`$, we get unit vectors*
+
+```math
+P^\top P. \Rightarrow \begin{bmatrix}1 & 0\\ 0 & 1\end{bmatrix} = I
+```
+
+(In green:) $`\Rightarrow`$ *Since $`P`$ is an orthogonal matrix with columns as the orthogonal eigenvectors of RSM $`A`$, with distinct eigenvalues.* (Refer Lect. 2 or 3.)
+
+We have $`P^{-1} = P^\top \Rightarrow P^\top P = I.`$
+
+## Page 100
+
+Let $`\vec{x} = \begin{pmatrix}x_1\\x_2\end{pmatrix}`$. We want to study the effect of $`A`$ on $`\vec{x}`$, where $`A`$ is RSM with distinct eigenvalues
+
+```math
+A = \begin{bmatrix}a_{11} & a_{12}\\ a_{12} & a_{22}\end{bmatrix}
+```
+
+(In pink:)
+
+```math
+\begin{aligned}
+A\vec{x} &= PDP^{-1}\vec{x} \qquad P = \begin{bmatrix}u_1 & v_1\\ u_2 & v_2\end{bmatrix} \quad D = \begin{bmatrix}\lambda_1 & 0\\ 0 & \lambda_2\end{bmatrix} \\
+&= PDP^\top\vec{x} \qquad (\text{RSM}, \lambda_1 \ne \lambda_2,\ u \perp v,\ P^{-1} = P^\top). \quad P^{-1}: \text{Inv. of } P. \\
+&= \begin{bmatrix}u_1 & v_1\\ u_2 & v_2\end{bmatrix}\begin{bmatrix}\lambda_1 & 0\\ 0 & \lambda_2\end{bmatrix}\begin{bmatrix}u_1 & u_2\\ v_1 & v_2\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix} \\
+\Rightarrow\ &\begin{bmatrix}\vec{u} & \vec{v}\end{bmatrix}\begin{bmatrix}\lambda_1 & 0\\ 0 & \lambda_2\end{bmatrix}\begin{bmatrix}u^\top\\ v^\top\end{bmatrix}\vec{x}
+\end{aligned}
+```
+
+## Page 101
+
+```math
+\begin{aligned}
+\Rightarrow\ &\begin{bmatrix}\vec{u} & \vec{v}\end{bmatrix}\begin{bmatrix}\lambda_1 & 0\\ 0 & \lambda_2\end{bmatrix}\begin{bmatrix}u^\top x\\ v^\top x\end{bmatrix} \\
+\Rightarrow\ &\begin{bmatrix}\vec{u} & \vec{v}\end{bmatrix}\begin{bmatrix}\lambda_1 u^\top x\\ \lambda_2 v^\top x\end{bmatrix} \\
+\Rightarrow\ &\vec{u}\,\lambda_1 u^\top\vec{x} + \vec{v}\,\lambda_2 v^\top\vec{x} \\
+A\vec{x} &= \lambda_1 uu^\top\vec{x} + \lambda_2 vv^\top\vec{x}. \\
+&= (\lambda_1 uu^\top + \lambda_2 vv^\top)\,\vec{x} \\
+&= \left(\lambda_1 \frac{uu^\top}{1} + \lambda_2 \frac{vv^\top}{1}\right)\vec{x} \\
+A\vec{x} &= \left(\lambda_1 \frac{uu^\top}{u^\top u} + \lambda_2 \frac{vv^\top}{v^\top v}\right)\vec{x} \\
+A^{2\times 2} &= \lambda_1 \frac{uu^\top}{u^\top u} + \lambda_2 \frac{vv^\top}{v^\top v}.
+\end{aligned}
+```
+
+(Right side, in purple:) $`u = \begin{pmatrix}u_1\\u_2\end{pmatrix}^{2\times 1}`$
+
+## Page 102
+
+*EFFECT of a RSM with distinct eigenvalues on a vector is to project the vector onto orthogonal directions and scale them.*
+
+(In green:) *The action of the RSM $`A`$ with distinct eigenvalues can be interpreted as l.c. of projections onto orthogonal eigenvectors.*
+
+Eg: $`I\vec{x} = \begin{bmatrix}1&0\\0&1\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix} = \begin{bmatrix}x_1\\x_2\end{bmatrix}`$
+
+(Boxed:) **Algebraic Multiplicity (AM) of an eigenvalue:** The no. of times an eigenvalue repeats.
+
+## Page 103
+
+(Boxed:) **Geometric Multiplicity (GM):** The number of eigenvec. associated with a specific eigenvalue.
+
+Ex: $`A = \begin{bmatrix}2&1\\1&2\end{bmatrix}: \qquad \lambda_1 = 3,\ \text{AM}(3) = 1 \qquad \lambda_2 = 1.\ \text{AM}(\lambda_2) = 1.`$
+
+$`\qquad \text{ev}_1 = \begin{pmatrix}1\\1\end{pmatrix},\ \text{GM} = 1 \qquad \text{ev}_2 = \begin{pmatrix}1\\-1\end{pmatrix},\ \text{GM} = 1.`$
+
+(In yellow:) Ex: $`A = \begin{bmatrix}1&1\\0&1\end{bmatrix} \qquad \lambda_1 = 1 = \lambda_2 = 1 \Rightarrow \text{AM}(\lambda_1 = 1) = 2.`$
+
+$`\qquad \text{ev}_1: \begin{bmatrix}1\\0\end{bmatrix} \Rightarrow \text{GM}\left[\begin{pmatrix}1\\0\end{pmatrix}\right] = 1.`$
+
+(Boxed:) $`\boxed{\text{GM} \le \text{AM}.}`$ (In red:) *Geometric Multiplicity is atmost equal to AM.*
+
+[CHECK: "number of eigenvec." means the number of *linearly independent* eigenvectors, i.e. the dimension of the eigenspace $`N(A - \lambda I)`$. Also GM is a property of the eigenvalue, so "$`\text{GM}[(1,0)^\top]`$" means $`\text{GM}(\lambda = 1) = 1`$.]
+
+---
+
+## Page 104
+
+**24.10.2026.**
+
+$`A^{m\times n} \qquad \mathbb{R}^n`$ (red) $`\quad m \ne n`$ (may be $`= n`$). $`\qquad \mathbb{R}^m`$ (cyan)
+
+(Green, written over the yellow:) $`A^{m\times n}x^{n\times 1} = b^{m\times 1}`$ $`\qquad`$ (blue, below:) $`c^{n\times 1} \Leftarrow A^\top y^{m\times 1}.`$
+
+*[Figure: the four fundamental subspaces. Left ($`\mathbb{R}^n`$): a green box "$`R_{A^\top}`$, Rowsp($`A`$), colsp($`A^\top`$)" and, at right angles to it (corner mark), a purple box "$`N_A`$. $`\vec{x}`$: $`A\vec{x} = \vec{0}`$"; a cyan vector $`\vec{x}`$ leaves the corner between them. Right ($`\mathbb{R}^m`$): a pink box "$`R_A`$, colsp($`A`$)" and, at right angles to it, a yellow box "$`N_{A^\top}`$, $`\vec{y}`$: $`A^\top\vec{y} = \vec{0}`$"; a red vector $`\vec{y}`$ leaves the corner between them. White arrows: $`A\vec{x} = \vec{b}`$ from $`\vec{x}`$ into colsp($`A`$); $`A\vec{x} = \vec{0} \in \mathbb{R}^m`$ from $`N_A`$ to the origin of $`\mathbb{R}^m`$. Blue arrows: from $`\vec{y}`$ back into $`R_{A^\top}`$ (labelled $`c \Leftarrow A^\top y`$ at the top); $`A^\top\vec{y} = \vec{0} \in \mathbb{R}^n`$ from $`N_{A^\top}`$ to the origin of $`\mathbb{R}^n`$.]*
+
+## Page 105
+
+$`\mathbb{R}^k`$ is equipped with dot product/innerproduct.
+
+*[Figure: a parallelogram (plane) labelled $`\mathbb{R}^k`$ containing two touching ovals: "$`W`$" with a vector $`\vec{w}`$, and (green) "$`S`$" with vectors $`\vec{u}, \vec{v}`$.]*
+
+(Right:) $`W`$ is a subspace of $`\mathbb{R}^k`$. Dim of $`W = d`$.
+Ex: $`\mathbb{R}^k = \mathbb{R}^3`$. $`W`$: plane thro' origin in $`\mathbb{R}^3 \Rightarrow W`$ is a 2D SS. of $`\mathbb{R}^3`$
+
+(In green:) **$`S`$:** *Collection of all vectors in $`\mathbb{R}^k`$ s.t these vectors are orthogonal to every vector in $`W`$.*
+
+Can $`S`$ be a vector subspace?
+
+(In orange:) Is $`S`$ nonempty? $`0^{k\times 1}`$ is orthogonal to every vector in $`W`$. **YES!**
+
+Is $`S`$ closed under vector addition? **YES.**
+
+(In yellow:) Let $`\vec{u}\ \&\ \vec{v} \in S`$. Let $`\vec{w} \in W`$.
+
+```math
+\begin{aligned}
+\vec{u}\cdot\vec{w} &= 0 \\
+\vec{v}\cdot\vec{w} &= 0
+\end{aligned}
+\;\Rightarrow\; (\vec{u}+\vec{v})\cdot\vec{w} = \vec{u}\cdot\vec{w} + \vec{v}\cdot\vec{w} = 0 \;\Rightarrow\; (\vec{u}+\vec{v}) \in S
+```
+
+## Page 106
+
+(In blue:) Is $`S`$ closed under scalar multiplic$`^n`$?
+
+$`\Rightarrow \vec{u}\cdot\vec{w} = 0 \qquad`$ *We need to prove for some real value $`\alpha`$, $`(\alpha\vec{u})\cdot\vec{w} = 0.`$*
+
+```math
+= \alpha\vec{u}\cdot\vec{w} = \vec{u}\cdot\alpha\vec{w} = \alpha(\vec{u}\cdot\vec{w}) = \alpha(0) = 0
+```
+
+$`\Rightarrow \alpha\vec{u} \in S.`$
+
+$`\Rightarrow S`$ is non empty, Closed under VA, SM.
+$`\quad\therefore S`$ is a vector subspace of $`V = \mathbb{R}^k.`$
+
+**The set $`S`$ is called the orthogonal complement subspace of $`W`$, denoted by $`W^\perp`$**
+
+Ex: $`\mathbb{R}^k = \mathbb{R}^2 \qquad W = \left\{x_1\begin{pmatrix}1\\0\end{pmatrix}\right\}`$ & $`W^\perp = \left\{x_2\begin{pmatrix}0\\1\end{pmatrix}\right\}`$
+
+$`\qquad W = \mathbb{R}^2 \qquad W^\perp = \left\{\begin{pmatrix}0\\0\end{pmatrix}\right\}.`$
+
+[CHECK: closure must hold for *every* real $`\alpha`$, not "some" real value; the working shown does prove it for every $`\alpha`$.]
+
+## Page 107
+
+```math
+\mathbb{R}^k = \mathbb{R}^3 \qquad W = \Big\{\overbrace{x_1\begin{pmatrix}1\\0\\0\end{pmatrix} + x_2\begin{pmatrix}0\\1\\0\end{pmatrix}}^{2}\Big\} \qquad W^\perp = \Big\{\overbrace{x_3\begin{pmatrix}0\\0\\1\end{pmatrix}}^{1}\Big\}.
+```
+
+$`W = x_2x_3`$ plane $`\qquad W^\perp: x_1`$-axis
+$`W = x_1x_3`$ plane $`\qquad W^\perp: x_2`$ axis
+
+(Arrows link each pair to:) $`\dim W = 2,\ \dim W^\perp = 1`$ (green); $`\dim W = 2,\ \dim W^\perp = 1`$ (blue).
+
+(In orange:) *If $`V`$ is a VS of dim '$`n`$' and $`W`$ is a $`d`$-dim. subspace of $`V`$, then*
+
+```math
+\begin{aligned}
+\dim(V) &= \dim(W) + \dim(W^\perp) \\
+n &= d + \dim(W^\perp)
+\end{aligned}
+```
+
+```math
+\Rightarrow \boxed{\dim(W^\perp) = n - d}
+```
+
+## Page 108
+
+Consider the 4 f.s.s of $`A^{m\times n}`$, real.
+
+$`N_A,\ R_{A^\top} \subseteq \mathbb{R}^n \qquad\qquad N_{A^\top},\ R_A \subseteq \mathbb{R}^m.`$
+
+(In blue:) For $`\vec{x} \in N_A,\ A\vec{x} = \vec{0}`$
+
+For $`\vec{x} \in N_A`$ and any $`\vec{y} \in \mathbb{R}^m`$
+
+```math
+\begin{aligned}
+&\vec{y}\cdot(A\vec{x}) = 0 && \vec{u}\cdot\vec{v} = v^\top u. \\
+\Rightarrow\ &(Ax)^\top y = 0 && (\because \vec{u}\cdot\vec{v} = \vec{v}^\top\vec{u}) \\
+\Rightarrow\ &x^\top A^\top y = 0 && \text{for all } \vec{x} \in N_A\ \&\ \vec{y} \in \mathbb{R}^m. \\
+=\ &\vec{x}\cdot(A^\top y) = 0 && \text{for all } \vec{x} \in N_A\ \&\ \vec{y} \in \mathbb{R}^m.
+\end{aligned}
+```
+
+(In green:)
+
+```math
+\Rightarrow N_A \perp R_{A^\top} \;\Rightarrow\; R_{A^\top} = N_A^\perp, \qquad N_A = R_{A^\top}^\perp
+```
+
+[CHECK: $`N_A \perp R_{A^\top}`$ only gives $`R_{A^\top} \subseteq N_A^\perp`$; equality also needs the dimension count $`\dim R_{A^\top} + \dim N_A = r + (n - r) = n`$ (p. 107).]
+
+## Page 109
+
+$`Ax = b \qquad x \in \mathbb{R}^n, \quad b \in \mathbb{R}^m.`$
+
+*[Figure: the four-subspace diagram of p. 104 redrawn ($`\mathbb{R}^n`$ left, $`\mathbb{R}^m`$ right, $`A^{m\times n}x^{n\times 1} = b^{m\times 1}`$ and $`c^{n\times 1} \Leftarrow A^\top y^{m\times 1}`$ at the top), now with "$`A\vec{x} = \vec{b}`$" circled and the colsp($`A`$) box hatched. In $`\mathbb{R}^m`$ an orange vector $`\vec{b}`$ is drawn from the corner, with dashed lines dropping it onto colsp($`A`$) (arrow to $`R_A`$) and onto $`N_{A^\top}`$; a red $`\vec{y}`$ is also drawn. Purple notes: a column-space vector $`\begin{pmatrix}x_1\\x_2\\2x_1 + x_2\end{pmatrix}`$ (the column space of $`A=\begin{bmatrix}1&0\\0&1\\2&1\end{bmatrix}`$ from p. 110), and the example $`\mathbb{R}^3: \begin{pmatrix}1\\1\\2\end{pmatrix}`$. Orange inset: $`\begin{pmatrix}2\\3\end{pmatrix}`$ split into its components $`\begin{pmatrix}0\\3\end{pmatrix}`$ and $`\begin{pmatrix}2\\0\end{pmatrix}`$ along the axes.]*
+
+*Similarly we can prove $`N_{A^\top}`$ & $`R_A`$ are orthog complements.*
+
+## Page 110
+
+(In blue:)
+
+```math
+A = \begin{bmatrix}1&0\\0&1\\2&1\end{bmatrix} \qquad \vec{x} = \begin{bmatrix}x_1\\x_2\end{bmatrix} \qquad \vec{b} = \begin{bmatrix}1\\1\\2\end{bmatrix}
+```
+
+Solve for $`x_1`$ & $`x_2`$.
+
+```math
+\left.\begin{aligned} x_1 &= 1 \\ x_2 &= 1 \\ 2x_1 + x_2 &= 2 \end{aligned}\right\} \text{ Inconsistent} \rightarrow \text{No Soln exits.}
+```
+
+(In yellow:)
+
+```math
+x_1\begin{bmatrix}1\\0\\2\end{bmatrix} + x_2\begin{bmatrix}0\\1\\1\end{bmatrix} = \begin{bmatrix}1\\1\\2\end{bmatrix}
+```
+
+(In purple:) *No $`(x_1, x_2)`$ satisfies the above. as $`\begin{pmatrix}1\\1\\2\end{pmatrix}`$ is not in the col. Sp($`A`$).*
+
+## Page 111
+
+However if we can find a vector that approximates the $`\begin{pmatrix}1\\1\\2\end{pmatrix}`$ vector in the col. Sp($`A`$), we can get a soln, as every vector in the col Sp($`A`$) is a l.c. of the cols of $`A`$.
+
+(In orange:) *We project $`\vec{b}`$ onto the col. space of $`A`$ and we call that as $`\hat{b} \Rightarrow`$ We can find a soln to $`A\vec{x} = \hat{b}`$ s.t $`\|\vec{b} - \hat{b}\|^2`$ is minimum.*
+
+---
+
+## Page 112
+
+**28.10.2026.**
+
+(In yellow:) $`*\ \hat{b}`$: Projection of $`\vec{b}`$ onto the col. Sp($`A`$).
+
+$`\qquad A\vec{x} = \vec{b} \qquad A^{m\times n}x^{n\times 1} = b^{m\times 1}.`$
+
+If $`\vec{b}`$ is not in the colsp($`A`$), then $`A\vec{x} = \vec{b}`$ has no soln $`\Rightarrow`$ There exists no $`\vec{x} \in \mathbb{R}^n`$ which gets transformed to the $`\vec{b} \in \mathbb{R}^m`$
+
+$`\qquad A\vec{x} = \vec{b}`$
+
+(In blue:) *Since $`\vec{b} \notin`$ col sp($`A`$), we project $`\vec{b}`$ onto the colsp($`A`$) s.t $`\|\vec{b} - \hat{b}\|^2`$ is least. $`\hat{b}`$ orthogonal projection of $`\vec{b}`$ onto colsp($`A`$)*
+
+## Page 113
+
+Once we project $`\vec{b}`$ onto the col sp($`A`$),
+
+$`\hat{b} = Ax^*`$
+
+*[Figure: a parallelogram (plane) labelled "colsp($`A`$) $`= A\vec{y},\ \vec{y} \in \mathbb{R}^n`$" (green), with "$`A\vec{y}`$" written inside it. A blue vector $`\vec{b}`$ rises out of the plane (small red note by its tip: "It hovers", reading uncertain); a red vector $`\hat{b} = Ax^*`$ lies in the plane under it; the yellow dashed segment $`\vec{b} - \hat{b}`$ joins their tips, with a right-angle mark at the plane.]*
+
+```math
+\begin{aligned}
+&(\vec{b} - \hat{b})\cdot A\vec{y} = 0 \\
+=\ &(\vec{b} - A\vec{x}^*)\cdot A\vec{y} = 0 && \text{for all } \vec{y} \in \mathbb{R}^n \\
+=\ &(Ay)^\top(\vec{b} - A\vec{x}^*) = 0 \\
+=\ &y^\top A^\top(\vec{b} - A\vec{x}^*) = 0 \\
+\Rightarrow\ &y^\top(A^\top\vec{b} - A^\top A\vec{x}^*) = 0. && \text{for all } \vec{y} \in \mathbb{R}^n
+\end{aligned}
+```
+
+## Page 114
+
+```math
+\Rightarrow (A^\top\vec{b} - A^\top A\vec{x}^*)\cdot\vec{y} = 0 \qquad \text{for all } \vec{y} \in \mathbb{R}^n.
+```
+
+(In pink:) $`\Rightarrow (A^\top\vec{b} - A^\top A\vec{x}^*)`$ *is a vector orthogonal to all $`\vec{y} \in \mathbb{R}^n`$*
+
+$`\Rightarrow`$ The only vector orthogonal to all the vectors in $`\mathbb{R}^n`$ is the $`\vec{0} \in \mathbb{R}^n`$.
+
+(In green:)
+
+```math
+\begin{aligned}
+\Rightarrow\ A^\top\vec{b} - A^\top A\vec{x}^* &= \vec{0} \\
+\Rightarrow\ (A^\top A)\vec{x}^* &= A^\top b. \\
+\Rightarrow\ (A^\top A)^{-1}(A^\top A)\vec{x}^* &= (A^\top A)^{-1}A^\top\vec{b}. \\
+\Rightarrow\ I\vec{x}^* &= (A^\top A)^{-1}A^\top b
+\end{aligned}
+```
+
+```math
+\Rightarrow \boxed{\vec{x}^* = (A^\top A)^{-1}A^\top\vec{b}} \rightarrow \textbf{Least Squared Soln.}
+```
+
+## Page 115
+
+(In green:) $`(A^\top A)`$ must be invertible.
+$`\quad (A^\top A) \rightarrow`$ Size of $`A^\top A = n\times n`$ matrix.
+$`\quad`$ For $`(A^\top A)`$ to be invertible, the rank of $`A^\top A = n.`$
+
+$`\therefore`$ Rank of $`A = n \qquad A^{m\times n}`$ has rank $`= n`$
+$`\qquad\qquad`$ ie., No. of l.i cols of $`A = n`$
+$`\qquad\qquad`$ (In blue:) $`\Rightarrow A`$ must be a full rank matrix
+
+(In blue:) $`(A^\top A)^{-1}A^\top`$ : **Pseudoinverse.**
+
+(In yellow, right:) $`y = X\beta \qquad \beta = \begin{bmatrix}c\\m\end{bmatrix} \qquad \hat{\beta} = (X^\top X)^{-1}X^\top y.`$
+
+[CHECK: precisely, $`A`$ must have full **column** rank ($`\operatorname{rank} A = n \le m`$); this works because $`\operatorname{rank}(A^\top A) = \operatorname{rank}(A)`$.]
+
+## Page 116
+
+$`(x, y) = (1, 1), (1, 2), (2, 3).`$ (In red:) *Find the line of best fit for the given data*
+
+*[Figure: axes $`x`$ (0–4) and $`y`$ (0–3) with the three points plotted: $`(1,1)`$ (green), $`(1,2)`$ (purple), $`(2,3)`$ (red).]*
+
+(Right:) *Linear regression & we need to find the intercept & slope.* $`\Downarrow`$ (red) **Model parameter**
+
+We know that a Str. line eqn is given by $`y = c + mx`$
+
+| | $`y`$ | $`x`$ | |
+|---|---|---|---|
+| $`y_1`$ | 1 | 1 | $`x_1`$ |
+| $`y_2`$ | 2 | 1 | $`x_2`$ |
+| $`y_3`$ | 3 | 2 | $`x_3`$ |
+
+```math
+\begin{aligned}
+y_1 &= c + mx_1 &\Rightarrow\ 1 &= c + m(1) \\
+y_2 &= c + mx_2 & 2 &= c + m(1) \\
+y_3 &= c + mx_3 & 3 &= c + m(2)
+\end{aligned}
+```
+
+## Page 117
+
+```math
+\underset{A}{\begin{bmatrix}1&1\\1&1\\1&2\end{bmatrix}}\ \underset{x^*}{\begin{bmatrix}c\\m\end{bmatrix}} = \underset{b}{\begin{bmatrix}1\\2\\3\end{bmatrix}}
+```
+
+The above sys. is inconsistent & hence has no soln. $`\therefore`$ We look for least squared soln. $`x^*`$.
+
+$`\qquad x^* = (A^\top A)^{-1}A^\top b.`$
+
+(In green:) *First check if $`(A^\top A)^{-1}`$ exists.* Rank of $`A = 2`$
+$`\quad`$ Size of $`(A^\top A) = 2\times 2 \qquad`$ Rank of $`A^\top A = 2.`$
+$`\quad\Rightarrow A^\top A`$ is invertible.
+
+## Page 118
+
+```math
+A^\top A = \begin{bmatrix}1&1&1\\1&1&2\end{bmatrix}\begin{bmatrix}1&1\\1&1\\1&2\end{bmatrix} = \begin{bmatrix}3&4\\4&6\end{bmatrix}
+```
+
+```math
+(A^\top A)^{-1} = \frac{1}{\det(A^\top A)}\operatorname{Adj}(A^\top A) = \frac{1}{2}\begin{bmatrix}6&-4\\-4&3\end{bmatrix}
+```
+
+(In yellow:)
+
+```math
+A^\top b: \begin{bmatrix}1&1&1\\1&1&2\end{bmatrix}\begin{bmatrix}1\\2\\3\end{bmatrix} = \begin{bmatrix}6\\9\end{bmatrix}
+```
+
+```math
+\begin{bmatrix}c\\m\end{bmatrix} = (A^\top A)^{-1}A^\top b \Rightarrow \frac{1}{2}\begin{bmatrix}6&-4\\-4&3\end{bmatrix}\begin{bmatrix}6\\9\end{bmatrix} \Rightarrow \frac{1}{2}\begin{bmatrix}0\\3\end{bmatrix} = \begin{bmatrix}0\\3/2\end{bmatrix}
+```
+
+## Page 119
+
+```math
+\begin{aligned}
+\Rightarrow \hat{y} &= c + mx \\
+&= 0 + (3/2)\,x. \\
+\hat{y} &= (3/2)\,x.
+\end{aligned}
+```
+
+(In orange:) *Model parameters are $`(c, m) = (0, 3/2).`$*
+
+(In green:) Given $`y = 1, 2, 3.`$ $`\quad`$ Estimated $`\hat{y}: 3/2\ \ 3/2\ \ 3.`$ $`\quad x = 1, 1, 2.`$
+
+```math
+e = y - \hat{y} = \begin{bmatrix}1\\2\\3\end{bmatrix} - \begin{bmatrix}3/2\\3/2\\3\end{bmatrix}
+```
+
+```math
+e = \begin{bmatrix}-1/2\\1/2\\0\end{bmatrix} \Rightarrow \text{Find the squared length of the vector}
+```
+
+```math
+\|e\|^2 = (1/2)^2 + (1/2)^2 + 0^2 \Rightarrow \boxed{1/2.}
+```
+
+(The $`1/2`$ is circled in purple, with an arrow pointing at it.)
+
+## Page 120
+
+(In yellow:) **obtained** $`(c, m) = (0, 3/2).`$ $`\qquad \hat{y} = c + mx.`$
+
+$`(c_1, m_1) = (0, 0) \;=\; \hat{y} = 0 + 0(x) \qquad 0 + 0(1),\ 0 + 0(1),\ 0 + 0(2) \;\Rightarrow\; \begin{pmatrix}0\\0\\0\end{pmatrix}.`$
+
+(In purple:)
+
+```math
+e = \vec{y} - \vec{\hat{y}} = \begin{pmatrix}1\\2\\3\end{pmatrix} - \begin{pmatrix}0\\0\\0\end{pmatrix}
+```
+
+```math
+\|e\|^2 = 1^2 + 2^2 + 3^2 = 14.
+```
+
+(In yellow:)
+
+```math
+(c_2, m_2) = (1, 3). \Rightarrow \hat{y} = 1 + 3x.
+```
+
+$`\qquad \hat{y} = 1 + 3(1) = 4`$ at $`x = 1`$
+$`\qquad\quad\ = 4`$ at $`x = 1`$
+$`\qquad 1 + 3(2) = 7.`$ at $`x = 2.`$
+
+## Page 121
+
+(In yellow:)
+
+```math
+\vec{e} = y - \hat{y} \Rightarrow \begin{pmatrix}1\\2\\3\end{pmatrix} - \begin{pmatrix}4\\4\\7\end{pmatrix} = \begin{pmatrix}-3\\-2\\-4\end{pmatrix}
+```
+
+```math
+\|\vec{e}\|^2 = 9 + 4 + 16 = 29
+```
+
+(In purple:)
+
+```math
+(c_3, m_3) = (-0.5, 1) \Rightarrow -0.5 + 1(x) = \hat{y}
+```
+
+$`\qquad (-0.5) + 1(1) = 0.5`$
+$`\qquad (-0.5) + 1(1) = 0.5`$
+$`\qquad (-0.5) + 1(2) = 1.5.`$
+
+```math
+\vec{e} = \begin{pmatrix}1\\2\\3\end{pmatrix} - \begin{pmatrix}0.5\\0.5\\1.5\end{pmatrix} = \begin{pmatrix}0.5\\1.5\\1.5\end{pmatrix} = \begin{pmatrix}1/2\\3/2\\3/2\end{pmatrix}
+```
+
+```math
+\|\vec{e}\|^2 = \frac{1}{4} + \frac{9}{4} + \frac{9}{4} = \frac{19}{4} > 1/2.
+```
+
+## Page 122
+
+(In purple:) **Ex2:**
+
+```math
+\underset{A}{\begin{bmatrix}1&1\\1&1\\1&1\end{bmatrix}}\ \underset{x\ (c,m)}{\begin{bmatrix}x_1\\x_2\end{bmatrix}} = \underset{y\ \ b}{\begin{bmatrix}1\\0\\0\end{bmatrix}}
+```
+
+(Under $`x`$, in yellow:) $`\begin{bmatrix}c\\m\end{bmatrix}`$
+
+(Right:) $`\Rightarrow (x, y) = (1, 1), (1, 0), (1, 0)`$ **Inconsistent.**
+
+Rank of $`A`$: 1. $`\qquad`$ Rank of $`(A^\top A) = 1`$
+$`\qquad\qquad\qquad\qquad`$ Size of $`(A^\top A) = 2\times 2.`$
+$`\qquad\qquad\qquad\qquad (A^\top A)`$ is not invertible.
+
+(In red:) *Fit line of best fit for $`(x, y) = (1, 1), (1, 0), (1, 0)`$*
+
+(In pink:) $`\Rightarrow x^* = (A^\top A)^{-1}A^\top b`$ *does not work as $`(A^\top A)`$ is not invertible*
+
+(In yellow:)
+
+```math
+A^\top A = \begin{bmatrix}1&1&1\\1&1&1\end{bmatrix}\begin{bmatrix}1&1\\1&1\\1&1\end{bmatrix} = \begin{bmatrix}3&3\\3&3\end{bmatrix}
+```
+
+## Page 123
+
+(In yellow:)
+
+```math
+(A^\top A)\,x^* = A^\top b.
+```
+
+```math
+= \begin{bmatrix}3&3\\3&3\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix} = \begin{bmatrix}1&1&1\\1&1&1\end{bmatrix}\begin{bmatrix}1\\0\\0\end{bmatrix} = \begin{bmatrix}1\\1\end{bmatrix}.
+```
+
+```math
+\Rightarrow \begin{aligned} 3x_1 + 3x_2 &= 1 \\ 3x_1 + 3x_2 &= 1 \end{aligned}
+\;\Rightarrow\; 3x_1 + 3x_2 = 1 \;\Rightarrow\; x_2 = \frac{1}{3} - x_1.
+```
+
+```math
+\Rightarrow m = \frac{1}{3} - c \;\Rightarrow\;
+\begin{array}{l|llll}
+c = & 0\,\checkmark & 1/3 & 2/3 & -2/3\ \dots \\
+m = & 1/3 & 0 & -1/3 & 1\ \dots
+\end{array}
+```
+
+$`\hat{y} = c + \left(\dfrac{1}{3} - c\right)x. \qquad c = 0,\ m = 1/3: \quad \hat{y} = 0 + \dfrac{1}{3}x.`$ (followed by an empty red bracket)
+
+(In red/green:)
+
+```math
+\vec{e} = \vec{y} - \hat{y} = \begin{pmatrix}1\\0\\0\end{pmatrix} - \begin{pmatrix}1/3\\1/3\\1/3\end{pmatrix} = \begin{pmatrix}2/3\\1/3\\1/3\end{pmatrix} \Rightarrow \|e\|^2 = \frac{4}{9} + \frac{1}{9} + \frac{1}{9} = \frac{2}{3}.
+```
+
+[CHECK: $`\begin{pmatrix}1\\0\\0\end{pmatrix} - \begin{pmatrix}1/3\\1/3\\1/3\end{pmatrix} = \begin{pmatrix}2/3\\-1/3\\-1/3\end{pmatrix}`$; the minus signs are missing on the last two entries (as written correctly on p. 124). $`\|e\|^2 = 2/3`$ is still right.]
+
+## Page 124
+
+(All in green.)
+
+$`\hat{y} = 1/3 + 0(x).`$
+
+$`\hat{y}: 1/3,\ 1/3,\ 1/3 \qquad \begin{pmatrix}1\\1\\1\end{pmatrix}`$
+
+$`c = 1/3 \quad m = 0.`$
+
+```math
+\vec{e} = \begin{pmatrix}1\\0\\0\end{pmatrix} - \begin{pmatrix}1/3\\1/3\\1/3\end{pmatrix} = \begin{pmatrix}2/3\\-1/3\\-1/3\end{pmatrix}
+```
+
+```math
+\|e\|^2 = \frac{4}{9} + \frac{1}{9} + \frac{1}{9} = 2/3
+```
 
 ---

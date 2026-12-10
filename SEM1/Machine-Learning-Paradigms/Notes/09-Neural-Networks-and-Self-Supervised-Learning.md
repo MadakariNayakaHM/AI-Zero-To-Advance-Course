@@ -42,7 +42,7 @@
 22. [The Feedforward Neural Language Model](#22-the-feedforward-neural-language-model-)
 23. [Slide Corrections](#23--slide-corrections)
 24. [Real-World Case Studies](#24-real-world-case-studies-)
-25. [Common Confusions](#25--common-confusions)
+25. [Common Confusions](#25-️-common-confusions)
 26. [Exam / Interview Questions](#26--exam--interview-questions)
 27. [Practice Problems](#27--practice-problems)
 28. [Cheat Sheet](#28--cheat-sheet)

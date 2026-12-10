@@ -36,7 +36,7 @@
 16. [Real-World Case Studies](#16-real-world-case-studies-)
 17. [Common Confusions](#17--common-confusions)
 18. [Exam / Interview Questions](#18--exam--interview-questions)
-19. [Practice Problems](#19--practice-problems)
+19. [Practice Problems](#19-️-practice-problems)
 20. [Cheat Sheet](#20--cheat-sheet)
 21. [Go Deeper: Curated Links](#21--go-deeper-curated-links)
 

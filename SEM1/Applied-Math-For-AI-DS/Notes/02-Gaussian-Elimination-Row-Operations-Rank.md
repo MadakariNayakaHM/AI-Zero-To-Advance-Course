@@ -24,7 +24,7 @@
 10. [Partial Pivoting and Floating-Point Arithmetic](#10-partial-pivoting-and-floating-point-arithmetic-)
 11. [Real-World Case Studies](#11--real-world-case-studies)
 12. [Side Note: Galois & Finite Fields](#12-side-note-galois--finite-fields-)
-13. [Common Confusions](#13--common-confusions)
+13. [Common Confusions](#13-️-common-confusions)
 14. [Practice Problems](#14--practice-problems)
 15. [Cheat Sheet](#15--cheat-sheet)
 16. [Go Deeper](#16--go-deeper-curated-links)

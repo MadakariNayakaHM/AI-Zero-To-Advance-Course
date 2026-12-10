@@ -38,11 +38,11 @@
 18. [Images: Feature Extraction vs Fine-Tuning with VGG16](#18-images-feature-extraction-vs-fine-tuning-with-vgg16-)
 19. [The "Additional Material" Slides, Decoded](#19-the-additional-material-slides-decoded-)
 20. [Choosing a Strategy, and When Transfer Hurts](#20-choosing-a-strategy-and-when-transfer-hurts-)
-21. [Slide Corrections](#21--slide-corrections)
+21. [Slide Corrections](#21-️-slide-corrections)
 22. [Real-World Case Studies](#22--real-world-case-studies)
 23. [Common Confusions](#23--common-confusions)
 24. [Exam / Interview Questions](#24--exam--interview-questions)
-25. [Practice Problems](#25--practice-problems)
+25. [Practice Problems](#25-️-practice-problems)
 26. [Cheat Sheet](#26--cheat-sheet)
 27. [Go Deeper: Curated Links](#27--go-deeper-curated-links)
 

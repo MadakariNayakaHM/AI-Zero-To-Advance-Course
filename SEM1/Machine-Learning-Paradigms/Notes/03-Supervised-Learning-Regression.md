@@ -44,7 +44,7 @@
 25. [Choosing Model Complexity with Cross-Validation](#25-choosing-model-complexity-with-cross-validation-)
 26. [Real-World Case Studies](#26-real-world-case-studies-)
 27. [Code Walkthrough: the Deep-Dive Notebook](#27-code-walkthrough-the-deep-dive-notebook-)
-28. [Common Confusions](#28--common-confusions)
+28. [Common Confusions](#28-️-common-confusions)
 29. [Exam / Interview Questions](#29--exam--interview-questions)
 30. [Practice Problems](#30--practice-problems)
 31. [Cheat Sheet](#31--cheat-sheet)

@@ -29,7 +29,7 @@
 13. [Real-World Case Studies](#13--real-world-case-studies)
 14. [Code Walkthrough](#14--code-walkthrough)
 15. [Professor Emphasised](#15--professor-emphasised)
-16. [Common Confusions](#16--common-confusions)
+16. [Common Confusions](#16-️-common-confusions)
 17. [Practice Problems](#17--practice-problems)
 18. [Cheat Sheet](#18--cheat-sheet)
 19. [Go Deeper](#19--go-deeper-curated-links)

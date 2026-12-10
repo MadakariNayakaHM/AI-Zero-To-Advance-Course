@@ -38,7 +38,7 @@
 22. [Deep-Dive Notebook: Real Sentiment Classification](#22-deep-dive-notebook-real-sentiment-classification-)
 23. [Real-World Case Studies](#23-real-world-case-studies-)
 24. [Professor Emphasised](#24--professor-emphasised)
-25. [Common Confusions](#25--common-confusions)
+25. [Common Confusions](#25-️-common-confusions)
 26. [Exam / Interview Questions](#26--exam--interview-questions)
 27. [Practice Problems](#27--practice-problems)
 28. [Cheat Sheet](#28--cheat-sheet)

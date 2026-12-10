@@ -32,7 +32,7 @@
 18. [Real-World Case Studies](#18-real-world-case-studies-)
 19. [Code Walkthrough: the Hands-On Notebook](#19-code-walkthrough-the-hands-on-notebook-)
 20. [Professor Emphasised](#20--professor-emphasised)
-21. [Common Confusions](#21--common-confusions)
+21. [Common Confusions](#21-️-common-confusions)
 22. [Exam / Interview Questions](#22--exam--interview-questions)
 23. [Practice Problems](#23--practice-problems)
 24. [Cheat Sheet](#24--cheat-sheet)

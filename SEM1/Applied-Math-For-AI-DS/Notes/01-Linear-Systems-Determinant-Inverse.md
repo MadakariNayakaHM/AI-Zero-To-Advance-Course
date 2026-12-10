@@ -28,7 +28,7 @@
 12. [Why We Avoid Computing Inverses](#12-why-we-avoid-computing-inverses-)
 13. [Real-World Case Studies](#13-real-world-case-studies-)
 14. [Connections to ML / Data Science](#14-connections-to-ml--data-science-)
-15. [Common Confusions](#15--common-confusions)
+15. [Common Confusions](#15-️-common-confusions)
 16. [Practice Problems](#16--practice-problems)
 17. [Cheat Sheet](#17--cheat-sheet)
 18. [Go Deeper](#18--go-deeper-curated-links)
