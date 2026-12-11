@@ -4,11 +4,19 @@
 >
 > **Lecture:** 3 October 2026 (Week 1, 1 h 18 min)
 >
-> **Sources:** Oct 3 class transcript, Colab demo shown in class, first slides of `MLP_Unit_1_Supervised_Learning_Regression.pdf` (supervised learning definition)
+> **Sources:** the Oct 3 class transcript; the two Colab notebooks run in class, the [sentiment demo](https://colab.research.google.com/drive/15KHj6RVI4O_5LmLipq5fGQdak7nnjVbK) (linked from slides 13–17 of the introduction deck) and the [iris demo "Demo-Supervised Learning"](https://colab.research.google.com/drive/1m3W-ctbfzRUzl4mytiyAAhCMCkNSVNge) (linked from slide 5 of the regression deck); slides 1–5 of `MLP_Unit_1_Supervised_Learning_Regression.pdf` (supervised learning definition). The rest of that deck is [Note 03](03-Supervised-Learning-Regression.md).
 >
-> **Notebooks:** [`code/02_ml_pipeline_hands_on.ipynb`](code/02_ml_pipeline_hands_on.ipynb) re-creates the class demo, the iris demo and a solution to the `load_digits` homework. [`code/02_pipeline_deep_dive.ipynb`](code/02_pipeline_deep_dive.ipynb) runs the same pipeline on 2,000 real movie reviews (TF-IDF, cross-validation, ROC/PR, thresholds, leakage, logistic regression from scratch); see [Section 22](#22-deep-dive-notebook-real-sentiment-classification-).
+> **Status:** Sections 2–14 follow the class. The class ran the sentiment demo first (Sections 2–9), then went to the slides (Section 10), then the iris demo (Section 11) and set the homework (Section 14). Questions asked in class are answered where their topic is, so two sections sit out of time order: the fine-tuning question (Section 13) was asked at 00:55, in the Q&A after the sentiment demo, and the seed question (Section 12) came after the homework was set. The [timeline](#11-what-happened-in-class-timeline) shows where each moment went. Sections 15–20 explain the theory behind what the demo used without explaining (logistic regression, metrics, ROC, cross-validation, scaling, TF-IDF); they are tagged 🟡/🔴 because they go beyond this lecture, and later notes (04, 05) link to them.
 >
-> **Deep-dive sections (15–23)** add the theory and proofs behind the demo (logistic regression, metrics, ROC/AUC, cross-validation, leakage, scaling, TF-IDF), worked examples, case studies, and a 25-problem practice bank (Section 27).
+> **Written for beginners.** No machine learning or statistics is assumed. Each idea starts with an everyday picture, then the formula (every symbol explained), then a small example worked by hand, then where it is used in practice. [Section 1.2](#12-background-you-need-one-line-refreshers) has one-line refreshers on the maths used.
+>
+> **Notebooks:** [`code/02_ml_pipeline_hands_on.ipynb`](code/02_ml_pipeline_hands_on.ipynb) re-creates both class demos and solves the `load_digits` homework. [`code/02_pipeline_deep_dive.ipynb`](code/02_pipeline_deep_dive.ipynb) runs the same pipeline on 2,000 real movie reviews (TF-IDF, cross-validation, ROC/PR, thresholds, leakage, logistic regression from scratch); see [Section 22](#22-deep-dive-notebook-real-sentiment-classification-).
+>
+> **Figures:** [`code/figures_02_beginner.py`](code/figures_02_beginner.py) (class-demo boundary, Pearson examples, iris t-SNE, k-fold) and [`code/figures_02.py`](code/figures_02.py) (sigmoid/loss, threshold/ROC/PR). Every number in this note was checked in Python (scikit-learn 1.9.0, NLTK 3.10); both notebooks were re-executed and reproduce their saved outputs exactly.
+>
+> **Difficulty tags:** 🟢 core / shown in class · 🟡 needs practice / exam-standard · 🔴 beyond the lecture
+>
+> ⚠️ **Corrections:** a few things said or shown in class need fixing (the confusion-matrix cell names, how the tokenizer splits text, which noun tags are counted, what the Pearson example showed, the seed analogy, whether `.values` is required, mislabelled plot axes, and scaling before the split in the iris Colab). [Section 23](#23-️-slide-and-demo-corrections) lists each one with the evidence.
 
 ---
 
@@ -23,7 +31,7 @@
 7. [Step 4: Testing (predict)](#7-step-4-testing-predict-)
 8. [Step 5: Evaluation: Accuracy & Confusion Matrix](#8-step-5-evaluation-accuracy--confusion-matrix-)
 9. [Decision Boundary](#9-decision-boundary-)
-10. [Supervised Learning: Formal Definition](#10-supervised-learning-formal-definition-)
+10. [Supervised Learning: Formal Definition (slides 1–5)](#10-supervised-learning-formal-definition-)
 11. [Iris Demo: Full Pipeline with train_test_split](#11-iris-demo-full-pipeline-with-train_test_split-)
 12. [Random Seed & Reproducibility](#12-random-seed--reproducibility-)
 13. [Training vs Fine-tuning](#13-training-vs-fine-tuning-)
@@ -36,131 +44,261 @@
 20. [Text as Numbers: Bag-of-Words and TF-IDF](#20-text-as-numbers-bag-of-words-and-tf-idf-)
 21. [Worked Examples](#21-worked-examples-)
 22. [Deep-Dive Notebook: Real Sentiment Classification](#22-deep-dive-notebook-real-sentiment-classification-)
-23. [Real-World Case Studies](#23-real-world-case-studies-)
-24. [Professor Emphasised](#24--professor-emphasised)
-25. [Common Confusions](#25-️-common-confusions)
-26. [Exam / Interview Questions](#26--exam--interview-questions)
-27. [Practice Problems](#27--practice-problems)
-28. [Cheat Sheet](#28--cheat-sheet)
-29. [Go Deeper: Curated Links](#29--go-deeper-curated-links)
+23. [Slide and Demo Corrections](#23-️-slide-and-demo-corrections)
+24. [Real-World Case Studies](#24-real-world-case-studies-)
+25. [Professor Emphasised](#25--professor-emphasised)
+26. [Common Confusions](#26-️-common-confusions)
+27. [Exam / Interview Questions](#27--exam--interview-questions)
+28. [Practice Problems](#28--practice-problems)
+29. [Cheat Sheet](#29--cheat-sheet)
+30. [Go Deeper: Curated Links](#30--go-deeper-curated-links)
 
 ---
 
 ## 1. Big Picture
 
-Last class was theory: what ML is and what the paradigms are. This class ran **one complete ML pipeline end-to-end** before learning any algorithm in depth, so that every later topic fits into a familiar frame.
+The first lecture ([Note 01](01-Introduction-to-ML-Paradigms.md)) was theory: what machine learning is and what the paradigms (supervised, unsupervised, reinforcement…) are. This lecture did something different: **before learning any algorithm properly, it ran one complete machine-learning project from start to finish**, twice. Once on five product reviews (is a review positive or negative?), once on 150 iris flowers (which species is this flower?). The point is to have a mental "frame" so that every later topic has an obvious place to sit.
+
+**Everyday picture.** Think of baking a cake from a recipe. You gather ingredients (data), prepare them (wash, chop, measure: pre-processing and feature extraction), bake (training), taste a slice (testing), and judge it (evaluation). Every recipe has these stages even though the ingredients change. Every ML project in this course has the same stages even though the dataset and algorithm change.
 
 ```mermaid
 flowchart LR
-    L[Import libraries] --> D[Load data] --> P[Pre-process &<br/>extract features] --> S[Select features<br/>X, y] --> T[Train<br/>model.fit X_train, y_train] --> PR[Predict<br/>model.predict X_test] --> E[Evaluate<br/>accuracy, confusion matrix]
+    L["Import libraries"] --> D["Load data"]
+    D --> P["Pre-process and<br/>extract features"]
+    P --> S["Select features:<br/>X (inputs), y (labels)"]
+    S --> T["Train<br/>model.fit(X_train, y_train)"]
+    T --> PR["Predict<br/>model.predict(X_test)"]
+    PR --> E["Evaluate<br/>accuracy, confusion matrix"]
 ```
 
-> *"This is the pipeline we are going to follow all the time."* — Every hands-on in this course (at least the conventional ML ones) will repeat these steps with a different dataset or algorithm.
+> *"This is the pipeline we are going to follow all the time."* Every hands-on in this course (at least for the conventional ML methods) repeats these steps with a different dataset or algorithm.
+
+> 💡 **The one idea to remember:** the model only ever sees **numbers**. Most of the work in a pipeline is turning the real thing (a sentence, a flower, an image) into a row of numbers, and then making sure the *same* conversion is used when the model is tested.
+
+### 1.1 What happened in class (timeline)
+
+| Time | What was done | Where in this note |
+|---|---|---|
+| 00:03–00:08 | Opened the Colab notebook; imports; "use libraries once you know the maths" | [Section 2](#2-toolkit-the-python-libraries-) |
+| 00:08–00:11 | Training data built as a dictionary, shown as a DataFrame; "is a DataFrame needed for ML?" | [Section 3](#3-step-1-data-) |
+| 00:12–00:31 | History of hand-crafted features; NLTK, tokenizer, POS tagger; lambda functions | [Section 4](#4-step-2-feature-extraction-hand-crafted-) |
+| 00:32–00:36 | Picking 2 features "for visual clarity"; question on comparing feature sets → Pearson correlation | [Section 5](#5-feature-selection--pearson-correlation-) |
+| 00:36–00:42 | `.values`, `fit`, "why is logistic *regression* a classifier?" | [Section 6](#6-step-3-training-fit-) |
+| 00:42–00:46 | Test data; same features; never use test labels; `predict` | [Section 7](#7-step-4-testing-predict-) |
+| 00:46–00:49 | 20% accuracy; confusion matrix; "must labels be in the same format?" | [Section 8](#8-step-5-evaluation-accuracy--confusion-matrix-) |
+| 00:49–00:53 | Decision-boundary plot | [Section 9](#9-decision-boundary-) |
+| 00:53–00:58 | Q&A: who chooses features (domain experts), fine-tuning, Pearson's target, features for healthcare | Sections [4](#features-are-domain-specific), [5](#5-feature-selection--pearson-correlation-), [13](#13-training-vs-fine-tuning-) |
+| 00:58–01:01 | Slides: formal definition of supervised learning | [Section 10](#10-supervised-learning-formal-definition-) |
+| 01:01–01:13 | Iris demo: load, t-SNE plot, scaling, 80/20 split, train, predict | [Section 11](#11-iris-demo-full-pipeline-with-train_test_split-) |
+| 01:13–01:14 | Homework: repeat with `load_digits` | [Section 14](#14-homework-load_digits-) |
+| 01:14–01:18 | Q&A: how does the split decide? what is a seed? | Sections [11](#traintest-split), [12](#12-random-seed--reproducibility-) |
+
+### 1.2 Background you need (one-line refreshers)
+
+| Idea | One-line refresher | Tiny example |
+|---|---|---|
+| **Vector** | An ordered list of numbers. One data point = one vector (one number per feature). | A review described by (word count, verb count) = (7, 3) |
+| **Matrix, shape** | A table of numbers. Shape (rows, columns). In ML, **rows = data points, columns = features**. | 5 reviews × 2 features → shape (5, 2) |
+| **Mean** $`\bar{x}`$ | Add up, divide by how many. | Mean of 7, 7, 4, 6, 5 = 29/5 = 5.8 |
+| **$`e`$ and $`\ln`$** | $`e \approx 2.71828`$. $`\ln`$ ("natural log") undoes $`e^{(\cdot)}`$: $`\ln(e^{a}) = a`$. | $`\ln 4 = 1.3863`$, so $`e^{1.3863} = 4`$ |
+| **Probability** | A number from 0 (impossible) to 1 (certain). | P(review is positive) = 0.76 |
+| **Function** $`f`$ | A rule: input in, output out. | $`f(x) = 2x + 1`$, so $`f(3) = 7`$ |
+| **Derivative** (🔴 parts only) | The slope of a function: how fast the output changes when the input moves a tiny bit. | Slope of $`x^2`$ at $`x = 3`$ is $`2\cdot 3 = 6`$ |
+| **$`\sum`$** | "Add up all of these". $`\sum_{i=1}^{3} x_i = x_1 + x_2 + x_3`$. | $`\sum`$ of (2, 4, 6) = 12 |
 
 ---
 
 ## 2. Toolkit: The Python Libraries 🟢
 
-| Library | Used for | In the demo |
+### Everyday picture
+
+A carpenter does not forge their own hammer before building a table. Python **libraries** are ready-made toolboxes written by others: you `import` them and use their tools. The professor's rule: **first understand the maths of an algorithm; after that, use the library.** Re-writing an algorithm from scratch is good for understanding but not required. (These notes still show from-scratch versions in the 🔴 parts, for understanding.)
+
+### Where the code ran: Google Colab
+
+**Colab** is a free, browser-based Python notebook from Google. A **notebook** is a page of **cells**: you type code into a cell, run it, and the output appears right below. It is linked to your Google Drive (you can read files stored there), but this demo needed no files: the data was typed into the notebook itself. Students asked where the notebook was; it is linked from the slides (links in the header above).
+
+### The libraries
+
+| Library | What it is for | Used in the demo for |
 |---|---|---|
-| **pandas** | Tabular data as a `DataFrame` | Holding reviews + features |
-| **NumPy** | Arrays and maths | Model input (`.values`) |
-| **matplotlib / seaborn** | Plots | Decision boundary, t-SNE plot |
-| **scikit-learn** (`sklearn`) | ML algorithms, datasets, metrics | `LogisticRegression`, `accuracy_score`, `confusion_matrix`, `load_iris`, `train_test_split`, `StandardScaler` |
-| **NLTK** | Natural Language Toolkit (text processing) | `word_tokenize`, `pos_tag` |
+| **pandas** | Tables of data (`DataFrame`) | Holding the reviews and their features |
+| **NumPy** | Arrays (vectors, matrices) and fast maths | The model's input (`.values` turns a table into an array) |
+| **matplotlib / seaborn** | Drawing plots | Decision-boundary plot, t-SNE plot, confusion-matrix heatmap |
+| **scikit-learn** (`sklearn`) | Ready-made ML algorithms, datasets, metrics | `LogisticRegression`, `accuracy_score`, `confusion_matrix`, `load_iris`, `train_test_split`, `StandardScaler` |
+| **NLTK** (Natural Language Toolkit) | Tools for processing text | `word_tokenize` (split text into words), `pos_tag` (label each word noun/verb/…) |
 
-**Philosophy (professor):** first understand the **maths** of an algorithm; after that, use the **library**. Re-writing from scratch is good for understanding but not required. (These notes give from-scratch code too, for understanding.)
-
-**`import` vs `nltk.download` (asked in class):**
-
-- `import nltk` loads the *library code*.
-- `nltk.download("punkt")` downloads *data/model files* the library needs (a tokenizer model, a POS-tagger model). Colab doesn't ship these by default, so you download them once per session or you get a `LookupError`.
+The class imports, exactly as in the sentiment Colab:
 
 ```python
-nltk.download("punkt"); nltk.download("punkt_tab")      # tokenizer
-nltk.download("averaged_perceptron_tagger_eng")         # English part-of-speech tagger
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LogisticRegression      # the model
+from sklearn.metrics import accuracy_score, confusion_matrix   # ways to score it
+from nltk import pos_tag, word_tokenize                  # text tools
+import nltk
 ```
 
-**Is a DataFrame required for ML?** No. It is only a convenient **table representation** for humans. It has nothing to do with ML itself. Models take **arrays** (hence `.values`). The 0, 1, 2… index column is added by pandas and is not part of your data.
+`sklearn.metrics` holds the **metrics**: numbers that measure how good a trained model is. The professor promised (and later notes deliver) the details of accuracy and the confusion matrix; [Section 8](#8-step-5-evaluation-accuracy--confusion-matrix-) introduces them.
+
+### `import` vs `nltk.download` (asked in class)
+
+- `import nltk` loads the **library's code** (the program).
+- `nltk.download("punkt")` downloads **data files** that the code needs: a trained tokenizer model, a trained part-of-speech tagger. NLTK is huge, so it does not ship every model; you fetch only what you use.
+
+Analogy: installing a translation app (`import`) vs downloading the French language pack inside the app (`download`). Colab starts every session fresh, so the download must be repeated once per session; without it you get a `LookupError`. Many libraries are pre-installed in Colab and need only `import`; these NLTK data files are not.
+
+```python
+nltk.download("punkt"); nltk.download("punkt_tab")   # tokenizer (punkt_tab is the name in newer NLTK versions)
+nltk.download("averaged_perceptron_tagger_eng")      # English part-of-speech tagger ("_eng" = English)
+```
+
+The professor noted that one of `punkt` / `punkt_tab` is usually enough; which one depends on your NLTK version, so downloading both is the safe choice.
 
 ---
 
 ## 3. Step 1: Data 🟢
 
-The training data is created inline as a Python dict → DataFrame:
+### Everyday picture
 
-| review_text | votes | rating | label |
-|---|---|---|---|
-| Worst product ever, broke in a day. | 3 | 1.0 | 0 |
-| Absolutely love it! Works perfectly as expected. | 15 | 5.0 | 1 |
-| Decent quality, but overpriced. | 5 | 3.0 | 0 |
-| Amazing value for money, very satisfied. | 20 | 5.0 | 1 |
-| Late delivery and poor support. | 4 | 2.0 | 0 |
+No ingredients, no cake. *"Data is important for any machine learning model to train. Without data, it is difficult to start."* If data exists, you **load** it (from a file, a database, a built-in dataset); if not, you **collect** it. Here the professor simply typed five reviews into the notebook.
 
-- `votes` and `rating` are already numbers → no processing needed.
-- `review_text` is **unstructured text** → the machine can't use it directly → **feature extraction**.
+### The training data
+
+The data is written as a Python **dictionary** (`{ key: list_of_values }`), one key per column, then turned into a pandas **DataFrame** (a table):
+
+```python
+train_data = {
+    "Review Text": ["Worst product ever, broke in a day.",
+                    "Absolutely love it! Works perfectly as expected.",
+                    "Decent quality, but overpriced.",
+                    "Amazing value for money, very satisfied.",
+                    "Late delivery and poor support."],
+    "Votes":  [3, 15, 5, 20, 4],
+    "Rating": [1.0, 5.0, 3.0, 5.0, 2.0],
+    "Label":  [0, 1, 0, 1, 0],            # 1 = positive review, 0 = negative review
+}
+train_df = pd.DataFrame(train_data)
+```
+
+| (index) | Review Text | Votes | Rating | Label |
+|---|---|---|---|---|
+| 0 | Worst product ever, broke in a day. | 3 | 1.0 | 0 |
+| 1 | Absolutely love it! Works perfectly as expected. | 15 | 5.0 | 1 |
+| 2 | Decent quality, but overpriced. | 5 | 3.0 | 0 |
+| 3 | Amazing value for money, very satisfied. | 20 | 5.0 | 1 |
+| 4 | Late delivery and poor support. | 4 | 2.0 | 0 |
+
+These are the same five reviews as the slides of the first lecture. Reading the table:
+
+- **Each row is one data point** (one review). Each column is one property of it.
+- **Inputs:** Review Text, Votes, Rating. **Output (label):** Label, the thing we want to predict. Because the correct answer is given for every row, this is **supervised learning**; because the answer is a category (0 or 1), it is **classification**.
+- `Votes` and `Rating` are **already numbers**, so they need no processing.
+- `Review Text` is **unstructured text**. *"The computer cannot understand text."* It must be turned into numbers first: that is Step 2.
+- The 0, 1, 2, 3, 4 index column is **added by pandas**; it was not in the dictionary and is not part of the data.
+
+### Is a DataFrame required for ML? (asked in class)
+
+No. *"It has nothing to do with machine learning. It is only how you are organising and representing the data."* A DataFrame is a convenient table for **humans** to read. Inside, models work on **arrays** of numbers; scikit-learn also accepts a DataFrame directly and converts it for you, so the `.values` in the class code ([Section 6](#6-step-3-training-fit-)) is a habit, not a requirement. Asked "is `train_df` a variable, and of what type?": yes, a variable holding the whole dataset; its type is `pandas.DataFrame`, which is "a table only".
 
 ---
 
 ## 4. Step 2: Feature Extraction (Hand-Crafted) 🟢→🟡
 
+### Everyday picture
+
+To describe a person to a friend you say "tall, short hair, wears glasses": a few measurable properties instead of the whole person. A **feature** is one such measurable property of a data point, written as a number. **Feature extraction** = turning raw data (a sentence) into a short list of numbers (its features).
+
 ### Why hand-crafted features? A bit of history
 
-| Era | Data size | How features were made |
+| Era | Typical data size | How features were made |
 |---|---|---|
-| Before ~2010 | Hundreds of rows | **Domain experts** design features (linguists for text, doctors for medical data) |
-| Now (deep learning) | Millions to trillions of rows | Raw data → **vector/embedding**, and the network learns features automatically |
+| Before about 2010 | Hundreds of rows ("100 data points, 500 data points") | **Domain experts** read the data and designed features: linguists for text, doctors for medical data |
+| Now (deep learning) | Millions to trillions of rows (internet, social media) | Raw text/image/audio is converted to a **vector** (embedding) and the network learns useful features by itself |
 
-Manual features don't scale to huge data ("it will take years"), but they are great for **understanding** what a model sees. That's why the class started with them.
+Manual feature design is still valid, but it does not scale: for huge data *"the feature extraction will take years and years, and that is the bottleneck."* That is why deep learning automated it. The class starts with hand-crafted features anyway, because you can **see** exactly what the model receives.
 
 ### The three features
 
-| Feature | How it's computed |
+The professor chose three simple features (*"there could be any other features"*: entropy, i.e. how much information the text carries, or anything related to the problem):
+
+| Feature | How it is computed |
 |---|---|
-| `word_count` | `len(x.split())`: split on whitespace, count pieces |
-| `noun_count` | Tokenise → POS-tag → count tags starting with `NN` |
-| `verb_count` | Tokenise → POS-tag → count tags starting with `VB` |
+| `word_count` | `len(x.split())`: split the sentence at spaces, count the pieces |
+| `noun_count` | Tokenise → POS-tag → count tokens whose tag starts with `NN` |
+| `verb_count` | Tokenise → POS-tag → count tokens whose tag starts with `VB` |
 
-### Concepts used
+Each feature is a whole number, so each review becomes 3 numbers. The next three sub-sections explain the tools.
 
-**Tokenisation** splits text into units (tokens). `word_tokenize("John's big idea")` → `['John', "'s", 'big', 'idea']`. Note that `'s` became its own token: a tokenizer is smarter than `.split()`. LLMs also use tokenizers (sub-word tokens).
+### Tokenisation: cutting text into pieces
 
-**POS (Part-of-Speech) tagging** labels each token with its grammatical role (Penn Treebank tagset):
+**Intuition.** Before you can count nouns you must know where one word ends and the next begins. A **tokenizer** cuts text into units called **tokens** (usually words and punctuation marks).
+
+- `"Late delivery and poor support.".split()` → `['Late', 'delivery', 'and', 'poor', 'support.']`: 5 pieces; the full stop stays glued to "support".
+- `word_tokenize("Late delivery and poor support.")` → `['Late', 'delivery', 'and', 'poor', 'support', '.']`: 6 tokens; the full stop is its own token.
+- `word_tokenize("John's big idea")` → `['John', "'s", 'big', 'idea']`: the possessive `'s` becomes its own token.
+
+So a tokenizer is smarter than `.split()`: it also separates punctuation and pieces like `'s` and `n't` (see the correction in [Section 23](#23-️-slide-and-demo-corrections)). Tokenizers are everywhere in language processing; the large language models you have heard of also start with a tokenizer (theirs cut text into sub-word pieces).
+
+### POS tagging: labelling each word's grammatical role
+
+**Intuition.** In school grammar every word has a **part of speech** (noun, verb, adjective…). A **POS (part-of-speech) tagger** is a trained model that labels each token with a short code. NLTK uses the Penn Treebank codes. The professor's example (it is the example from NLTK's own documentation):
+
+```python
+print(pos_tag(word_tokenize("John's big idea isn't all that bad.")))
+```
 
 ```text
-pos_tag(word_tokenize("John's big idea isn't all that bad."))
-[('John','NNP'), ("'s",'POS'), ('big','JJ'), ('idea','NN'), ('is','VBZ'),
- ("n't",'RB'), ('all','PDT'), ('that','DT'), ('bad','JJ'), ('.','.')]
+[('John', 'NNP'), ("'s", 'POS'), ('big', 'JJ'), ('idea', 'NN'), ('is', 'VBZ'), ("n't", 'RB'), ('all', 'PDT'), ('that', 'DT'), ('bad', 'JJ'), ('.', '.')]
 ```
 
 | Tag | Meaning | Tag | Meaning |
 |---|---|---|---|
-| NN | noun, singular | VB | verb, base form |
-| NNS | noun, plural | VBD | verb, past tense |
-| NNP | proper noun | VBZ | verb, 3rd person singular present ("is") |
-| JJ | adjective | RB | adverb |
-| DT | determiner | PDT | pre-determiner |
+| NN | noun, singular ("idea") | VB | verb, base form ("love") |
+| NNS | noun, plural | VBD | verb, past tense ("broke") |
+| NNP | proper noun ("John") | VBZ | verb, 3rd person singular present ("is", "Works") |
+| JJ | adjective ("big") | VBN / VBG | past participle ("expected") / -ing form ("working") |
+| DT | determiner ("that", "a") | RB | adverb ("ever", "n't") |
+| POS | possessive ending ("'s") | PDT | pre-determiner ("all") |
 
-> 💡 Using `tag.startswith("NN")` catches **all** noun tags (NN, NNS, NNP, NNPS). Checking only one tag such as `NNP` would miss common nouns.
+> 💡 All noun tags start with `NN` (NN, NNS, NNP, NNPS) and all verb tags start with `VB` (VB, VBD, VBG, VBN, VBP, VBZ). That is why the code tests `tag.startswith("NN")` rather than one particular tag: it catches every kind of noun.
 
-**Lambda functions:** `df["review_text"].apply(lambda x: len(x.split()))`
+### Lambda functions and `.apply`
 
-- `lambda x: <expr>` is a small **anonymous function**: input on the left of `:`, output on the right.
-- `.apply` runs it on **every row** of the column, one at a time (it acts like an iterator).
+`df["Review Text"].apply(lambda x: len(x.split()))`
+
+- `lambda x: <expression>` is a **small function without a name**. *"Whatever is on the left of the colon is your input, whatever is on the right is your output."* `lambda x: len(x.split())` means "given a sentence `x`, return its number of words".
+- `.apply(...)` runs that function on **every row of the column, one at a time** (*"it also acts like an iterator"*): the first review goes in as `x`, then the second, and so on, for 5 rows or 5 million.
+
+In the noun counter, `sum(1 for _, tag in pos_tag(word_tokenize(x)) if tag.startswith("NN"))` reads: "for every (word, tag) pair produced by the tagger, add 1 if the tag starts with NN". A student asked about the name `tag`: it is just a loop variable, like `i` in `for i in ...`; any name works. The `_` is the conventional name for a value we do not use (the word itself).
 
 ```python
 def add_features(df):
-    df["word_count"] = df["review_text"].apply(lambda x: len(x.split()))
-    df["noun_count"] = df["review_text"].apply(
+    df["word_count"] = df["Review Text"].apply(lambda x: len(x.split()))
+    df["noun_count"] = df["Review Text"].apply(
         lambda x: sum(1 for _, tag in pos_tag(word_tokenize(x)) if tag.startswith("NN")))
-    df["verb_count"] = df["review_text"].apply(
+    df["verb_count"] = df["Review Text"].apply(
         lambda x: sum(1 for _, tag in pos_tag(word_tokenize(x)) if tag.startswith("VB")))
     return df
+
+train_df = add_features(train_df)    # adds three new columns to the table
 ```
 
-Result (from the notebook; NLTK versions may differ slightly):
+(In the class Colab the three lines were written out directly for `train_df` and again for `test_df`; wrapping them in one function guarantees the same steps are used for both.)
 
-| review | word_count | noun_count | verb_count | label |
+### Worked example: one review by hand
+
+Review 4: "Late delivery and poor support."
+
+1. `split()` gives 5 pieces → **word_count = 5**.
+2. `word_tokenize` gives `Late | delivery | and | poor | support | .`
+3. `pos_tag` gives `Late/JJ, delivery/NN, and/CC, poor/JJ, support/NN, ./.`
+4. Tags starting with NN: delivery, support → **noun_count = 2**. Tags starting with VB: none → **verb_count = 0**.
+
+### Result on the training data
+
+| Review | word_count | noun_count | verb_count | Label |
 |---|---|---|---|---|
 | Worst product ever, broke in a day. | 7 | 3 | 1 | 0 |
 | Absolutely love it! Works perfectly as expected. | 7 | 0 | 3 | 1 |
@@ -168,28 +306,78 @@ Result (from the notebook; NLTK versions may differ slightly):
 | Amazing value for money, very satisfied. | 6 | 2 | 1 | 1 |
 | Late delivery and poor support. | 5 | 2 | 0 | 0 |
 
+These match the class Colab and the companion notebook exactly (NLTK 3.10).
+
+> 🔍 **Taggers make mistakes.** Running the tagger shows, for example, `Worst/NNP` and `Decent/NNP` (capitalised first words mistaken for proper nouns, so "Worst product … day" counts 3 nouns) and `Amazing/VBG` (counted as a verb). A feature is only as good as the tool that computes it. Hand-crafted features inherit every error of the tools behind them.
+
 ### Features are domain-specific
-Asked in class: *"Why nouns and verbs?"* They suit **text**. For **healthcare** records, nouns and verbs are irrelevant; **symptoms**, lab values and age are the features. The domain decides the features.
+
+Asked in class: *"Why nouns and verbs?"* Because the inputs are English sentences and everyone understands parts of speech; *"I did not decide it; it was completely random"* (one possible experiment). And for other domains? For **healthcare** records, nouns and verbs play no role: the **symptoms**, lab values and age are the features (*"if the patient has these symptoms, then he has this disease"*). Who decides? *"The people who are coming from that domain"*: a computer-science professor should not decide which medical measurements matter. **The domain decides the features.**
 
 ---
 
 ## 5. Feature Selection & Pearson Correlation 🟡
 
-The demo used **only 2 features** (`word_count`, `verb_count`). The choice was **random**, made only for **visual clarity**, because we can plot at most 2-D/3-D. For training you can use all features.
+### Using only two features
 
-**Q (class):** *Can we try feature combinations and compare?* Yes, but brute force over many features is inefficient. A better first step is to **measure each feature's linear relationship with the target** using the **Pearson correlation coefficient**:
+The Colab comment says *"use only 2 features for visual clarity"*. The demo trains on `word_count` and `verb_count` only. The choice was **random**; the only reason for picking **two** is that we can draw at most 2-D (or 3-D) pictures, and the decision-boundary plot comes later. For training alone you could use all features (`X_train = train_df[all_feature_columns].values`).
+
+### Which features are worth keeping? (asked in class)
+
+A student asked: *can we train with two features, compare with another pair, and keep going?* Yes, *"but that may not be an efficient approach"*: with 100 features there are 4,950 pairs alone, and every combination means another round of training. A cheaper first step is to measure, **for each feature separately**, how strongly it moves together with the target. The professor's tool: the **Pearson correlation coefficient**. It *"identifies which input features have a strong linear relationship with the target variable"*; weak features can be discarded and the model retrained on the rest. (Asked afterwards: the "target variable" here is the label column.)
+
+### Everyday picture
+
+On hot days an ice-cream shop sells more. Plot temperature against sales and the dots rise from left to right, roughly along a straight line. Correlation is a single number that says **how closely two quantities move together along a straight line, and in which direction**.
+
+![Four scatter plots: perfect line r = +1, downward trend r = -0.93, pure noise r = 0.04, perfect parabola r = 0](images/02_pearson_examples.png)
+
+*From [`code/figures_02_beginner.py`](code/figures_02_beginner.py). The last panel is the warning: $`y`$ is completely determined by $`x`$, yet $`r = 0`$, because the relation is a curve, not a line.*
+
+### Formula
+
+For $`n`$ data points with feature values $`x_1, \dots, x_n`$ and target values $`y_1, \dots, y_n`$:
 
 ```math
-r_{x,y} = \frac{\sum_i (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_i (x_i - \bar{x})^2}\,\sqrt{\sum_i (y_i - \bar{y})^2}} \in [-1, 1]
+r_{x,y} = \frac{\sum_{i=1}^{n} (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n} (x_i - \bar{x})^2}\,\sqrt{\sum_{i=1}^{n} (y_i - \bar{y})^2}} \in [-1, 1]
 ```
+
+- $`\bar{x}`$, $`\bar{y}`$: the means of the two columns.
+- $`x_i - \bar{x}`$: how far point $`i`$ is above (+) or below (−) the average feature value; same for $`y`$.
+- **Numerator:** add up the products. If above-average $`x`$ usually comes with above-average $`y`$ (and below with below), the products are mostly positive and the sum is large and positive.
+- **Denominator:** divides by the spread of each column, so $`r`$ has no units and always lies between −1 and +1.
 
 | r | Meaning |
 |---|---|
-| ≈ +1 | Strong positive linear relation |
-| ≈ −1 | Strong negative linear relation |
-| ≈ 0 | No **linear** relation |
+| ≈ +1 | Strong positive straight-line relation (one goes up, the other goes up) |
+| ≈ −1 | Strong negative straight-line relation (one goes up, the other goes down) |
+| ≈ 0 | No **straight-line** relation (there may still be a curved one) |
 
-Iris example from the notebook (correlation with the target):
+### Worked example: verb_count vs label on the 5 training reviews
+
+$`x`$ = verb_count = (1, 3, 1, 1, 0); $`y`$ = label = (0, 1, 0, 1, 0).
+
+1. Means: $`\bar{x} = 6/5 = 1.2`$, $`\bar{y} = 2/5 = 0.4`$.
+2. Deviations: $`x_i - \bar{x}`$ = (−0.2, 1.8, −0.2, −0.2, −1.2); $`y_i - \bar{y}`$ = (−0.4, 0.6, −0.4, 0.6, −0.4).
+3. Products: 0.08, 1.08, 0.08, −0.12, 0.48. Sum = **1.6**.
+4. Squared deviations: $`\sum (x_i-\bar{x})^2 = 0.04 + 3.24 + 0.04 + 0.04 + 1.44 = 4.8`$; $`\sum (y_i-\bar{y})^2 = 3(0.16) + 2(0.36) = 1.2`$.
+5. $`r = 1.6 / \sqrt{4.8 \times 1.2} = 1.6/\sqrt{5.76} = 1.6/2.4 = `$ **0.6667**.
+
+The same calculation for every column (checked with `DataFrame.corr()`):
+
+| Column | r with Label |
+|---|---|
+| Votes | 0.9684 |
+| Rating | 0.9186 |
+| verb_count | 0.6667 |
+| noun_count | −0.6667 |
+| word_count | 0.4901 |
+
+Two lessons: (1) with only 5 rows these numbers are very unreliable; one changed review would change them a lot. (2) `Rating` correlates strongly with the label simply because the rating *is* the customer's opinion; whether you may use it depends on whether it will be known at prediction time (a question we return to as **leakage** in [Section 18.4](#184-a-taxonomy-of-data-leakage)).
+
+### A larger example: iris (from the companion notebook)
+
+Correlation of each iris measurement with the species number 0/1/2 ([Section 11](#11-iris-demo-full-pipeline-with-train_test_split-) introduces the dataset):
 
 ```text
 petal width   0.957   ← most useful
@@ -198,203 +386,432 @@ sepal length  0.783
 sepal width  -0.427   ← weakest
 ```
 
-> ⚠️ **Limits (beyond slides):**
+### Where it is used
+
+Quick screening of hundreds of columns in tabular data (finance, sensor logs, medical records) before building a model; a correlation heatmap is one of the first plots in most data analyses.
+
+> ⚠️ **Limits (beyond the lecture):**
 >
-> - Pearson only detects **linear** relations. $`y = x^2`$ on symmetric data gives $`r \approx 0`$ even though $`y`$ depends completely on $`x`$.
-> - Correlation with a **categorical** target is only meaningful when the classes have a natural order or for binary 0/1.
-> - Two features can be useless alone but powerful together (XOR-like).
+> - Pearson only detects **straight-line** relations. $`y = x^2`$ on symmetric data gives $`r = 0`$ even though $`y`$ depends completely on $`x`$ (figure above).
+> - Correlation with a **categorical** target only makes sense for a 0/1 target or when the class numbers have a natural order (iris happens to be ordered by flower size).
+> - Two features can be useless alone but powerful together (XOR-like patterns), and two strongly correlated features may carry the same information twice.
 > - Better tools: mutual information, model-based importance, L1 regularisation, recursive feature elimination ([scikit-learn feature selection](https://scikit-learn.org/stable/modules/feature_selection.html)).
-> - Notice the same numerator, $`\sum (x_i-\bar{x})(y_i - \bar{y})`$, as in the **OLS slope** in [Note 03](03-Supervised-Learning-Regression.md). The two are linked: $`m = r \cdot \frac{s_y}{s_x}`$.
+> - The numerator $`\sum (x_i-\bar{x})(y_i - \bar{y})`$ is the same as in the **least-squares slope** of [Note 03](03-Supervised-Learning-Regression.md). The two are linked: $`m = r \cdot \frac{s_y}{s_x}`$ ($`s`$ = standard deviation).
 
 ---
 
 ## 6. Step 3: Training (fit) 🟢
 
+### Preparing X and y
+
 ```python
 FEATURES = ["word_count", "verb_count"]
-X_train = train_df[FEATURES].values    # input  → 2-D array, shape (n_samples, n_features)
-y_train = train_df["label"].values     # output → 1-D array, shape (n_samples,)
-
-model = LogisticRegression()
-model.fit(X_train, y_train)            # learn from BOTH inputs and labels
+X_train = train_df[FEATURES].values    # inputs  → 2-D array, shape (5, 2): 5 samples, 2 features
+y_train = train_df["Label"].values     # outputs → 1-D array, shape (5,)
 ```
-
-- **Rows = data points (samples), columns = features.** Keep this convention in mind for everything.
-- `X` (capital) = feature matrix; `y` (small) = label vector. This is the standard naming.
-- Labels are given, so this is **supervised**. Labels are categorical (0/1), so it is **classification**.
-
-### "Logistic *regression*" does classification?! (asked in class)
-Yes, it is a **classification** algorithm. Internally it computes a **probability** with the sigmoid function, and a **threshold** (0.5) turns that probability into a class:
-
-```math
-P(y=1 \mid x) = \sigma(w^\top x + b) = \frac{1}{1 + e^{-(w^\top x + b)}}, \qquad \hat{y} = \begin{cases}1 & P \ge 0.5\\ 0 & \text{otherwise}\end{cases}
-```
-
-The name says "regression" because it **regresses the log-odds** linearly: $`\log\frac{P}{1-P} = w^\top x + b`$. The derivation of the sigmoid from the log-odds, the cross-entropy loss and its gradient are in [Section 15](#15-logistic-regression-theory-and-proofs-).
 
 ```text
-From the notebook: weights = [0.382, 0.650], bias = -3.453
+X_train = [[7 1]      y_train = [0 1 0 1 0]
+           [7 3]
+           [4 1]
+           [6 1]
+           [5 0]]
+```
+
+- **Rows = data points (samples), columns = features.** Keep this convention for everything in the course.
+- `X` (capital) = the feature matrix (inputs); `y` (small) = the label vector (outputs). This is the standard naming.
+- `.values` converts the DataFrame into a NumPy array, *"the format in which the model accepts the input"*. Same numbers, different container. (Asked in class: it does not change anything "according to the model"; it only converts the data.) In fact scikit-learn would also accept `train_df[FEATURES]` itself and learn exactly the same weights ([Section 23](#23-️-slide-and-demo-corrections), item 8).
+- A student asked about the size of training vs test data; with 5 rows it does not matter yet. The split question is answered in the iris demo ([Section 11](#traintest-split)).
+
+### Training = learning from input–output pairs
+
+```python
+model = LogisticRegression()      # an untrained model with default settings
+model.fit(X_train, y_train)       # learn from BOTH inputs and labels
+```
+
+**Intuition.** `fit` is the "study" phase: the model looks at the 5 (input, answer) pairs and adjusts its internal numbers until its guesses on these examples are as good as it can make them. Because the labels are given, this is **supervised** learning; because they are categories (0/1), it is **classification**.
+
+### "Logistic *regression*" does classification?! (asked in class)
+
+Yes: *"It does the classification. It doesn't do regression."* The full reason is mathematical (later lectures, and [Section 15](#15-logistic-regression-theory-and-proofs-)). Here is the beginner version.
+
+**Everyday picture.** A bank officer gives every loan application a **score**: points for income, points off for debts. A high score means "very likely to repay", a very low score "very unlikely". Then a **cut-off** turns the score into a yes/no decision. Logistic regression does exactly this in three steps:
+
+1. **Score.** Multiply each feature by a weight and add a constant (the bias): $`z = w_1 x_1 + w_2 x_2 + b`$. A **weight** $`w_j`$ says how much feature $`j`$ pushes towards "positive"; the **bias** $`b`$ is the starting point. In vector form $`z = w^\top x + b`$ (the "$`w^\top x`$" is just shorthand for $`w_1x_1 + w_2x_2 + \dots`$).
+2. **Squash into a probability.** The **sigmoid** function $`\sigma`$ turns any score into a number between 0 and 1:
+
+```math
+P(y=1 \mid x) = \sigma(z) = \frac{1}{1 + e^{-z}}
+```
+
+   Large positive $`z`$ → probability near 1; large negative $`z`$ → near 0; $`z = 0`$ → exactly 0.5. (Read $`P(y=1 \mid x)`$ as "the probability that the label is 1, given the features $`x`$".)
+3. **Threshold.** Predict class 1 if the probability is at least 0.5, otherwise class 0:
+
+```math
+\hat{y} = \begin{cases}1 & \text{if } P(y=1\mid x) \ge 0.5\\ 0 & \text{otherwise}\end{cases}
+```
+
+   ($`\hat{y}`$, "y-hat", always means *the model's prediction*, as opposed to the true $`y`$.)
+
+The word "regression" is there because step 1 is a linear regression on a transformed scale (the "log-odds"); [Section 15.1](#151-from-probability-to-log-odds) derives this.
+
+**What the class model learnt** (from the notebook; the Colab gives the same):
+
+```text
+weights = [0.382, 0.650], bias = -3.453
 → P(positive) = σ(0.382·word_count + 0.650·verb_count − 3.453)
 ```
+
+**Worked example.** Training review 2, "Absolutely love it! Works perfectly as expected.", has (word_count, verb_count) = (7, 3).
+
+1. Score: $`z = 0.382 \times 7 + 0.650 \times 3 - 3.453 = 2.674 + 1.950 - 3.453 = 1.171`$.
+2. Probability: $`\sigma(1.171) = 1/(1 + e^{-1.171}) = 1/(1 + 0.310) = 0.7633`$.
+3. 0.7633 ≥ 0.5 → predict **1 (positive)**. Correct.
+
+Both weights are positive, so this model believes "more words and more verbs ⇒ more positive". With 5 training rows that belief is a coincidence, not knowledge about English ([Section 9](#9-decision-boundary-) shows the consequence). All five training reviews are worked in [WE2](#we2-sigmoid-predictions-with-the-class-demo-weights).
+
+**Where it is used.** Logistic regression is the standard first model for yes/no questions: spam or not, loan default or not, disease or not, click or not. [Section 24](#24-real-world-case-studies-) has case studies.
 
 ---
 
 ## 7. Step 4: Testing (predict) 🟢
 
-**Rule 1: Same pipeline on test data.** Apply the *exact same* feature extraction and the *same chosen features* used in training. A model trained on `[word_count, verb_count]` cannot accept `[noun_count, rating]`. It would error out, or silently give nonsense.
+### Everyday picture
 
-**Rule 2: Never feed test labels to the model.** In reality, test data is **future data**, such as tomorrow's reviews, so it has no labels. We keep labels for our test set **only to evaluate**.
+A student who memorised last year's question paper is tested on **new** questions to see whether they actually learnt. A model is tested on **test data**: examples that were *not* used in training.
+
+### The class test data
+
+The class Colab used five new reviews (the slides did not contain them; they are taken from the Colab):
+
+| Test review | Label | word_count | noun_count | verb_count |
+|---|---|---|---|---|
+| Terrible item, stopped working in a week. | 0 | 7 | 2 | 2 |
+| Superb! Highly recommended to everyone. | 1 | 5 | 3 | 1 |
+| Not bad, does what it's supposed to. | 0 | 7 | 0 | 3 |
+| Loved it, great quality and fast delivery. | 1 | 7 | 2 | 1 |
+| Awful experience, wouldn’t buy again. | 0 | 5 | 2 | 2 |
+
+(Features computed with the same code, NLTK 3.10. The last review uses a curly apostrophe ’, which the tokenizer splits oddly into `wouldn | ’ | t`, so its counts are a little off. Real text is messy.)
+
+In code, exactly as in the Colab (its test table has a `Rating` column but no `Votes`; the model uses neither):
 
 ```python
-y_pred = model.predict(X_test)          # inputs ONLY (compare: fit(X, y) used both)
+test_data = {
+    "Review Text": ["Terrible item, stopped working in a week.",
+                    "Superb! Highly recommended to everyone.",
+                    "Not bad, does what it's supposed to.",
+                    "Loved it, great quality and fast delivery.",
+                    "Awful experience, wouldn’t buy again."],
+    "Rating": [1.0, 5.0, 3.0, 5.0, 1.0],
+    "Label":  [0, 1, 0, 1, 0],
+}
+test_df = add_features(pd.DataFrame(test_data))   # the SAME feature code as for training
+```
+
+### Two rules
+
+**Rule 1: the same pipeline on test data.** Apply the *exact same* feature extraction and select the *same* features as in training. *"At the test time, you can't change the system. Whatever you decided at the train time … you have to follow the same."* A model trained on `[word_count, verb_count]` that is given three columns stops with an error (wrong number of columns). Given `[noun_count, rating]` instead, which is also two columns, it runs without complaint and silently gives nonsense, because it treats noun_count as if it were word_count.
+
+**Rule 2: never feed test labels to the model.** *"In reality, the test data will never have this label, because test data is something which will come tomorrow. It is future data."* We keep labels for our test set **only to score the model afterwards**.
+
+```python
+X_test = test_df[["word_count", "verb_count"]].values
+y_test = test_df["Label"].values         # kept aside for evaluation only
+y_pred = model.predict(X_test)           # inputs ONLY (compare: fit(X, y) used both)
+```
+
+```text
+y_pred = [1 0 1 0 0]
+y_test = [0 1 0 1 0]
 ```
 
 | | `fit` | `predict` |
 |---|---|---|
-| Phase | Training | Testing / inference |
+| Phase | Training | Testing / inference (using the model) |
 | Receives | `X_train` **and** `y_train` | `X_test` only |
-| Returns | Trained model | Predicted labels |
+| Returns | The trained model | Predicted labels |
 
-The labels must be in the **same format** as during training (0/1 vs True/False) for comparison. Logistic regression outputs a probability and **thresholds** it into 0/1 (`model.predict_proba` shows the raw probabilities).
+**Worked example.** Test review 2, "Superb! Highly recommended to everyone.", has (5, 1): $`z = 0.382(5) + 0.650(1) - 3.453 = 1.910 + 0.650 - 3.453 = -0.893`$, $`\sigma(-0.893) = 0.2905 < 0.5`$ → predicted **0**. The true label is 1, so this is a mistake: a short review with one verb looks "negative" to a model that only sees length and verb count.
+
+**Where it is used.** Every deployed model only ever runs `predict`: a spam filter classifying today's e-mail, a bank scoring a new applicant. Training happened earlier, offline.
 
 ---
 
 ## 8. Step 5: Evaluation: Accuracy & Confusion Matrix 🟢→🟡
 
-### Class result
-The model predicted `1 0 1 0 0` against true `0 1 0 1 0`. Only the last one was right, so **accuracy = 1/5 = 20%**. (The notebook's re-creation, with different test reviews, gives 40%.)
+### The class result
+
+The model predicted `1 0 1 0 0` against the truth `0 1 0 1 0`. Going one by one: wrong, wrong, wrong, wrong, right. Only the last review is correct, so a student asked *"can we say this model is 20% accurate?"* Yes: **accuracy = 1/5 = 20%**. (The companion notebook's Part A uses its own five test reviews and gets 40%.)
 
 ### Accuracy
 
 ```math
-\text{Accuracy} = \frac{\text{\# correct predictions}}{\text{\# total predictions}}
+\text{Accuracy} = \frac{\text{number of correct predictions}}{\text{total number of predictions}}
 ```
-Manual counting works for 5 rows; for thousands, use `accuracy_score(y_test, y_pred)`.
+
+Counting by eye works for 5 rows; for thousands, `accuracy_score(y_test, y_pred)` *"does mathematically whatever you have done manually"*. It returned 0.2.
 
 ### Confusion matrix: *where* is the model wrong?
-For binary labels, the four outcomes are:
 
-| | **Predicted 0 (neg)** | **Predicted 1 (pos)** |
+Accuracy says *how often* the model is wrong, not *in which way*. For two classes there are four possible outcomes for each prediction. Call class 1 "positive" and class 0 "negative":
+
+| | **Predicted 0 (negative)** | **Predicted 1 (positive)** |
 |---|---|---|
-| **Actual 0 (neg)** | **TN** (true negative) ✅ | **FP** (false positive) ❌ *false alarm* |
-| **Actual 1 (pos)** | **FN** (false negative) ❌ *miss* | **TP** (true positive) ✅ |
+| **Actually 0 (negative)** | **TN** (true negative): correct ✅ | **FP** (false positive): a *false alarm* ❌ |
+| **Actually 1 (positive)** | **FN** (false negative): a *miss* ❌ | **TP** (true positive): correct ✅ |
 
-> ⚠️ **Layout warning:** scikit-learn's `confusion_matrix(y_true, y_pred)` puts **rows = actual, columns = predicted**, with classes in sorted order. For labels `[0, 1]` that gives `[[TN, FP], [FN, TP]]`, so **top-left is TN, not TP**. Many textbooks put TP top-left (positive class first). In class the top-left cell was called "true positive"; for the sklearn output, read it as TN. Always check the axis labels.
+Memory aid: the second word (positive/negative) is **what the model said**; the first word (true/false) is **whether it was right**.
+
+Analogy: a smoke alarm. TP = fire and it rings; TN = no fire, silent; FP = it rings because of toast (false alarm); FN = fire and it stays silent (the dangerous miss).
+
+**Worked example (the class result).** Pair each truth with its prediction:
+
+| Review | True | Predicted | Outcome |
+|---|---|---|---|
+| 1 | 0 | 1 | FP |
+| 2 | 1 | 0 | FN |
+| 3 | 0 | 1 | FP |
+| 4 | 1 | 0 | FN |
+| 5 | 0 | 0 | TN |
+
+Counts: TN = 1, FP = 2, FN = 2, TP = 0. scikit-learn printed:
+
+```text
+Confusion Matrix:
+ [[1 2]
+ [2 0]]
+```
+
+> ⚠️ **Layout warning (correction of what was said in class):** scikit-learn's `confusion_matrix(y_true, y_pred)` puts **rows = actual class, columns = predicted class**, with classes in sorted order 0, 1. That gives `[[TN, FP], [FN, TP]]`, so **the top-left cell is TN, not TP**. In class the four numbers 1, 2, 2, 0 were read as "true positive, true negative, false positive, false negative"; for this output they are TN = 1, FP = 2, FN = 2, TP = 0. Many textbooks put TP top-left (positive class first), which is where the confusion comes from. Always check the axis labels. (The professor said the full treatment comes with the classification lectures: [Note 04](04-Supervised-Learning-Classification.md).)
+
+### Must the labels be in the same format? (asked in class)
+
+Yes, for the comparison. If the model predicts 0/1, the true labels must also be 0/1, not True/False or "pos"/"neg"; otherwise nothing matches. And the format is under our control: logistic regression's raw output is a **probability**, which it **thresholds** at 0.5 into 0/1 (`model.predict_proba(X_test)` shows the raw probabilities: 0.627, 0.290, 0.763, 0.468, 0.439 for the class test reviews).
 
 ### 🔴 Accuracy can lie: the majority-class trap
-In the notebook's TF-IDF challenge, the model predicted **all 0** and still scored **60%**, because 3 of the 5 test reviews were negative. On imbalanced data (fraud is 0.1% of transactions), "always predict not-fraud" gives 99.9% accuracy and is useless. That's why we need **precision, recall and F1** (full treatment in [Section 16](#16-classification-metrics-in-depth-), worked numbers in [WE1](#we1-all-metrics-from-three-confusion-matrices)):
+
+Suppose a model predicts **0 for everything**. On the class test set (3 negatives, 2 positives) it would score **60%**, three times the real model, while having learnt nothing. The companion notebook's TF-IDF challenge does exactly this. On imbalanced data the trap gets worse: if 0.1% of transactions are fraud, "always predict not-fraud" scores 99.9% and catches nothing. That is why we also need:
 
 ```math
-\text{Precision} = \frac{TP}{TP+FP}, \quad \text{Recall} = \frac{TP}{TP+FN}, \quad F_1 = \frac{2PR}{P+R}
+\text{Precision} = \frac{TP}{TP+FP}, \quad \text{Recall} = \frac{TP}{TP+FN}, \quad F_1 = \frac{2\cdot\text{Precision}\cdot\text{Recall}}{\text{Precision}+\text{Recall}}
 ```
+
+- **Precision:** when the model says "positive", how often is it right? (Of the alarms, how many were real fires?)
+- **Recall:** of the real positives, how many did the model catch? (Of the real fires, how many rang the alarm?)
+- **F1:** one number that is high only when both are high.
+
+For the class result, TP = 0, so precision, recall and F1 are all 0. Full treatment in [Section 16](#16-classification-metrics-in-depth-), worked numbers in [WE1](#we1-all-metrics-from-three-confusion-matrices).
 
 ---
 
 ## 9. Decision Boundary 🟡
 
-A classifier divides the feature space into **regions**, one per class. The border between them is the **decision boundary**.
+### Everyday picture
 
-- For logistic regression the boundary is a **straight line** (a hyperplane in higher dimensions): $`w_1 x_1 + w_2 x_2 + b = 0`$.
-- In the class plot: circles were training points, crosses were test points, and the background was shaded red/blue by predicted class.
-- **Ideal model:** every red point sits in the red region and every blue point in the blue region.
-- **Class result:** red and blue points were mixed in the same regions, so the model makes errors (20% accuracy).
+A map of two countries has a border. Every point on the map is in one country or the other. A classifier draws a similar border in **feature space** (the 2-D plane whose axes are the two features): every possible (word_count, verb_count) pair falls on the "positive" side or the "negative" side. That border is the **decision boundary**.
 
-**Why so poor?** Only **5 training examples**, and **word count and verb count carry almost no sentiment information**. "Worst product ever" and "Amazing value for money" have similar lengths. Better features (the words themselves, embeddings) and much more data are needed.
+![The class demo: training reviews as circles, test reviews as crosses, background shaded by predicted class, dashed boundary line](images/02_class_demo_boundary.png)
 
-### Multi-class boundaries (Iris)
-With 3 classes, one line can't separate all three. You need **multiple boundaries**: one line splits class A from B and C, another splits B from C. sklearn's `LogisticRegression` handles multi-class with a softmax (multinomial) formulation by default.
+*Re-drawn from the class Colab with [`code/figures_02_beginner.py`](code/figures_02_beginner.py). Circles = training reviews, crosses = test reviews, colour = true class (red positive, blue negative). Shading = what the model predicts there. Crosses are nudged slightly so overlapping points stay visible.*
+
+### The boundary of logistic regression is a straight line
+
+The model predicts positive exactly when $`P \ge 0.5`$, i.e. when the score $`z \ge 0`$. So the border is where $`z = 0`$:
+
+```math
+0.382\,\text{word\_count} + 0.650\,\text{verb\_count} - 3.453 = 0
+```
+
+That is the equation of a **straight line** (in 3 or more dimensions it becomes a flat plane, called a **hyperplane**). Solving for verb_count: $`\text{verb\_count} = (3.453 - 0.382\,\text{word\_count})/0.650`$.
+
+**Worked example.** For a 7-word review the line sits at $`(3.453 - 2.674)/0.650 = 1.20`$ verbs. So 7-word reviews with 2 or more verbs land on the positive side, those with 0 or 1 verb on the negative side. For a 5-word review the line is at 2.37, so a 5-word review needs 3 verbs to be called positive. That is why the test reviews (7, 2), (7, 3) were called positive and (5, 1), (7, 1), (5, 2) negative.
+
+### Reading the class plot
+
+- *"Essentially, if the model is good and 100% accurate, the blue and red should be separated into different regions."* Every red point would sit in the red region and every blue point in the blue region.
+- **Class result:** red and blue points are mixed in both regions, so *"the model will always make mistakes"* (20% on the test set; even on the training set one positive review, (6, 1), is on the wrong side).
+
+**Why so poor?** Only **5 training examples**, and **word count and verb count carry almost no sentiment information**: "Worst product ever, broke in a day." and "Absolutely love it! Works perfectly as expected." both have 7 words. Better features (the words themselves, [Section 20](#20-text-as-numbers-bag-of-words-and-tf-idf-)) and much more data are needed; the deep-dive notebook gets 87% that way ([Section 22](#22-deep-dive-notebook-real-sentiment-classification-)).
+
+### Multi-class boundaries (iris preview)
+
+With three classes, *"one line cannot separate all the three classes; one line may separate one class from the other two."* You need **several boundaries**: for example one line splits setosa from the rest, another splits versicolor from virginica, giving three regions. scikit-learn's `LogisticRegression` handles more than two classes automatically ([Section 15.10](#1510-more-than-two-classes-preview)).
 
 ---
 
 ## 10. Supervised Learning: Formal Definition 🟢
 
-From the regression deck:
+After the demo the professor returned to the slides (slides 1–5 of `MLP_Unit_1_Supervised_Learning_Regression.pdf`): *"I thought I'll show you the demo first, so that when we return to the slides as theory, you will not have much difficulty."*
 
-- Given input–output pairs with labels.
-- **Input:** $`X = \{\bar{x}_1, \bar{x}_2, \dots, \bar{x}_N\}`$; **Output:** $`Y = \{\bar{y}_1, \bar{y}_2, \dots, \bar{y}_N\}`$
-- $`(\bar{x}_i, \bar{y}_i)`$ form a **pair**. In layman's terms, this is a **labelled dataset**.
-- Each $`\bar{x}_i`$ is **one row (sample)**, which is itself a vector of features (hence the bar).
-- We use this input–output relationship to **train** a model.
-- **Rule:** *if a labelled dataset is available, go for supervised learning.*
+**Slides 1–4** are the title slide (dated 3 October 2026), a list of good resources, the outline (Supervised Learning → Regression → Classification → Additional learning material) and the section title. The resources on slide 2:
 
-Mathematically, we want to learn a function $`f`$ such that $`f(\bar{x}_i) \approx \bar{y}_i`$ and, crucially, $`f(\bar{x}_{new}) \approx \bar{y}_{new}`$ on **unseen** data (generalisation).
+- Duda and Hart, *Pattern Classification*, Wiley, 2001.
+- C. M. Bishop, *Neural Networks for Pattern Recognition*, 1995.
+- B. Yegnanarayana, *Artificial Neural Networks*, PHI, 1999.
+- C. M. Bishop, *Pattern Recognition and Machine Learning (PRML)*, Springer, 2006.
+- A. Géron, *Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow*, O'Reilly, 2019.
+- [scikit-learn: Machine Learning in Python](https://scikit-learn.org/stable/)
+
+### Slide 5: the definition
+
+**Everyday picture.** A child learns fruit names from a parent pointing: "apple", "banana", "apple". Each example comes with its answer. Later the child names a fruit they have never seen before. Learning from (example, answer) pairs is **supervised learning**; the answers are the "supervision".
+
+The slide:
+
+- Given input–output data **pairs** with labels.
+- **Input:** $`X = \{\bar{x}_1, \bar{x}_2, \dots, \bar{x}_N\}`$ and **Output:** $`Y = \{\bar{y}_1, \bar{y}_2, \dots, \bar{y}_N\}`$.
+- $`(\bar{x}_i, \bar{y}_i)`$ form pairs. In layman's terms: a **labelled dataset**.
+- Each input has a target output.
+- Use this input–output relationship for modelling, i.e. training an ML model.
+- Hands-on using the iris dataset: classification (the [Demo-Supervised Learning](https://colab.research.google.com/drive/1m3W-ctbfzRUzl4mytiyAAhCMCkNSVNge) link, [Section 11](#11-iris-demo-full-pipeline-with-train_test_split-)).
+- **Rule:** *in an ML task, if a labelled dataset is available, then go for supervised learning.*
+
+Every symbol:
+
+- $`N`$: the number of data points (rows).
+- $`\bar{x}_i`$: the $`i`$-th data point. The **bar** means it is a vector, a list of feature values. *"These are all rows, not columns"*: $`\bar{x}_1`$ is the first row of the table. In the review demo, $`\bar{x}_2 = (7, 3)`$.
+- $`\bar{y}_i`$: the label of the $`i`$-th data point. In the review demo $`y_2 = 1`$. (For ordinary classification and regression each label is a single number, so the bar on $`y`$ is not essential; it matters when the output itself is a vector.)
+- $`(\bar{x}_i, \bar{y}_i)`$: one input–output pair; the dataset is $`N`$ such pairs.
+
+**What "training" means mathematically.** We want a function $`f`$ (the model) such that $`f(\bar{x}_i) \approx \bar{y}_i`$ for the training pairs and, crucially, $`f(\bar{x}_{\text{new}}) \approx \bar{y}_{\text{new}}`$ for **unseen** data. Doing well on unseen data is called **generalisation**; it is the whole point. (The class demo fitted 4 of 5 training reviews but only 1 of 5 test reviews: poor generalisation.)
+
+### Two kinds of supervised learning
 
 | | Regression | Classification |
 |---|---|---|
-| Output type | Continuous number | Discrete category |
-| Example from class | Predict **votes** a review gets | Predict **sentiment** 0/1 |
-| Other examples | House price, temperature, salary | Spam/not, disease/healthy, digit 0–9 |
-| Typical loss | Mean squared error | Cross-entropy (log loss) |
-| Typical metric | MSE, RMSE, MAE, R² | Accuracy, precision, recall, F1 |
+| Output type | A continuous number | A category from a fixed list |
+| Example with the review data | Predict how many **votes** a review gets (next lecture) | Predict **sentiment** 0/1 (this demo) |
+| Other examples | House price, temperature, salary | Spam/not spam, disease/healthy, digit 0–9, iris species |
+| Typical training loss | Mean squared error | Cross-entropy (log loss) |
+| Typical metrics | MSE, RMSE, MAE, R² | Accuracy, precision, recall, F1 |
 
-➡️ Regression in depth: [Note 03](03-Supervised-Learning-Regression.md).
+The same table can give either problem: it depends on which column you choose as the output. ➡️ Regression in depth: [Note 03](03-Supervised-Learning-Regression.md); classification: [Note 04](04-Supervised-Learning-Classification.md).
 
 ---
 
 ## 11. Iris Demo: Full Pipeline with train_test_split 🟢→🟡
 
+*"Once you have understood the overall workflow, the things will look very easy."* The second Colab ([Demo-Supervised Learning](https://colab.research.google.com/drive/1m3W-ctbfzRUzl4mytiyAAhCMCkNSVNge)) repeats the pipeline on a famous built-in dataset.
+
 ### The dataset
 
-- Introduced by **R. A. Fisher (1936)**, a British statistician and biologist. It is the "hello world" of classification.
-- **150 samples**, **4 features** (sepal length, sepal width, petal length, petal width, all in cm), **3 classes** (*setosa*, *versicolor*, *virginica*), 50 of each.
-- Built into scikit-learn: `from sklearn.datasets import load_iris`.
-- **Synonyms:** target = label = output.
+- Introduced by the British statistician and biologist **R. A. Fisher in 1936** (the measurements were collected by the botanist Edgar Anderson). It is the "hello world" of classification.
+- **150 samples** (rows), **4 features** (sepal length, sepal width, petal length, petal width, all in cm), **3 classes** (*setosa*, *versicolor*, *virginica*: three species of iris flower), 50 of each. (The **sepal** is the green leaf-like part under the petals.)
+- Built into scikit-learn, so there is nothing to download: `from sklearn.datasets import load_iris`. scikit-learn ships several such datasets (`load_digits` is another).
+- **Synonyms:** *"target, output, label: these are all interchangeable terms."*
 
 ```python
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import classification_report
+
 iris = load_iris()
-X, y = iris.data, iris.target          # X: (150, 4), y: values 0/1/2
-iris.target_names                      # ['setosa', 'versicolor', 'virginica']
-iris.feature_names
+X, y = iris.data, iris.target            # X: shape (150, 4); y: 150 numbers, each 0, 1 or 2
+feature_names = iris.feature_names       # ['sepal length (cm)', 'sepal width (cm)', 'petal length (cm)', 'petal width (cm)']
+target_names = iris.target_names         # ['setosa' 'versicolor' 'virginica']
 ```
 
-All features are already numeric, so **no feature extraction** is needed. Labels are categories, so this is **multi-class classification**.
+`y` is stored **sorted**: 50 zeros (setosa), then 50 ones (versicolor), then 50 twos (virginica). (The Colab also stored the names in a variable `z`; asked why the names were stored twice: *"you can ignore the z"*.)
+
+All 4 features are already numbers, so **no feature extraction** is needed. The label is a category, so this is **supervised, multi-class classification**. The Colab then puts `X` and `y` into a DataFrame (150 rows × 5 columns: 4 features + target) only to look at it, and prints the average measurements per species:
+
+| Species | Mean petal length (cm) | Mean sepal length (cm) |
+|---|---|---|
+| setosa | 1.462 | 5.006 |
+| versicolor | 4.260 | 5.936 |
+| virginica | 5.552 | 6.588 |
+
+Petal length alone already separates the species well, which matches the high correlation of the petal features in [Section 5](#5-feature-selection--pearson-correlation-).
 
 ### t-SNE plot: seeing 4-D data in 2-D
-The data is 4-dimensional and can't be plotted directly. **t-SNE** (t-distributed Stochastic Neighbour Embedding) maps it to 2-D while trying to keep **neighbours close**. In the plot, *setosa* forms its own island, while *versicolor* and *virginica* sit close together and are harder to separate.
 
-> ⚠️ t-SNE is for **visualisation only**: distances between far-apart clusters and cluster sizes aren't meaningful, and the model doesn't use it. See ["How to use t-SNE effectively"](https://distill.pub/2016/misread-tsne/).
+**Intuition.** You cannot draw 4 axes on paper. **t-SNE** (t-distributed Stochastic Neighbour Embedding) is a method that places every flower as a dot on a 2-D page, trying to keep flowers that were **neighbours** in 4-D close together on the page. Like a seating plan that keeps friends at the same table, it preserves "who is near whom", not exact distances.
+
+![Iris drawn in 2-D with t-SNE: setosa a separate island, versicolor and virginica close together](images/02_iris_tsne.png)
+
+*Same settings as the class Colab (perplexity 30, learning rate 200, random_state 42). From [`code/figures_02_beginner.py`](code/figures_02_beginner.py).*
+
+*Setosa* forms its own island; *versicolor* and *virginica* sit next to each other and are harder to separate. *"It has nothing to do with the model."* The model is trained on the original 4 features; the plot is only for our eyes.
+
+> ⚠️ t-SNE is for **visualisation only**: the gap between far-apart groups and the size of each group are not meaningful, and different settings give different-looking pictures. See ["How to use t-SNE effectively"](https://distill.pub/2016/misread-tsne/).
 
 ### Pre-processing: StandardScaler (preview)
+
+**Intuition.** If one feature is measured in thousands (salary in rupees) and another in units (age in years), the big-number feature can dominate some models just because of its units. **Standardising** rescales every feature to a common scale:
 
 ```math
 z = \frac{x - \mu}{\sigma}
 ```
-This puts each feature on a comparable scale (mean 0, std 1). It matters for gradient-based models (see the learning-rate discussion in Note 03). **Fit the scaler on training data only**, then apply it to test data. Otherwise test information "leaks" into training.
+
+- $`x`$: the original value; $`\mu`$ (mu): the mean of that feature; $`\sigma`$ (sigma): its standard deviation (the typical distance of values from the mean). This $`\sigma`$ is a number, not the sigmoid function $`\sigma(z)`$ of [Section 6](#6-step-3-training-fit-); by convention the same Greek letter is used for both, and the context tells them apart.
+- $`z`$: how many standard deviations $`x`$ is above (+) or below (−) the mean. After scaling, each feature has mean 0 and standard deviation 1.
+
+**Worked example.** Iris petal length has mean 3.758 cm and standard deviation 1.759 cm over all 150 flowers. A setosa petal of 1.4 cm becomes $`z = (1.4 - 3.758)/1.759 = -1.34`$: "1.34 standard deviations shorter than average".
+
+The professor deferred the details (*"we'll talk about that later, what is this StandardScaler"*); [Section 19](#19-feature-scaling-the-maths-) has them. One rule matters already: **fit the scaler on the training data only**, then apply those same $`\mu, \sigma`$ to the test data. The class Colab scaled all 150 rows *before* splitting, which lets test-set information "leak" into training. Here it changes nothing (accuracy is 1.0 either way), but it is a habit to avoid ([Section 23](#23-️-slide-and-demo-corrections), [Section 18.4](#184-a-taxonomy-of-data-leakage)).
 
 ### Train/test split
 
+The review demo had separate test reviews. Iris is one table of 150 rows, so we must **split** it ourselves: *"I don't have train data separately from the test data."*
+
 ```python
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42, stratify=y)    # 120 train / 30 test
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 ```
-- **80/20:** 80% to learn from, 20% held out to evaluate honestly.
-- **How it decides (asked in class):** it **shuffles randomly**, then takes the first 80% for training. Shuffling matters because iris is stored sorted by class (50 setosa, then 50 versicolor…). Without shuffling, the test set would contain only *virginica*!
-- `stratify=y` (beyond class) keeps the class proportions equal in both sets.
-- Result in the notebook: **93.3% accuracy** with logistic regression.
+
+- `test_size=0.2` → **80/20**: 120 flowers to learn from, 30 held out to evaluate honestly.
+- It returns four arrays: training inputs, test inputs, training labels, test labels.
+- **How does it decide which rows go where? (asked in class)** *"It first shuffles the data, … then randomly selects 80% for training and 20% for testing."* Shuffling matters because iris is stored sorted by class. Without shuffling, the last 30 rows (the test set) would be **all virginica**, and the training set would contain only 20 virginica.
+- `random_state=42` fixes the shuffle so it is the same every run ([Section 12](#12-random-seed--reproducibility-)).
+
+### Train, predict, evaluate
+
+```python
+model = LogisticRegression()
+model.fit(X_train, y_train)               # same call as in the review demo
+y_pred = model.predict(X_test)            # predictions are now 0, 1 or 2
+print(accuracy_score(y_test, y_pred))
+print(classification_report(y_test, y_pred, target_names=target_names))
+```
+
+**Class Colab result:** accuracy **1.0** (all 30 test flowers right). The 30 test flowers happened to be 10 setosa, 9 versicolor, 11 virginica. `classification_report` printed precision, recall and F1 of 1.00 for every class, and a seaborn heatmap of the confusion matrix (rows "Actual", columns "Predicted") showed all 30 on the diagonal. (Multi-class reports are explained in [Section 16.4](#164-multi-class-averaging).)
+
+**Companion notebook (Part B):** splits with `stratify=y` and fits the scaler on the training part only; accuracy **0.9333** (28 of 30). The difference is just *which* 30 flowers ended up in the test set; [Section 12](#12-random-seed--reproducibility-) shows how much that matters.
+
+`stratify=y` (beyond the class) keeps the class proportions equal in both parts: exactly 40/40/40 training and 10/10/10 test flowers.
 
 ### Common split ratios
 
 | Data size | Typical split |
 |---|---|
-| Small (hundreds) | 80/20, or better **k-fold cross-validation** |
-| Medium | 70/15/15 train/validation/test |
-| Huge (millions) | 98/1/1 is enough |
+| Small (hundreds) | 80/20, or better, **k-fold cross-validation** |
+| Medium | 70/15/15 train / validation / test |
+| Huge (millions) | 98/1/1 is enough (1% of a million is still 10,000 test rows) |
 
-The **validation** set is used to tune choices (hyperparameters, features). The **test** set is touched only once, at the very end. Cross-validation and leakage are covered in [Section 18](#18-trainvalidationtest-cross-validation-and-leakage-).
+The **validation** set is a second held-out part, used to make choices (settings, features) without touching the test set. The **test** set is used only once, at the very end. Cross-validation and leakage are covered in [Section 18](#18-trainvalidationtest-cross-validation-and-leakage-).
 
 ---
 
 ## 12. Random Seed & Reproducibility 🟡
 
-**Q (class):** *What is a seed? Must it be less than 150?*
+### The problem
 
-- Shuffling is random, so each run gives a different split and a slightly different accuracy.
-- The **seed** fixes the random number generator's starting point. **Same seed → same "random" sequence → same split → same results.**
-- The seed value has **no connection to the number of rows**. `random_state=42` or `random_state=2026` both work for 150 rows. It's just an ID for a particular random sequence.
+Shuffling is random, so each run gives a different split and a slightly different accuracy. *"I don't want my model to give different accuracy at different times."*
 
-> 🔍 **Correction of an analogy:** In class the seed was compared to "how many times you shuffle the dice". A more precise picture: a computer's random numbers are **pseudo-random**, produced by a deterministic formula. The seed is the **starting value** of that formula. Same start → identical sequence. It does not control "how much" randomness.
+### Everyday picture
 
-From the notebook:
+A music app's shuffle seems random, but suppose you could type a "shuffle code" so that the same code always produces the same song order. Share the code with a friend and they hear the same order. A **seed** is that code.
+
+### What a seed really is
+
+Computers produce "random" numbers with a **deterministic formula** (they are **pseudo-random**): each number is computed from the previous one. The **seed** is the **starting value** of that formula. **Same seed → same sequence of "random" numbers → same shuffle → same split → same results.**
+
+**Q (class): what is a seed? Must it be less than 150?** No. *"The seed value has no connection with the data points."* `random_state=42` and `random_state=2026` both work for 150 rows; the seed is just an ID for one particular random sequence. (42 is popular only as a joke from *The Hitchhiker's Guide to the Galaxy*.)
+
+> 🔍 **Correction of the class analogy:** in class the seed was compared to "how many times you shuffle the dice before throwing". It is closer to fixing the **exact way** the dice are shuffled, so that the same throw happens every time. The seed does not control "how much" randomness there is; it makes the randomness **repeatable**.
+
+From the companion notebook (iris, 80/20 split, no stratify, logistic regression):
 
 ```text
 seed= 0  first test row: [5.8, 2.8, 5.1, 2.4]  accuracy=1.000
@@ -402,31 +819,45 @@ seed= 1  first test row: [5.8, 4.0, 1.2, 0.2]  accuracy=0.967
 seed=42  first test row: [6.1, 2.8, 4.7, 1.2]  accuracy=1.000
 seed=42  first test row: [6.1, 2.8, 4.7, 1.2]  accuracy=1.000   ← identical: reproducible
 ```
-💡 Accuracy changes with the seed, so a single split is a **noisy** estimate. **Cross-validation** averages over several splits.
+
+Seed 42 twice gives the identical split and accuracy. Seeds 0 and 1 give different splits and different accuracies.
+
+💡 Because accuracy changes with the seed, **one split gives a noisy estimate**. **Cross-validation** ([Section 18.2](#182-k-fold-cross-validation)) averages over several splits.
+
+**Where it is used.** Research papers report their seeds so others can reproduce results; companies fix seeds so that a model retrained tomorrow can be compared fairly with today's.
 
 ---
 
 ## 13. Training vs Fine-tuning 🟡
 
+A student asked whether the model could "decide the features" and then be **fine-tuned** to perform better. The professor separated the two ideas.
+
+### Everyday picture
+
+A doctor first trains for years in general medicine (training). Later they spend a shorter time specialising in cardiology, building on what they already know (fine-tuning). Nobody specialises before the general training.
+
 | | Training | Fine-tuning |
 |---|---|---|
-| Starts from | Random / fresh parameters | An **already trained** model |
+| Starts from | Fresh (random or default) parameters | An **already trained** model |
 | When | First | **Always after** at least one round of training |
-| Example | Train sentiment model on pos/neg | Adapt it to also predict **neutral** using new labelled data |
+| Data | The original task's data | New data for the new or changed task (usually less) |
+| Example | Train a sentiment model on positive/negative reviews | Adapt it to also predict **neutral**, using new labelled neutral examples |
 
-A model trained only on positive/negative will **never** output "neutral". It has never seen that class. Fine-tuning on new data teaches it. (Week 7: Transfer Learning.)
+*"You have never trained the model for neutral, so it will never give you the neutral case."* A model can only output classes it has seen in training. Fine-tuning on new labelled data teaches it the new case. *"Fine-tuning always comes after the training."* ([Note 11: Transfer Learning](11-Transfer-Learning.md) does this properly.)
+
+**Where it is used.** Almost every modern language or image model is a large pre-trained model fine-tuned for a specific job (a bank's complaint classifier, a hospital's X-ray model).
 
 ---
 
 ## 14. Homework: load_digits 🟢
 
-> *"Practise this notebook, then repeat the same pipeline with `load_digits` (or any other sklearn dataset)."*
+> *"Practise this whole notebook, and along with load_iris, do the exercise for load_digits (or any other dataset from scikit-learn). We will come back to this notebook in the next class."*
 
-**About the dataset:** 1,797 images of handwritten digits 0–9, each **8×8 pixels** → flattened to **64 features** (pixel intensities 0–16). 10 classes. People write digits in their own styles, and the model must recognise them anyway.
+**About the dataset.** 1,797 small images of handwritten digits 0–9. *"If all of us write 0, 1, 2 in our own style, a system has to identify which digit is written."* Each image is **8×8 pixels**; each pixel's darkness is a number from 0 to 16. Laying the 64 pixel numbers out in one row ("flattening") gives **64 features** per image. **10 classes** (the digits). The professor asked students to first read the dataset description: how many classes, what they are.
 
-**Steps:** swap `load_iris` for `load_digits` and keep everything else the same. Try it yourself first. The full solution is in Part C of the notebook.
+**Steps:** swap `load_iris` for `load_digits` and keep the rest of the pipeline. Try it yourself first; the full solution is Part C of the [companion notebook](code/02_ml_pipeline_hands_on.ipynb).
 
-**Notebook solution:** logistic regression with StandardScaler → **≈97.2% accuracy**. The notebook also shows which digits were confused. With seed 42, most errors are 8 ↔ 1 (6 of the 10 mistakes).
+**Notebook solution:** stratified 80/20 split (seed 42), StandardScaler fitted on train, logistic regression (`max_iter=2000`) → **accuracy 0.9722** (350 of 360 test images). The notebook also shows the confused digits: with seed 42, most errors are 8 ↔ 1 (6 of the 10 mistakes).
 
 **Extensions to try:**
 
@@ -434,13 +865,21 @@ A model trained only on positive/negative will **never** output "neutral". It ha
 2. Train on only 10% of the data. How does accuracy change?
 3. Plot the misclassified images. Would *you* have got them right?
 
+**Where it is used.** Reading handwritten postal codes and bank cheques was one of the first large commercial uses of machine learning (the MNIST dataset, a bigger 28×28 version, became the standard benchmark).
+
 ---
 
 ## 15. Logistic Regression: Theory and Proofs 🟡→🔴
 
-Section 6 used logistic regression as a black box. This section opens the box. Everything here is standard textbook material (Jurafsky & Martin, Ch. "Logistic Regression"; Bishop, Ch. 4); the full lecture treatment comes in the classification unit, so the proofs are marked 🔴 where they go beyond what was shown in class.
+Section 6 used logistic regression as a black box. This section opens the box.
+
+> 🧭 **How to read this section.** Sections 15.1–15.5 need only the refreshers in [Section 1.2](#12-background-you-need-one-line-refreshers) ($`e`$, $`\ln`$, probability, and the idea of a slope). Sections 15.6–15.8 are 🔴, and 15.9–15.10 are previews: read them after the classification lectures ([Note 04](04-Supervised-Learning-Classification.md)) if they feel heavy now. Each subsection starts with an **In plain words** paragraph that gives the idea without formulas.
+
+Everything here is standard textbook material (Jurafsky & Martin, Ch. "Logistic Regression"; Bishop, Ch. 4); the full lecture treatment comes in the classification unit, so the proofs are marked 🔴 where they go beyond what was shown in class.
 
 ### 15.1 From probability to log-odds
+
+**In plain words.** A straight-line formula like $`w^\top x + b`$ can produce any number, −1,000 or +1,000. A probability must stay between 0 and 1. So instead of predicting the probability directly, we predict a stretched version of it that *can* be any number, and convert back. Betting language gives the stretch: "odds of 4 to 1" means the event is 4 times as likely to happen as not.
 
 A probability $`p \in (0, 1)`$ cannot be modelled directly by a linear function $`w^\top x + b`$, because a line takes every value in $`(-\infty, \infty)`$. Two transformations stretch $`p`$ onto the whole real line:
 
@@ -470,7 +909,11 @@ So the sigmoid is not an arbitrary "squashing" choice: it is exactly the inverse
 
 ### 15.2 Properties of the sigmoid
 
+**In plain words.** The sigmoid is an S-shaped "dimmer switch": far left it is fully off (0), far right fully on (1), and in the middle it changes smoothly, passing exactly 0.5 at $`z = 0`$.
+
 ![Sigmoid, its derivative, and the per-sample cross-entropy loss](images/02_sigmoid_bce.png)
+
+*From [`code/figures_02.py`](code/figures_02.py). Left: the sigmoid. Middle: its slope, largest (0.25) at $`z = 0`$. Right: the per-sample loss explained in [Section 15.4](#154-binary-cross-entropy-from-maximum-likelihood).*
 
 | Property | Statement | Why it matters |
 |---|---|---|
@@ -492,6 +935,8 @@ The second factor is $`1 - \sigma(z)`$ because $`1 - \frac{1}{1+e^{-z}} = \frac{
 
 ### 15.3 The decision boundary is a hyperplane
 
+**In plain words.** The border between the two predicted classes is where the model is exactly 50/50. Because the score is a weighted sum, that border is always flat: a line in 2-D, a plane in 3-D ([Section 9](#9-decision-boundary-) showed it for the class demo).
+
 Because $`\sigma`$ is monotone with $`\sigma(0) = 0.5`$:
 
 ```math
@@ -501,10 +946,14 @@ Because $`\sigma`$ is monotone with $`\sigma(0) = 0.5`$:
 The set $`\{x : w^\top x + b = 0\}`$ is a line in 2-D, a plane in 3-D, a **hyperplane** in general. Three consequences:
 
 - **Any threshold gives a parallel hyperplane.** $`\sigma(z) \ge t \iff z \ge \ln\frac{t}{1-t}`$. Changing $`t`$ shifts the boundary but never rotates or bends it. For $`t = 0.9`$ the boundary is $`w^\top x + b = \ln 9 = 2.1972`$.
-- **Confidence grows with distance.** The signed distance from $`x`$ to the boundary is $`\frac{w^\top x + b}{\lVert w\rVert}`$. Far from the boundary $`\lvert z\rvert`$ is large and $`p`$ is near 0 or 1; on the boundary $`p = 0.5`$.
+- **Confidence grows with distance.** The signed distance from $`x`$ to the boundary is $`\frac{w^\top x + b}{\lVert w\rVert}`$, where $`\lVert w\rVert = \sqrt{w_1^2 + w_2^2 + \dots}`$ is the length of the weight vector. Far from the boundary $`\lvert z\rvert`$ is large and $`p`$ is near 0 or 1; on the boundary $`p = 0.5`$.
 - **Logistic regression cannot draw curved boundaries** in the original features. XOR-shaped data defeats it unless non-linear features (products, squares, n-grams, embeddings) are added. This links back to the class plot: with `word_count` and `verb_count` no straight line separates the 5 reviews.
 
 ### 15.4 Binary cross-entropy from maximum likelihood
+
+**In plain words.** How do we score a probability forecaster? A weather forecaster who said "90% rain" on a day it rained did well; one who said "1% rain" on that day did terribly. **Maximum likelihood** picks the weights that make the labels we actually observed as probable as possible. Taking $`-\ln`$ of each probability turns this into a **loss** (a penalty to minimise): small when the model gave the true label a high probability, huge when it was confidently wrong.
+
+**Tiny example first.** Two reviews: a positive one the model gives $`p = 0.8`$, and a negative one it gives $`p = 0.3`$ (so it gives "negative" probability 0.7). The probability of seeing exactly these two labels is $`0.8 \times 0.7 = 0.56`$. The loss is the average of $`-\ln 0.8 = 0.2231`$ and $`-\ln 0.7 = 0.3567`$, i.e. 0.2899. Better weights would raise 0.56 and lower 0.2899. The formulas below just write this for $`n`$ reviews.
 
 Each label is a coin flip whose bias depends on $`x`$: $`y_i \sim \text{Bernoulli}(p_i)`$ with $`p_i = \sigma(w^\top x_i + b)`$. The probability of the observed label can be written in one line, because the exponent switches the right factor on:
 
@@ -512,7 +961,7 @@ Each label is a coin flip whose bias depends on $`x`$: $`y_i \sim \text{Bernoull
 P(y_i \mid x_i) = p_i^{\,y_i}\,(1-p_i)^{\,1-y_i} \qquad (y_i = 1 \Rightarrow p_i,\quad y_i = 0 \Rightarrow 1-p_i)
 ```
 
-**Assumption:** the $`n`$ samples are independent. Then the likelihood is a product, and the log turns it into a sum:
+**Assumption:** the $`n`$ samples are independent. Then the likelihood is a product ($`\prod`$ means "multiply all of these", just as $`\sum`$ means "add"), and the log turns it into a sum:
 
 ```math
 \begin{aligned}
@@ -533,7 +982,11 @@ J(w,b) = -\frac{1}{n}\sum_{i=1}^{n} \big[\,y_i \ln p_i + (1-y_i)\ln(1-p_i)\,\big
 
 ### 15.5 The gradient
 
-**Step 1: derivative with respect to z for one sample.** Using $`\frac{dp}{dz} = p(1-p)`$:
+**In plain words.** Picture standing on a hillside in fog, wanting to reach the valley floor (the lowest loss). You cannot see the valley, but you can feel which way the ground slopes under your feet. The **gradient** is that slope: it points uphill, so you take a small step the opposite way, and repeat. The step size is the **learning rate** $`\eta`$ (eta). This is **gradient descent** ([Note 03](03-Supervised-Learning-Regression.md) treats it in depth for regression).
+
+**Notation.** $`\frac{\partial \ell}{\partial z}`$ ("partial derivative") is the slope of $`\ell`$ when only $`z`$ moves and everything else is held fixed. The **gradient** $`\nabla_{w} J`$ is the list of partial derivatives $`\big(\frac{\partial J}{\partial w_1}, \frac{\partial J}{\partial w_2}, \dots\big)`$, one per weight. $`X`$ is the data matrix (one row per sample), $`X^\top`$ is its transpose (rows and columns swapped), and $`p - y`$ is the vector of errors $`p_i - y_i`$.
+
+**Step 1: derivative with respect to z for one sample.** Using $`\frac{dp}{dz} = p(1-p)`$ (proved in Section 15.2):
 
 ```math
 \begin{aligned}
@@ -554,7 +1007,9 @@ This is **the same form as linear regression's MSE gradient** (Note 03), with pr
 
 ### 15.6 Convexity: one global minimum 🔴
 
-Differentiate the gradient once more. With $`S = \text{diag}\big(p_1(1-p_1), \dots, p_n(1-p_n)\big)`$:
+**In plain words.** The loss surface of logistic regression is shaped like a **bowl**, with one lowest point and no other dips to get trapped in. So walking downhill always ends at the best answer.
+
+Differentiate the gradient once more to get the matrix of second derivatives $`H`$ (the **Hessian**; it measures the curvature of the surface). With $`S = \text{diag}\big(p_1(1-p_1), \dots, p_n(1-p_n)\big)`$:
 
 ```math
 H = \nabla^2_{w} J = \frac{1}{n}X^\top S X, \qquad v^\top H v = \frac{1}{n}\sum_{i=1}^{n} p_i(1-p_i)\,(x_i^\top v)^2 \ \ge 0 \quad \text{for every } v
@@ -563,6 +1018,8 @@ H = \nabla^2_{w} J = \frac{1}{n}X^\top S X, \qquad v^\top H v = \frac{1}{n}\sum_
 Every term is a non-negative weight times a square, so $`H`$ is positive semi-definite and $`J`$ is **convex**. Hence any point where the gradient is zero is a global minimum, and gradient descent with a small enough step cannot get stuck in a bad local minimum. Notebook Part L confirms this: plain gradient descent and scikit-learn's L-BFGS solver reach the same intercept (0.3432) and weights that agree to about 0.01, with identical test accuracy (0.9591).
 
 ### 15.7 Why there is no closed-form solution 🔴
+
+**In plain words.** For straight-line regression there is a formula that gives the best weights in one go. For logistic regression no such formula exists, so the computer must walk downhill step by step (that is what `fit` is doing inside).
 
 For linear regression, setting the gradient to zero gives linear equations, $`X^\top X w = X^\top y`$, solved in one step (normal equation, Note 03). For logistic regression the stationarity condition is
 
@@ -574,13 +1031,17 @@ and $`w`$ sits inside the non-linear $`\sigma`$ in every term. There is no algeb
 
 ### 15.8 Separable data: the weights run away 🔴
 
-**Claim.** If some $`(w, b)`$ classifies every training point correctly, the unregularised loss has **no minimiser**; its infimum is 0 and is approached only as $`\lVert w\rVert \to \infty`$.
+**In plain words.** If some straight line already separates the two classes perfectly, the model can always lower its loss a little more by becoming *more confident* (making the weights bigger, which makes the S-curve steeper). It never stops: the "best" weights are infinitely large.
 
-**Proof.** Write labels as $`s_i = 2y_i - 1 \in \{-1, +1\}`$; then the per-sample loss is $`\ln(1 + e^{-s_i z_i})`$. Perfect separation means the margins $`m_i = s_i(w^\top x_i + b)`$ are all positive. Scaling the parameters by $`c > 1`$ gives loss $`\frac{1}{n}\sum_i \ln(1 + e^{-c\,m_i})`$, which is strictly decreasing in $`c`$ and tends to 0 as $`c \to \infty`$. Every candidate is beaten by a larger multiple of itself, so no finite minimiser exists. ∎
+**Claim.** If some $`(w, b)`$ classifies every training point correctly, the unregularised loss has **no minimiser**; its infimum (greatest lower bound) is 0 and is approached only as $`\lVert w\rVert \to \infty`$.
+
+**Proof.** Write labels as $`s_i = 2y_i - 1 \in \{-1, +1\}`$; then the per-sample loss is $`\ln(1 + e^{-s_i z_i})`$. Perfect separation means the margins $`m_i = s_i(w^\top x_i + b)`$ are all positive. Scaling the parameters by $`c > 1`$ gives loss $`\frac{1}{n}\sum_i \ln(1 + e^{-c\,m_i})`$, which is strictly decreasing in $`c`$ and tends to 0 as $`c \to \infty`$. So the loss gets arbitrarily close to 0. But every term $`\ln(1 + e^{-s_i z_i})`$ is strictly positive, so no finite $`(w, b)`$ has loss 0. A minimum would have to be 0, and 0 is never reached: no finite minimiser exists. ∎
 
 In practice the solver stops at a huge $`\lVert w\rVert`$ and outputs probabilities of exactly 0 or 1. Text data with 100,000+ TF-IDF features is almost always separable, which is one reason regularisation is on by default.
 
 ### 15.9 Regularisation and the parameter C
+
+**In plain words.** Attach a rubber band from every weight to zero. The data pulls the weights to fit the training examples; the rubber band pulls them back to keep the model simple and calm. $`C`$ sets how strong the data's pull is compared with the rubber band.
 
 scikit-learn minimises (L2 penalty, the default):
 
@@ -590,17 +1051,21 @@ scikit-learn minimises (L2 penalty, the default):
 
 - $`C`$ is the **inverse** regularisation strength. Small $`C`$: the penalty dominates, weights are pulled toward 0, the model is simpler (risk of underfitting). Large $`C`$: the data term dominates (risk of overfitting).
 - The penalty makes the objective **strictly convex**, so the minimiser exists and is unique even for separable data (fixes 15.8).
-- `penalty="l1"` uses $`\lVert w\rVert_1`$ instead and drives many weights exactly to 0, which performs feature selection (beyond syllabus here).
+- An **L1** penalty uses $`\lVert w\rVert_1 = \lvert w_1\rvert + \lvert w_2\rvert + \dots`$ instead and drives many weights exactly to 0, which performs feature selection (beyond syllabus here). In scikit-learn 1.8 and later it is set with `l1_ratio=1` and a solver that supports it (`solver="saga"` or `"liblinear"`); older versions used `penalty="l1"`, which now gives a deprecation warning.
 - $`C`$ is a hyperparameter, so it is chosen by cross-validation. Notebook Part C on movie reviews: $`C = 0.1, 1, 10, 100`$ gives mean CV accuracy 0.8387, 0.8588, 0.8738, 0.8781.
 - 🔴 Bayesian reading: L2 regularisation is maximum a posteriori estimation with a Gaussian prior on $`w`$.
 
 ### 15.10 More than two classes (preview)
+
+**In plain words.** With three classes (iris), give every class its own score and turn the three scores into three probabilities that add up to 1. The class with the largest probability wins.
 
 With $`K`$ classes, each class gets its own score $`z_k = w_k^\top x + b_k`$, and the **softmax** turns scores into probabilities: $`P(y = k \mid x) = \frac{e^{z_k}}{\sum_{j} e^{z_j}}`$. The loss becomes categorical cross-entropy, $`-\ln P(y = \text{true class} \mid x)`$. For $`K = 2`$ softmax reduces to the sigmoid of $`z_1 - z_0`$. This is what `LogisticRegression` did on iris (Section 11).
 
 ---
 
 ## 16. Classification Metrics in Depth 🟡
+
+**In plain words.** [Section 8](#8-step-5-evaluation-accuracy--confusion-matrix-) introduced accuracy, the confusion matrix, precision and recall. Different metrics answer different questions, and the right one depends on **which mistake costs more**: a missed cancer (false negative) or a real e-mail sent to spam (false positive). Every metric below is built from the same four counts.
 
 ### 16.1 Every metric from four counts
 
@@ -645,7 +1110,7 @@ Let $`\pi`$ = fraction of positives (prevalence). By Bayes' rule,
 \text{Precision} = P(y=1 \mid \hat{y}=1) = \frac{\text{recall}\cdot\pi}{\text{recall}\cdot\pi + (1-\text{specificity})(1-\pi)}
 ```
 
-Recall and specificity are properties of the classifier on each class separately, so they do not change when the class mix changes. Precision mixes the two classes, so the **same classifier** has lower precision when positives become rarer. Example (recall 0.90, specificity 0.95): precision is 0.6667 at $`\pi = 0.10`$, 0.1538 at $`\pi = 0.01`$ and 0.0829 at $`\pi = 0.005`$. This is the base-rate effect behind the medical case study in Section 23.
+Recall and specificity are properties of the classifier on each class separately, so they do not change when the class mix changes. Precision mixes the two classes, so the **same classifier** has lower precision when positives become rarer. Example (recall 0.90, specificity 0.95): precision is 0.6667 at $`\pi = 0.10`$, 0.1538 at $`\pi = 0.01`$ and 0.0829 at $`\pi = 0.005`$. This is the base-rate effect behind the medical case study in [Section 24](#24-real-world-case-studies-).
 
 ### 16.4 Multi-class averaging
 
@@ -660,6 +1125,8 @@ For $`K`$ classes, compute precision, recall and F1 **per class** (one-vs-rest),
 ---
 
 ## 17. ROC, AUC, PR Curves and Choosing the Threshold 🟡→🔴
+
+**In plain words.** The 0.5 threshold is like the sensitivity dial on a smoke alarm. Turn it down (low threshold) and the alarm rings for every bit of toast: it catches every fire (high recall) but with many false alarms (low precision). Turn it up and it stays quiet more often: fewer false alarms, more missed fires. A **curve** shows what happens at every dial position at once, so models can be compared without picking a threshold first.
 
 A logistic model outputs a **score** $`p`$. The confusion matrix exists only after a threshold $`t`$ is chosen. Curves summarise **all thresholds at once**.
 
@@ -682,6 +1149,8 @@ Sort samples by score and lower $`t`$ from $`+\infty`$ to $`-\infty`$. At each $
 ```math
 \text{AUC} = \frac{1}{P\cdot N}\sum_{i:\,y_i=1}\ \sum_{j:\,y_j=0}\Big(\mathbb{1}[s_i > s_j] + \tfrac{1}{2}\,\mathbb{1}[s_i = s_j]\Big)
 ```
+
+Here $`s_i`$ is the score of sample $`i`$, $`P`$ and $`N`$ are the numbers of positives and negatives, and $`\mathbb{1}[\text{condition}]`$ is 1 when the condition is true and 0 otherwise.
 
 **Proof sketch.** The curve moves right by $`1/N`$ exactly once per negative $`j`$. That horizontal step happens at height $`\text{TPR} = \frac{\#\{\text{positives with } s_i > s_j\}}{P}`$, so it adds a rectangle of area $`\frac{1}{N}\cdot\frac{\#\{i : s_i > s_j\}}{P}`$. Summing over all negatives counts the correctly ordered (positive, negative) pairs and divides by $`P\cdot N`$. A tie makes the step diagonal and contributes half a rectangle. ∎
 
@@ -720,6 +1189,8 @@ With $`C_{FN} = 20, C_{FP} = 1`$ (missed disease), $`t^{*} = 1/21 = 0.0476`$. Wi
 
 ## 18. Train/Validation/Test, Cross-Validation and Leakage 🟡
 
+**In plain words.** Studying for an exam: the textbook exercises are the **training set**, the mock tests you use to decide what to revise are the **validation set**, and the final exam is the **test set**. If you see the final exam paper in advance (**leakage**), your mark no longer shows what you know.
+
 ### 18.1 Three sets, three jobs
 
 | Set | Used for | Touched |
@@ -731,6 +1202,10 @@ With $`C_{FN} = 20, C_{FP} = 1`$ (missed disease), $`t^{*} = 1/21 = 0.0476`$. Wi
 **Why the test set must be used only once.** Each evaluation is a noisy estimate. If 20 models are compared on the same test set and the best one is reported, the reported score is the *maximum of 20 noisy numbers*, which is biased upward ("winner's curse"). Once a decision has been made by looking at the test score, that set has become a validation set.
 
 ### 18.2 k-fold cross-validation
+
+![One hold-out split vs 5-fold cross-validation, drawn as coloured blocks](images/02_kfold.png)
+
+*From [`code/figures_02_beginner.py`](code/figures_02_beginner.py). In 5-fold CV the model is trained 5 times; each time a different fifth is held out for scoring.*
 
 When data is small, a single validation split is wasteful and noisy (Section 12 showed iris accuracy moving from 0.967 to 1.000 with the seed). **k-fold CV** fixes both:
 
@@ -769,6 +1244,8 @@ Notebook Part I-1 shows the mild case: scaling before the split changed accuracy
 
 ## 19. Feature Scaling: The Maths 🟡
 
+**In plain words.** If one feature is a person's income in rupees (tens of thousands) and another is their age in years (tens), a model that treats all numbers alike will think income matters far more, purely because of its units. Scaling puts every feature on a comparable ruler. The iris demo used `StandardScaler` ([Section 11](#pre-processing-standardscaler-preview)).
+
 ### 19.1 Three scalers
 
 | Scaler | Formula (statistics from **train only**) | Result on train | Robust to outliers? |
@@ -805,11 +1282,13 @@ Every model in one parametrisation has an exact twin in the other with the same 
 
 ## 20. Text as Numbers: Bag-of-Words and TF-IDF 🟡
 
+**In plain words.** Instead of three hand-picked counts, describe a review by **which words it contains**. Words that appear in nearly every review ("the", "product") say little; rare, specific words ("broke", "superb") are like fingerprints and get more weight.
+
 The class demo turned a review into 2 numbers (word and verb counts) and scored 20%. The standard first upgrade is to let **every word be a feature**.
 
 ### 20.1 Bag-of-words (BoW)
 
-Fix a vocabulary $`V`$ of $`\lvert V\rvert`$ words learnt from the **training** documents. Document $`d`$ becomes a vector in $`\mathbb{R}^{\lvert V\rvert}`$ whose entry for term $`t`$ is the count $`\text{tf}(t, d)`$. Order is thrown away: "not good, bad" and "bad, not good" are identical bags. **n-grams** recover some order by also counting word pairs ("not good", "the best"); notebook Part G shows "the best" and "the worst" among the strongest features.
+Fix a vocabulary $`V`$ of $`\lvert V\rvert`$ words learnt from the **training** documents. Document $`d`$ becomes a vector in $`\mathbb{R}^{\lvert V\rvert}`$ (a list of $`\lvert V\rvert`$ numbers, one per vocabulary word) whose entry for term $`t`$ is the count $`\text{tf}(t, d)`$. Order is thrown away: "not good, bad" and "bad, not good" are identical bags. **n-grams** recover some order by also counting word pairs ("not good", "the best"); notebook Part G shows "the best" and "the worst" among the strongest features.
 
 ### 20.2 TF-IDF
 
@@ -826,7 +1305,7 @@ Raw counts over-weight words such as "the", "movie" or "film" that appear in alm
 **Why each piece is there:**
 
 - **ln N/df:** a term in every document gets $`\ln 1 = 0`$ (it cannot distinguish documents); a rare term gets a large weight. Information-theoretically, $`-\ln\frac{\text{df}}{N}`$ is the "surprise" of seeing the term in a random document.
-- **+1 inside (smoothing):** behaves as if one extra document contained every term, so a term with $`\text{df} = 0`$ at transform time cannot cause division by zero.
+- **+1 inside (smoothing):** behaves as if one extra document contained every term once, so a vocabulary term with $`\text{df} = 0`$ (possible when you pass a fixed `vocabulary=` list) cannot cause division by zero.
 - **+1 outside:** keeps terms that appear in every document from being zeroed out completely.
 - **L2 normalisation:** long and short reviews become comparable, and the dot product of two normalised vectors is their **cosine similarity**.
 - **Sublinear tf** (`sublinear_tf=True`): uses $`1 + \ln\text{tf}`$ so that the 10th "great" adds less than the 1st. The notebook uses it.
@@ -872,7 +1351,7 @@ Raw counts over-weight words such as "the", "movie" or "film" that appear in alm
 - F1 $`= \frac{16}{16 + 40 + 2} = 16/58 = 0.2759`$; $`F_2 = 0.4545`$; $`F_{0.5} = 0.1980`$
 - Balanced accuracy $`= (0.80 + 0.9596)/2 = 0.8798`$; MCC $`= 0.3536`$
 
-*Sanity check:* the trivial "never fraud" model has accuracy 0.990 but recall 0, balanced accuracy 0.5 and undefined F1/MCC. Our model is far more useful despite lower accuracy. Accuracy ranks them the wrong way round. (All values checked in notebook Part M.)
+*Sanity check:* the trivial "never fraud" model has accuracy 0.990 but recall 0, F1 $`= 0/(0+0+10) = 0`$ and balanced accuracy 0.5; its precision and MCC are undefined (0/0; scikit-learn reports 0). Our model is far more useful despite lower accuracy. Accuracy ranks them the wrong way round. (All values checked in notebook Part M.)
 
 ### WE2. Sigmoid predictions with the class-demo weights
 
@@ -975,7 +1454,7 @@ Scores sorted high to low with labels: 0.9 (+), 0.8 (+), 0.7 (−), 0.6 (+), 0.5
 
 **Pair counting.** Positive 0.9 beats all 4 negatives; 0.8 beats 4; 0.6 beats 0.55, 0.3, 0.2 (3); 0.4 beats 0.3, 0.2 (2). Total 13, so $`\text{AUC} = 13/16 = 0.8125`$.
 
-**Curve check.** Walking down the list, the ROC points are (0,0) → (0,0.25) → (0,0.5) → (0.25,0.5) → (0.25,0.75) → (0.5,0.75) → (0.5,1) → (1,1). Area = $`0.25(0.5) + 0.25(0.75) + 0.5(1) = 0.125 + 0.1875 + 0.5 = 0.8125`$ ✓.
+**Curve check.** Walking down the list, the ROC points are (0,0) → (0,0.25) → (0,0.5) → (0.25,0.5) → (0.25,0.75) → (0.5,0.75) → (0.5,1) → (0.75,1) → (1,1). Area = $`0.25(0.5) + 0.25(0.75) + 0.5(1) = 0.125 + 0.1875 + 0.5 = 0.8125`$ ✓.
 
 **Thresholds.**
 
@@ -998,7 +1477,7 @@ A test has sensitivity 0.90 and specificity 0.95; prevalence 1%. Per 10,000 peop
 
 ## 22. Deep-Dive Notebook: Real Sentiment Classification 🟡
 
-**Notebook:** [`code/02_pipeline_deep_dive.ipynb`](code/02_pipeline_deep_dive.ipynb) (executed; all numbers in this note come from it). It runs the **same five-step pipeline** as the class, on the NLTK `movie_reviews` corpus (Pang & Lee, 2004: 1,000 positive + 1,000 negative film reviews, mean 746 words). Figures for Sections 15 and 17 come from [`code/figures_02.py`](code/figures_02.py).
+**Notebook:** [`code/02_pipeline_deep_dive.ipynb`](code/02_pipeline_deep_dive.ipynb) (executed; every movie-review, breast-cancer and "notebook Part …" number in Sections 15–22 comes from it). It runs the **same five-step pipeline** as the class, on the NLTK `movie_reviews` corpus (Pang & Lee, 2004: 1,000 positive + 1,000 negative film reviews, mean 746 words). Figures for Sections 15 and 17 come from [`code/figures_02.py`](code/figures_02.py).
 
 | Part | What it does | Key output |
 |---|---|---|
@@ -1038,7 +1517,34 @@ Three design points: (1) TF-IDF lives **inside** the pipeline, so each CV fold l
 
 ---
 
-## 23. Real-World Case Studies 🟡
+## 23. ⚠️ Slide and Demo Corrections
+
+This lecture was mostly a live demo, so most items below are about what was **said** or **run** in class rather than the slides. Each was checked by re-running the two class Colabs (downloaded from the deck links) and the companion notebook in Python (scikit-learn 1.9.0, NLTK 3.10).
+
+1. **Confusion-matrix cell names (00:47).** The printed matrix `[[1 2] [2 0]]` was read as "true positive, true negative, false positive, false negative". scikit-learn's layout is rows = actual, columns = predicted, classes sorted 0, 1, i.e. `[[TN, FP], [FN, TP]]`. Correct reading: **TN = 1** (review 5), **FP = 2** (reviews 1 and 3), **FN = 2** (reviews 2 and 4), **TP = 0**. Computed by hand in [Section 8](#8-step-5-evaluation-accuracy--confusion-matrix-).
+2. **"The tokenizer uses the white space as a separator" (00:25).** That describes `str.split()`, not `word_tokenize`. NLTK's tokenizer also splits off punctuation and clitics: `word_tokenize("Late delivery and poor support.")` gives 6 tokens (the "." is separate), and `"John's"` becomes `John | 's`, exactly as the class's own tag output shows. (The `word_count` feature does use `split()`, so it counts "support." as one word.)
+3. **"Just for the example, I am considering here only one tag, NNP" (00:28).** The code actually runs `tag.startswith('NN')`, which counts **every** noun tag (NN, NNS, NNP, NNPS). The counts in the tables (e.g. 3 nouns in "Worst product ever, broke in a day.": Worst/NNP, product/NN, day/NN) come from this rule.
+4. **Seed analogy (01:16–01:17).** The seed was said to have *"to do with how much randomness you want to bring in the data"* and was likened to "how many times you shuffle the dice". A seed is the **starting value** of a pseudo-random number generator: it fixes the exact sequence of "random" numbers, so the same shuffle happens every time. It does not set an amount of shuffling or of randomness ([Section 12](#12-random-seed--reproducibility-)).
+5. **Axis labels of the decision-boundary plot (sentiment Colab, last cell).** The code labels the axes `plt.xlabel('Rating')` and `plt.ylabel('Word Count')`, but the plotted columns are `X_train[:, 0]` = **word_count** and `X_train[:, 1]` = **verb_count**. The re-drawn plot in [Section 9](#9-decision-boundary-) uses the correct labels.
+6. **Scaling before splitting (iris Colab).** `X_scaled = scaler.fit_transform(X)` is applied to all 150 rows, and only then `train_test_split(X_scaled, …)`. The scaler's mean and standard deviation therefore include the test flowers (pre-processing leakage, [Section 18.4](#184-a-taxonomy-of-data-leakage)). On iris it makes no difference (accuracy 1.0 both ways with seed 42), but the correct order is split first, then `StandardScaler().fit(X_train)`, as in the companion notebook.
+7. **Pearson example (00:35).** *"It gives you: word count is more important and noun count has no importance"* was an illustration of what the output could look like, not a computed result. On the five training reviews, $`r`$(word_count, label) = 0.4901 and $`r`$(noun_count, label) = −0.6667: noun count has the *stronger* (negative) linear relation. With 5 rows neither number means much ([Section 5](#5-feature-selection--pearson-correlation-)).
+8. **"Model accepts array or list as an input", so the DataFrame must be converted with `.values` (00:37).** scikit-learn models also accept a pandas DataFrame directly and convert it internally. `LogisticRegression().fit(train_df[["word_count", "verb_count"]], y_train)` learns exactly the same weights (0.382, 0.650) as the `.values` version. `.values` is harmless, but not required ([Section 6](#6-step-3-training-fit-)).
+
+**Minor points (not errors):**
+
+- **"Data set is available somewhere in the scikit-learn website" (01:04).** `load_iris` and `load_digits` read small files that are installed with scikit-learn itself (`sklearn/datasets/data/iris.csv`, `digits.csv.gz`), so they work offline. Only the `fetch_*` loaders (for example `fetch_20newsgroups`) download data from the internet.
+
+- **Slide 5** writes the pairs as $`(\bar{x}_1, \bar{y}_1)`$; the general pair is $`(\bar{x}_i, \bar{y}_i)`$ for $`i = 1, \dots, N`$. The bar on $`\bar{y}`$ allows vector outputs; for the classification and regression in this course each $`y_i`$ is a single number.
+- **Test labels in the sentiment Colab:** "Not bad, does what it's supposed to." is labelled 0 (negative), though most readers would call it neutral or mildly positive. Real labels are often debatable; that is one reason the professor's fine-tuning example adds a **neutral** class ([Section 13](#13-training-vs-fine-tuning-)).
+- **Unused variable:** the iris Colab stores the target names in both `z` and `target_names`; `z` is never used (as the professor confirmed).
+
+Everything else re-ran exactly as shown in class: training features (7,3,1), (7,0,3), (4,2,1), (6,2,1), (5,2,0); weights (0.382, 0.650), bias −3.453; test predictions `[1 0 1 0 0]`; accuracy 0.2; iris Colab accuracy 1.0 with the same 30 predictions.
+
+---
+
+## 24. Real-World Case Studies 🟡
+
+Each case maps the five pipeline steps of this lecture (data → features → train → predict → evaluate) onto a real system, and shows which metric and which leakage risk matter there.
 
 ### Case 1: E-mail spam filtering (precision first)
 
@@ -1066,7 +1572,7 @@ Three design points: (1) TF-IDF lives **inside** the pipeline, so each CV fold l
 
 ---
 
-## 24. 🎓 Professor Emphasised
+## 25. 🎓 Professor Emphasised
 
 1. **The pipeline:** libraries → data → pre-process/feature extraction → train → test/predict → evaluate. You'll repeat this all course.
 2. Text must be converted to **numbers** (features or vectors).
@@ -1078,14 +1584,17 @@ Three design points: (1) TF-IDF lives **inside** the pipeline, so each CV fold l
 8. **Seed = reproducibility** of random splits.
 9. **Fine-tuning always comes after training.**
 10. Practise the notebook and the `load_digits` exercise. They come back in the next class.
+11. **Understand the maths first, then use the library**; writing from scratch is optional, for understanding.
+12. **Features are decided by the domain** (linguists for text, doctors for medical data); today deep learning learns them from huge data.
+13. **Supervised learning = labelled input–output pairs**; if labelled data is available, go for supervised learning.
 
 ---
 
-## 25. ⚠️ Common Confusions
+## 26. ⚠️ Common Confusions
 
 | Confusion | Clarification |
 |---|---|
-| DataFrame is an ML concept | It's just a table structure (pandas); models take arrays |
+| DataFrame is an ML concept | It's just a table structure (pandas); models work on arrays of numbers, and scikit-learn converts a DataFrame for you |
 | `import` = `download` | `import` loads code; `nltk.download` fetches model/data files |
 | Logistic regression = regression | It's a **classifier** (probability → threshold) |
 | Top-left of sklearn's confusion matrix = TP | For labels `[0,1]` it's **TN** (`[[TN, FP], [FN, TP]]`) |
@@ -1094,6 +1603,11 @@ Three design points: (1) TF-IDF lives **inside** the pipeline, so each CV fold l
 | t-SNE plot shows what the model sees | It's only a 2-D visualisation of 4-D data |
 | Scale using all data before splitting | Fit scalers on **train only** (avoid data leakage) |
 | `noun_count` with tag `NNP` only | Use `startswith("NN")` to capture all noun types |
+| `word_tokenize` = `split()` | The tokenizer also separates punctuation and pieces like `'s`, `n't` |
+| `.values` changes the data for the model | It only converts the table into an array; the numbers are identical |
+| Logistic regression outputs 0/1 directly | It outputs a probability; `predict` thresholds it at 0.5 (`predict_proba` shows the probability) |
+| Fine-tuning = training | Fine-tuning always starts from an already trained model |
+| A model trained on pos/neg can say "neutral" | It can only output classes it was trained on |
 | The sigmoid is an arbitrary squashing function | It is the exact inverse of the log-odds (Section 15.1) |
 | Logistic regression can be solved like OLS in one step | No closed form; it is solved iteratively, but the loss is convex (Sections 15.6–15.7) |
 | Large `C` = strong regularisation | `C` is the **inverse** strength: small `C` = strong penalty |
@@ -1105,7 +1619,7 @@ Three design points: (1) TF-IDF lives **inside** the pipeline, so each CV fold l
 
 ---
 
-## 26. 📝 Exam / Interview Questions
+## 27. 📝 Exam / Interview Questions
 
 <details>
 <summary><b>Q1.</b> List the steps of a typical supervised ML pipeline.</summary>
@@ -1157,7 +1671,21 @@ Strength and direction of the linear relationship between two variables (−1 to
 </details>
 
 <details>
-<summary><b>Q8.</b> Iris: number of samples, features, classes? Why is shuffling essential before splitting it?</summary>
+<summary><b>Q8.</b> What is the difference between <code>fit</code> and <code>predict</code>, and what does each receive?</summary>
+
+`fit(X_train, y_train)` is training: it receives inputs **and** labels and returns the trained model. `predict(X_test)` is testing/inference: it receives inputs only and returns predicted labels. Test labels are kept aside and used only afterwards, to compute metrics.
+
+</details>
+
+<details>
+<summary><b>Q9.</b> Why were hand-crafted features standard before about 2010, and why are they rare in deep learning today?</summary>
+
+Datasets were small (hundreds of rows), so a domain expert could read the data and design features. With millions of rows and raw text/images/audio, manual design would take years; deep networks take the raw data as vectors and learn useful features automatically.
+
+</details>
+
+<details>
+<summary><b>Q10.</b> Iris: number of samples, features, classes? Why is shuffling essential before splitting it?</summary>
 
 150 samples, 4 features, 3 classes (50 each). The data is stored sorted by class, so an unshuffled 80/20 split would put only one class in the test set.
 
@@ -1165,9 +1693,9 @@ Strength and direction of the linear relationship between two variables (−1 to
 
 ---
 
-## 27. 📝 Practice Problems
+## 28. 📝 Practice Problems
 
-Difficulty: 🟢 basic · 🟡 exam-standard · 🔴 challenging / beyond syllabus. Every answer was computed in Python (notebook Part M and the scripts behind this note).
+Difficulty: 🟢 basic · 🟡 exam-standard · 🔴 challenging / beyond syllabus. Every answer was computed in Python (notebook Part M and the scripts behind this note). Problems P26–P28 use the class demo directly and are the best place to start.
 
 <details>
 <summary><b>P1 🟢 (MCQ).</b> For labels [0, 1], scikit-learn's <code>confusion_matrix(y_true, y_pred)</code> returns which layout? (a) [[TP, FP], [FN, TN]] (b) [[TN, FP], [FN, TP]] (c) [[TN, FN], [FP, TP]] (d) [[TP, FN], [FP, TN]]</summary>
@@ -1391,9 +1919,39 @@ The second. At $`t = 0.5`$ the model finds 2 of 30 positives (F1 0.1250); "alway
 
 </details>
 
+<details>
+<summary><b>P26 🟢.</b> On the 5 training reviews, word_count = (7, 7, 4, 6, 5) and label = (0, 1, 0, 1, 0). Compute the Pearson correlation by hand.</summary>
+
+1. Means: $`\bar{x} = 29/5 = 5.8`$, $`\bar{y} = 0.4`$.
+2. Deviations: $`x_i - \bar{x}`$ = (1.2, 1.2, −1.8, 0.2, −0.8); $`y_i - \bar{y}`$ = (−0.4, 0.6, −0.4, 0.6, −0.4).
+3. Products: −0.48, 0.72, 0.72, 0.12, 0.32; sum = 1.4.
+4. $`\sum(x_i-\bar{x})^2 = 1.44 + 1.44 + 3.24 + 0.04 + 0.64 = 6.8`$; $`\sum(y_i-\bar{y})^2 = 1.2`$.
+5. $`r = 1.4/\sqrt{6.8 \times 1.2} = 1.4/\sqrt{8.16} = 1.4/2.8566 = `$ **0.4901**.
+
+A weak-to-moderate positive relation; verb_count (0.6667, Section 5) is more strongly related to the label on these 5 rows.
+
+</details>
+
+<details>
+<summary><b>P27 🟢.</b> The class model is P(positive) = σ(0.382·word_count + 0.650·verb_count − 3.453). Classify the test reviews (7, 2) "Terrible item, stopped working in a week." and (7, 1) "Loved it, great quality and fast delivery.". Are they right?</summary>
+
+- (7, 2): $`z = 2.674 + 1.300 - 3.453 = 0.521`$, $`p = \sigma(0.521) = 0.6274 \ge 0.5`$ → predicted **1**. True label 0: a **false positive**.
+- (7, 1): $`z = 2.674 + 0.650 - 3.453 = -0.129`$, $`p = 0.4678 < 0.5`$ → predicted **0**. True label 1: a **false negative** (a near miss, just below 0.5).
+
+The negative review has more verbs ("stopped", "working"), so this length-and-verbs model calls it positive. The features do not capture sentiment.
+
+</details>
+
+<details>
+<summary><b>P28 🟢.</b> Iris (50 flowers per class) is split with <code>train_test_split(X, y, test_size=0.2, stratify=y)</code>. How many flowers of each class are in the training and test sets? What would the test set contain if you took the last 20% of rows without shuffling?</summary>
+
+Test: 20% of 150 = 30 flowers; stratified means 10 of each class. Training: 120 flowers, 40 of each class. Without shuffling, the last 30 rows of the sorted dataset are all **virginica**, so the test set would contain one class only and the training set only 20 virginica.
+
+</details>
+
 ---
 
-## 28. 🧾 Cheat Sheet
+## 29. 🧾 Cheat Sheet
 
 ```python
 # THE pipeline (memorise)
@@ -1414,6 +1972,8 @@ print(accuracy_score(y_te, y_pred)); print(confusion_matrix(y_te, y_pred))
 - Accuracy = correct/total; sklearn confusion matrix = `[[TN, FP], [FN, TP]]`.
 - Seed → reproducible split. Shuffle before splitting.
 - Pearson r ∈ [−1, 1] measures linear association → quick feature screening.
+- Logistic regression: score $`z = w^\top x + b`$ → probability $`\sigma(z)`$ → class (≥ 0.5 ⇒ 1).
+- Same features and pre-processing at train and test time; scaler/vectoriser fitted on **train only**.
 
 **Formulas to remember (deep dive):**
 
@@ -1436,7 +1996,7 @@ print(accuracy_score(y_te, y_pred)); print(confusion_matrix(y_te, y_pred))
 
 ---
 
-## 29. 📚 Go Deeper: Curated Links
+## 30. 📚 Go Deeper: Curated Links
 
 | Topic | Why | Link |
 |---|---|---|
@@ -1458,6 +2018,7 @@ print(accuracy_score(y_te, y_pred)); print(confusion_matrix(y_te, y_pred))
 | BoW and TF-IDF | `CountVectorizer`, `TfidfVectorizer`, smoothing | [sklearn — Text feature extraction](https://scikit-learn.org/stable/modules/feature_extraction.html) |
 | Stratified CV | API and options | [`StratifiedKFold`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedKFold.html) |
 | Leakage in research | Leakage audit across 17 fields | [Kapoor & Narayanan (2023), arXiv:2207.07048](https://arxiv.org/abs/2207.07048) |
+| Class Colabs | The two notebooks run in class (sentiment demo; iris "Demo-Supervised Learning") | [Sentiment demo](https://colab.research.google.com/drive/15KHj6RVI4O_5LmLipq5fGQdak7nnjVbK) · [Iris demo](https://colab.research.google.com/drive/1m3W-ctbfzRUzl4mytiyAAhCMCkNSVNge) |
 | Datasets used | Movie reviews (notebook) and Amazon polarity (case study) | [Pang & Lee — Movie Review Data](https://www.cs.cornell.edu/people/pabo/movie-review-data/) · [Zhang, Zhao & LeCun (2015), arXiv:1509.01626](https://arxiv.org/abs/1509.01626) |
 | Spam filtering history | Word-probability spam filter | [Paul Graham — A Plan for Spam (2002)](https://paulgraham.com/spam.html) |
 

@@ -70,7 +70,7 @@ fig, axes = plt.subplots(1, 3, figsize=(12, 3.4))
 axes[0].plot(ws, mse, color=GREY)
 axes[0].set_title("Squared error of g(z): flat plateaus,\nnon-convex", fontsize=10)
 axes[1].plot(ws, ce, color=ORANGE)
-axes[1].set_title("Log-loss: convex, one minimum", fontsize=10)
+axes[1].set_title("Log-loss: convex, steep where the model is wrong", fontsize=10)
 for ax in axes[:2]:
     ax.set_xlabel("w   (model g(w·(x−16)))")
     ax.set_ylabel("cost J(w)")
