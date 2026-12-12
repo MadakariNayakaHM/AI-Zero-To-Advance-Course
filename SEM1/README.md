@@ -66,6 +66,13 @@ Class examples: [lexical processing, hands-on](Introduction-To-SNLP/Notes/code/l
 
 1. [NumPy Foundations](DS-LAB/Notes/01-NumPy-Foundations.md) · [notebook](DS-LAB/Notes/code/01_numpy_deep_dive.ipynb)
 2. [Pandas DataFrames & Data Cleaning](DS-LAB/Notes/02-Pandas-DataFrames-and-Data-Cleaning.md) · [notebook](DS-LAB/Notes/code/02_pandas_deep_dive.ipynb)
+3. [Feature Engineering (Titanic)](DS-LAB/Notes/03-Feature-Engineering.md) · [notebook](DS-LAB/Notes/code/03_feature_engineering_deep_dive.ipynb)
+4. [Data Visualization: Matplotlib, Seaborn & Plotly](DS-LAB/Notes/04-Data-Visualization.md) · [notebook](DS-LAB/Notes/code/04_data_visualization_deep_dive.ipynb)
+5. [Descriptive Statistics](DS-LAB/Notes/05-Descriptive-Statistics.md) · [notebook](DS-LAB/Notes/code/05_descriptive_statistics_deep_dive.ipynb)
+6. [Linear Regression & Gradient Descent](DS-LAB/Notes/06-Linear-Regression-and-Gradient-Descent.md) · [notebook](DS-LAB/Notes/code/06_linear_regression_deep_dive.ipynb)
+7. [Overfitting, Polynomial Regression & Regularization](DS-LAB/Notes/07-Overfitting-Polynomial-Regression-and-Regularization.md) · [notebook](DS-LAB/Notes/code/07_overfitting_regularization_deep_dive.ipynb)
+8. [Hypothesis Testing: Normality, Z-test, t-tests, ANOVA](DS-LAB/Notes/08-Hypothesis-Testing-Normality-Z-t-ANOVA.md) · [notebook](DS-LAB/Notes/code/08_hypothesis_testing_deep_dive.ipynb)
+9. [Time-Series Trend Analysis](DS-LAB/Notes/09-Time-Series-Trend-Analysis.md) · [notebook](DS-LAB/Notes/code/09_time_series_trend_deep_dive.ipynb)
 
 Class examples: [Lab 1, NumPy](DS-LAB/Notes/code/lab1_numpy_class.ipynb) · Experiment plan: [lab README](DS-LAB/Notes/README.md)
 
