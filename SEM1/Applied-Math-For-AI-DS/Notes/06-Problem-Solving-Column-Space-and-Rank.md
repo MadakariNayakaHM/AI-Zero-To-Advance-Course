@@ -2,15 +2,15 @@
 
 > **Course:** Applied Mathematics for Data Science & AI · Dr. Arulalan Rajan
 >
-> **Lectures:** 5 October 2026 (problem-solving class, 8:00–9:30 pm) and the first half of 7 October 2026
+> **Topic:** worked problems on free variables, the complete solution of $`Ax=b`$, rank, column space, span and the four subspaces
 >
-> **Sources:** handwritten notes pp. 56–69 (`Lecture notes till 10th October.pdf`)
+> **Difficulty:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 >
 > **Notebook:** [`code/06_column_space_deep_dive.ipynb`](code/06_column_space_deep_dive.ipynb), Parts A–J: every row operation, solution, rank, span membership test, case study and practice answer of this note, in exact (sympy) arithmetic. Figures: [`code/figures_06.py`](code/figures_06.py)
 >
-> **Builds on:** [Note 04](04-Span-Independence-Basis-Dimension.md) (span, independence, basis) and [Note 05](05-Null-Space-and-Nullity.md) (null space, rank–nullity proof, complete solution, four subspaces). This note **does not repeat** those proofs; it links to them and concentrates on the problems solved in class, the column-space proof, and exam practice.
+> **Builds on:** [Note 04](04-Span-Independence-Basis-Dimension.md) (span, independence, basis) and [Note 05](05-Null-Space-and-Nullity.md) (null space, rank–nullity proof, complete solution, four subspaces). This note **does not repeat** those proofs; it links to them and concentrates on worked problems, the column-space proof, and exam practice.
 >
-> **Next:** the second half of 7 Oct (linear transformations) is in [Note 07](07-Linear-Transformations.md); 10 Oct (dot product, projections) in [Note 08](08-Dot-Product-Projections-Least-Squares.md).
+> **Next:** linear transformations are in [Note 07](07-Linear-Transformations.md); dot product and projections in [Note 08](08-Dot-Product-Projections-Least-Squares.md).
 
 ---
 
@@ -24,14 +24,14 @@
 6. [Ax = b Is a Linear Combination of the Columns](#6-ax--b-is-a-linear-combination-of-the-columns-)
 7. [The Column Space Is a Vector Space (Proof)](#7-the-column-space-is-a-vector-space-proof-)
 8. [Rank = dim C(A) = Number of Independent Columns](#8-rank--dim-ca--number-of-independent-columns-)
-9. [Linear Independence (7 Oct recap)](#9-linear-independence-7-oct-recap-)
+9. [Linear Independence (Recap)](#9-linear-independence-recap-)
 10. [Span = the Smallest Vector Space Containing the Vectors](#10-span--the-smallest-vector-space-containing-the-vectors-)
-11. [The Four Fundamental Subspaces (as introduced)](#11-the-four-fundamental-subspaces-as-introduced-)
+11. [The Four Fundamental Subspaces](#11-the-four-fundamental-subspaces-)
 12. [Reading Assignment & Textbooks](#12-reading-assignment--textbooks-)
 13. [More Worked Exam Problems](#13-more-worked-exam-problems-)
 14. [Real-World Case Studies](#14--real-world-case-studies)
 15. [Code Walkthrough](#15--code-walkthrough)
-16. [Professor Emphasised](#16--professor-emphasised)
+16. [Key Takeaways](#16--key-takeaways)
 17. [Common Confusions](#17-️-common-confusions)
 18. [Practice Problems](#18--practice-problems)
 19. [Cheat Sheet](#19--cheat-sheet)
@@ -70,7 +70,7 @@ The **rank** sits in the middle: it is the number of pivots, the dimension of th
 
 ## 2. Problem 1: A 3×3 System with a Unique Solution 🟢
 
-**Board (pp. 56–57).** Solve for $`x_1, x_2, x_3`$:
+**Example 1.** Solve for $`x_1, x_2, x_3`$:
 
 ```math
 \begin{aligned}
@@ -122,7 +122,7 @@ This is **row echelon form**: three pivots ($`1, -2, -2`$), one per column.
 
 **Why unique?** Every column has a pivot, so there is **no free variable**: rank 3 = number of unknowns. Equivalently $`\det A = -4 \neq 0`$ (notebook Part A).
 
-### The homogeneous version (p. 58)
+### The homogeneous version
 
 *"Solve the same with RHS = 0."* The row operations are identical (the right-hand column stays 0 throughout), so back-substitution gives $`x_3 = x_2 = x_1 = 0`$:
 
@@ -136,7 +136,7 @@ Ax = \mathbf{0} \ \Rightarrow\ x = (0, 0, 0)\qquad N(A) = \{\mathbf{0}\},\ \ \te
 
 ## 3. Problem 2: Two Equations, Three Unknowns, a Free Variable 🟢
 
-**Board (pp. 58–59), Ex 2.** Solve
+**Example 2.** Solve
 
 ```math
 \begin{aligned}
@@ -156,13 +156,13 @@ Read the rows back as equations:
 
 Two equations cannot pin down three unknowns: **one unknown is left free**.
 
-### Pivots and free variables (definitions from the board)
+### Pivots and free variables
 
 > **Pivot:** the first non-zero entry of a non-zero row in the echelon form. Its column is a **pivot column**, and its variable a **pivot (basic) variable**.
 >
-> **Free variable:** *"The variable associated with the column in REF/RREF of A which has no pivot is called a free variable."* (p. 58)
+> **Free variable:** *"The variable associated with the column in REF/RREF of A which has no pivot is called a free variable."*
 
-Here the pivots are in columns 1 and 3, so **column 2 has no pivot** and $`x_2`$ is free: *"$`x_2`$ can take any real value. So we parameterise $`x_2`$ as $`x_2 = t,\ t\in\mathbb{R}`$"* (p. 59).
+Here the pivots are in columns 1 and 3, so **column 2 has no pivot** and $`x_2`$ is free: *"$`x_2`$ can take any real value. So we parameterise $`x_2`$ as $`x_2 = t,\ t\in\mathbb{R}`$"*.
 
 ```math
 \begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}=\begin{bmatrix}-t\\t\\1\end{bmatrix}
@@ -171,7 +171,7 @@ Here the pivots are in columns 1 and 3, so **column 2 has no pivot** and $`x_2`$
 
 Infinitely many solutions, all on one **line** in $`\mathbb{R}^3`$.
 
-### Could $`x_1`$ be the free variable instead?
+### Could x₁ be the free variable instead?
 
 Yes, the equation $`x_1 + x_2 = 0`$ is symmetric. Setting $`x_1 = s`$ gives $`(s, -s, 1)`$, and $`s = -t`$ turns it into $`(-t, t, 1)`$: **the same set of solutions, described with a different parameter** (notebook Part B). The convention "free = non-pivot column" exists so that everyone writes the same description; any choice is correct as long as the final set is the same.
 
@@ -181,16 +181,16 @@ Yes, the equation $`x_1 + x_2 = 0`$ is symmetric. Setting $`x_1 = s`$ gives $`(s
 
 ## 4. The Complete Solution: Particular + Homogeneous 🟢→🟡
 
-### The homogeneous version first (p. 59)
+### The homogeneous version first
 
 *"In the above example, take RHS = (0, 0)."* The same row operation gives $`x_3 = 0`$ and $`x_1 = -x_2`$:
 
 ```math
 Ax = \mathbf{0}:\quad x = \begin{bmatrix}-t\\t\\0\end{bmatrix}=t\begin{bmatrix}-1\\1\\0\end{bmatrix}
-\qquad\Rightarrow\qquad N(A)=\operatorname{span}\{(-1,1,0)\}.
+\qquad\Rightarrow\qquad N(A)=\text{span}\{(-1,1,0)\}.
 ```
 
-### Put the two side by side (p. 60)
+### Put the two side by side
 
 ```math
 \underbrace{\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}}_{\text{all solutions of }Ax=b}
@@ -202,7 +202,7 @@ Ax = \mathbf{0}:\quad x = \begin{bmatrix}-t\\t\\0\end{bmatrix}=t\begin{bmatrix}-
 - $`x_h = (-1,1,0)`$ spans the **null space**: $`A x_h = (0,0)`$ ✓.
 - Adding any multiple of $`x_h`$ to $`x_p`$ changes nothing on the right: $`A(x_p + t x_h) = b + t\cdot\mathbf{0} = b`$.
 
-**Professor's check with $`t = -3`$:**
+**Check with $`t = -3`$:**
 
 ```math
 x=\begin{bmatrix}0\\0\\1\end{bmatrix}-3\begin{bmatrix}-1\\1\\0\end{bmatrix}=\begin{bmatrix}3\\-3\\1\end{bmatrix},
@@ -214,7 +214,7 @@ x=\begin{bmatrix}0\\0\\1\end{bmatrix}-3\begin{bmatrix}-1\\1\\0\end{bmatrix}=\beg
 
 *The solution set (orange) is the null-space line (blue) **shifted** by $`x_p`$. It does not pass through the origin, so it is not a subspace; the null space is.*
 
-### 🔗 The differential-equations analogy (professor, p. 60)
+### 🔗 The differential-equations analogy
 
 *"Similar to particular integral + complementary function in differential equations."*
 
@@ -240,7 +240,7 @@ There is never "exactly two" solutions: if $`x`$ and $`y`$ both solve $`Ax = b`$
 
 ## 5. Pivots, Free Variables and the Rank–Nullity Count 🟢
 
-**Board (p. 61):**
+**Example.**
 
 ```math
 A=\begin{bmatrix}1&1&1\\1&1&-1\end{bmatrix}\ \xrightarrow{\text{REF}}\ \begin{bmatrix}\boxed{1}&1&1\\0&0&\boxed{-2}\end{bmatrix}
@@ -248,17 +248,17 @@ A=\begin{bmatrix}1&1&1\\1&1&-1\end{bmatrix}\ \xrightarrow{\text{REF}}\ \begin{bm
 
 > **Rank** = number of pivots in the RREF of $`A`$ = number of pivot variables = number of pivot columns $`= 2`$.
 
-*Note:* the board shows the REF but says RREF. The **count** is the same in both (row operations that finish the RREF don't create or destroy pivots); the RREF itself is $`\begin{bmatrix}1&1&0\\0&0&1\end{bmatrix}`$ (notebook Part C).
+*Note:* the matrix above is in REF, not RREF. The **count** is the same in both (row operations that finish the RREF don't create or destroy pivots); the RREF itself is $`\begin{bmatrix}1&1&0\\0&0&1\end{bmatrix}`$ (notebook Part C).
 
 Every column either has a pivot or does not, so
 
 ```math
 \underbrace{\#\text{pivot variables}}_{\text{rank}}+\underbrace{\#\text{free variables}}_{\text{nullity}}=\#\text{columns of }A
 \qquad\Longrightarrow\qquad
-\boxed{\ \operatorname{rank}(A)+\operatorname{nullity}(A)=n\ }
+\boxed{\ \text{rank}(A)+\text{nullity}(A)=n\ }
 ```
 
-This is the **Rank–Nullity Theorem** (boxed on the board). For the board matrix: $`2 + 1 = 3`$ ✓. The counting argument above is the intuition; the full proof (why the free-variable vectors really are a basis of $`N(A)`$) is in [Note 05 §7](05-Null-Space-and-Nullity.md#7-ranknullity-theorem-and-its-proof-).
+This is the **Rank–Nullity Theorem** For this matrix: $`2 + 1 = 3`$ ✓. The counting argument above is the intuition; the full proof (why the free-variable vectors really are a basis of $`N(A)`$) is in [Note 05 §7](05-Null-Space-and-Nullity.md#7-ranknullity-theorem-and-its-proof-).
 
 ### Quick table: what rank tells you about Ax = b (A is m × n, rank r)
 
@@ -269,13 +269,13 @@ This is the **Rank–Nullity Theorem** (boxed on the board). For the board matri
 | $`r = n < m`$ | tall, full column rank | 0 | no | exactly 1 |
 | $`r < m,\ r < n`$ | rank-deficient | $`n - r`$ | no | infinitely many |
 
-> 💡 *Every $`b`$ reachable* ⇔ $`C(A) = \mathbb{R}^m`$ ⇔ $`r = m`$ (a pivot in every **row**). *Unique* ⇔ $`N(A) = \{\mathbf 0\}`$ ⇔ $`r = n`$ (a pivot in every **column**). Rows control existence, columns control uniqueness.
+> 💡 *Every $`b`$ reachable* ⇔ $`C(A) = \mathbb{R}^m`$ ⇔ $`r = m`$ (a pivot in every **row**). *Unique* ⇔ $`N(A) = \{\mathbf{0}\}`$ ⇔ $`r = n`$ (a pivot in every **column**). Rows control existence, columns control uniqueness.
 
 ---
 
 ## 6. Ax = b Is a Linear Combination of the Columns 🟢
 
-**Board (p. 62):**
+**Example.**
 
 ```math
 \begin{bmatrix}1&1&1\\1&1&-1\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}=\begin{bmatrix}b_1\\b_2\end{bmatrix}
@@ -287,7 +287,7 @@ The unknowns are the **weights** of a linear combination of the columns. So
 
 > **$`Ax = b`$ has a solution ⇔ $`b`$ is a linear combination of the columns of $`A`$.**
 
-**The redundancy shows up immediately.** Columns 1 and 2 are equal, so they merge (p. 62):
+**The redundancy shows up immediately.** Columns 1 and 2 are equal, so they merge:
 
 ```math
 \underbrace{(x_1 + x_2)}_{c_1}\begin{bmatrix}1\\1\end{bmatrix}+x_3\begin{bmatrix}1\\-1\end{bmatrix}=\begin{bmatrix}b_1\\b_2\end{bmatrix}
@@ -295,71 +295,71 @@ The unknowns are the **weights** of a linear combination of the columns. So
 
 Only the **sum** $`c_1 = x_1 + x_2`$ matters for $`b`$; how it is split between $`x_1`$ and $`x_2`$ is invisible. That invisible split is exactly the null-space direction $`(-1, 1, 0)`$ of §4: add 1 to $`x_2`$, subtract 1 from $`x_1`$, and $`b`$ doesn't change.
 
-**Board question:** *"Set of all possible linear combinations of the columns of $`A`$: is this set a vector space?"* §7 answers yes.
+**Question:** *"Set of all possible linear combinations of the columns of $`A`$: is this set a vector space?"* §7 answers yes.
 
 ---
 
 ## 7. The Column Space Is a Vector Space (Proof) 🟡
 
-**Set-up (p. 63).** Let $`A`$ be a real $`m\times n`$ matrix. *"Every column of A is an m-component vector, and there are n such columns."* Write the columns as $`\vec A_1, \dots, \vec A_n \in \mathbb{R}^m`$ and define
+**Set-up.** Let $`A`$ be a real $`m\times n`$ matrix. *"Every column of A is an m-component vector, and there are n such columns."* Write the columns as $`\vec{A}_1, \dots, \vec{A}_n \in \mathbb{R}^m`$ and define
 
 ```math
-R_A=\{\,x_1\vec A_1+x_2\vec A_2+\cdots+x_n\vec A_n\ :\ x_1,\dots,x_n\in\mathbb{R}\,\}=\{\,A\vec x : \vec x\in\mathbb{R}^n\,\}\ \subseteq\ \mathbb{R}^m .
+R_A=\{\,x_1\vec{A}_1+x_2\vec{A}_2+\cdots+x_n\vec{A}_n\ :\ x_1,\dots,x_n\in\mathbb{R}\,\}=\{\,A\vec{x} : \vec{x}\in\mathbb{R}^n\,\}\ \subseteq\ \mathbb{R}^m .
 ```
 
-Where the vectors live (the board's side note):
+Where the vectors live:
 
 | Object | Lives in | Subspace |
 |---|---|---|
-| $`\vec x`$ (input) | $`\mathbb{R}^n`$ | Null space $`N(A)`$ is a subspace of $`\mathbb{R}^n`$ |
-| $`\vec b = A\vec x`$ (output) | $`\mathbb{R}^m`$ | $`R_A`$ is a subspace of $`\mathbb{R}^m`$ (proved now) |
+| $`\vec{x}`$ (input) | $`\mathbb{R}^n`$ | Null space $`N(A)`$ is a subspace of $`\mathbb{R}^n`$ |
+| $`\vec{b} = A\vec{x}`$ (output) | $`\mathbb{R}^m`$ | $`R_A`$ is a subspace of $`\mathbb{R}^m`$ (proved now) |
 
 **Theorem.** $`R_A`$ is a vector space (a subspace of $`\mathbb{R}^m`$).
 
-**Proof (pp. 64–65), using the subspace test from Note 03.**
+**Proof, using the subspace test from Note 03.**
 
-1. **Closed under vector addition.** Take $`\vec u, \vec v \in R_A`$:
+1. **Closed under vector addition.** Take $`\vec{u}, \vec{v} \in R_A`$:
    ```math
-   \vec u = x_1\vec A_1+\cdots+x_n\vec A_n,\qquad \vec v = y_1\vec A_1+\cdots+y_n\vec A_n
+   \vec{u} = x_1\vec{A}_1+\cdots+x_n\vec{A}_n,\qquad \vec{v} = y_1\vec{A}_1+\cdots+y_n\vec{A}_n
    ```
    ```math
-   \vec u+\vec v=(x_1+y_1)\vec A_1+\cdots+(x_n+y_n)\vec A_n = z_1\vec A_1+\cdots+z_n\vec A_n
+   \vec{u}+\vec{v}=(x_1+y_1)\vec{A}_1+\cdots+(x_n+y_n)\vec{A}_n = z_1\vec{A}_1+\cdots+z_n\vec{A}_n
    ```
-   with $`z_i = x_i + y_i\in\mathbb{R}`$. Again a combination of the columns, so $`\vec u+\vec v\in R_A`$.
+   with $`z_i = x_i + y_i\in\mathbb{R}`$. Again a combination of the columns, so $`\vec{u}+\vec{v}\in R_A`$.
 2. **Closed under scalar multiplication.** For $`k\in\mathbb{R}`$:
    ```math
-   k\vec u = k(x_1\vec A_1+\cdots+x_n\vec A_n)=(kx_1)\vec A_1+\cdots+(kx_n)\vec A_n=\alpha_1\vec A_1+\cdots+\alpha_n\vec A_n
+   k\vec{u} = k(x_1\vec{A}_1+\cdots+x_n\vec{A}_n)=(kx_1)\vec{A}_1+\cdots+(kx_n)\vec{A}_n=\alpha_1\vec{A}_1+\cdots+\alpha_n\vec{A}_n
    ```
-   with $`\alpha_i = kx_i`$. So $`k\vec u\in R_A`$.
-3. **Contains the zero vector.** Take all weights 0: $`0\vec A_1+\cdots+0\vec A_n=\vec 0\in\mathbb{R}^m`$.
+   with $`\alpha_i = kx_i`$. So $`k\vec{u}\in R_A`$.
+3. **Contains the zero vector.** Take all weights 0: $`0\vec{A}_1+\cdots+0\vec{A}_n=\vec{0}\in\mathbb{R}^m`$.
 
 Therefore $`R_A`$ is a vector space. ∎
 
-**Matrix-form version (same proof in one line):** $`A\vec x + A\vec y = A(\vec x+\vec y)`$, $`k(A\vec x) = A(k\vec x)`$, $`\vec 0 = A\vec 0`$. Every step uses only the **linearity** of matrix multiplication (notebook Part D checks it numerically on a random 4×3 matrix).
+**Matrix-form version (same proof in one line):** $`A\vec{x} + A\vec{y} = A(\vec{x}+\vec{y})`$, $`k(A\vec{x}) = A(k\vec{x})`$, $`\vec{0} = A\vec{0}`$. Every step uses only the **linearity** of matrix multiplication (notebook Part D checks it numerically on a random 4×3 matrix).
 
 ### Names for the same set
 
-> $`R_A`$ = **column space** $`C(A)`$ = **range of A** = *"the set of all $`\vec b\in\mathbb{R}^m`$ which can be expressed as $`A\vec x`$"* = *"the set of all destinations we reach by taking linear combinations of the columns of A."* (p. 65)
+> $`R_A`$ = **column space** $`C(A)`$ = **range of A** = *"the set of all $`\vec{b}\in\mathbb{R}^m`$ which can be expressed as $`A\vec{x}`$"* = *"the set of all destinations we reach by taking linear combinations of the columns of A."*
 
-**Range vs codomain (the board's margin note).** For a function $`y = f(x)`$, the inputs form the **domain** and the outputs actually produced form the **range**. Example on the board: $`f(x) = x^3`$ with $`x`$ ranging over the non-negative integers produces $`\{0, 1, 8, 27, \dots\}`$, not every number. The same holds for matrices: $`A`$ maps into $`\mathbb{R}^m`$ (the **codomain**), but only the vectors in $`C(A)`$ are actually hit. When $`C(A)\neq\mathbb{R}^m`$, some $`b`$ are unreachable and $`Ax = b`$ has no solution.
+**Range vs codomain.** For a function $`y = f(x)`$, the inputs form the **domain** and the outputs actually produced form the **range**. Example: $`f(x) = x^3`$ with $`x`$ ranging over the non-negative integers produces $`\{0, 1, 8, 27, \dots\}`$, not every number. The same holds for matrices: $`A`$ maps into $`\mathbb{R}^m`$ (the **codomain**), but only the vectors in $`C(A)`$ are actually hit. When $`C(A)\neq\mathbb{R}^m`$, some $`b`$ are unreachable and $`Ax = b`$ has no solution.
 
-> 💡 **Existence test.** $`Ax = b`$ is solvable ⇔ $`b\in C(A)`$ ⇔ $`\operatorname{rank}[A\mid b]=\operatorname{rank}A`$ (appending $`b`$ adds no new direction).
+> 💡 **Existence test.** $`Ax = b`$ is solvable ⇔ $`b\in C(A)`$ ⇔ $`\text{rank}[A\mid b]=\text{rank}A`$ (appending $`b`$ adds no new direction).
 
 ---
 
 ## 8. Rank = dim C(A) = Number of Independent Columns 🟢
 
-**Board (p. 65), boxed:** *"The dimension of the column space of A is called the rank."* And: *"Rank of A = number of linearly independent columns of A."*
+**Definition.** *"The dimension of the column space of A is called the rank."* And: *"Rank of A = number of linearly independent columns of A."*
 
 ```math
-\operatorname{rank}(A)=\dim C(A)=\#\text{pivots}=\#\text{independent columns}.
+\text{rank}(A)=\dim C(A)=\#\text{pivots}=\#\text{independent columns}.
 ```
 
-**Board example (p. 66).** For $`A=\begin{bmatrix}1&1&1\\1&1&-1\end{bmatrix}`$:
+**Example.** For $`A=\begin{bmatrix}1&1&1\\1&1&-1\end{bmatrix}`$:
 
 ```math
 C(A)=\left\{\alpha_1\begin{bmatrix}1\\1\end{bmatrix}+\alpha_2\begin{bmatrix}1\\-1\end{bmatrix}\right\}=\mathbb{R}^2,
-\qquad \operatorname{rank}A=\dim C(A)=\dim\mathbb{R}^2=2.
+\qquad \text{rank}A=\dim C(A)=\dim\mathbb{R}^2=2.
 ```
 
 Why $`\mathbb{R}^2`$: the two columns $`(1,1)`$ and $`(1,-1)`$ are independent ($`\det\begin{bmatrix}1&1\\1&-1\end{bmatrix} = -2\neq0`$), and two independent vectors in $`\mathbb{R}^2`$ span it (Note 04 §3–§4). The duplicate column adds nothing.
@@ -376,25 +376,25 @@ A=\begin{bmatrix}1&2&3\\4&5&6\\7&8&9\end{bmatrix}\ \xrightarrow{\text{RREF}}\ \b
 
 - Pivots in columns 1, 2 → rank 2 → $`C(A)`$ is a **plane** in $`\mathbb{R}^3`$, basis $`\{(1,4,7),(2,5,8)\}`$.
 - RREF column 3 reads $`(-1, 2)`$: $`\text{col}_3 = -\text{col}_1 + 2\,\text{col}_2`$. Check: $`-(1,4,7)+2(2,5,8)=(3,6,9)`$ ✓.
-- Nullity $`= 3 - 2 = 1`$, $`N(A)=\operatorname{span}\{(1,-2,1)\}`$: that vector is the recipe $`\text{col}_1 - 2\,\text{col}_2 + \text{col}_3 = \mathbf 0`$.
+- Nullity $`= 3 - 2 = 1`$, $`N(A)=\text{span}\{(1,-2,1)\}`$: that vector is the recipe $`\text{col}_1 - 2\,\text{col}_2 + \text{col}_3 = \mathbf{0}`$.
 - Row rank = column rank = 2 (notebook Part E). This equality holds for **every** matrix (Note 05 §11).
 
 ---
 
-## 9. Linear Independence (7 Oct recap) 🟢
+## 9. Linear Independence (Recap) 🟢
 
-**Board (p. 67, 7 Oct):**
+**Definition.**
 
-> A set of vectors $`v_1, v_2, \dots, v_k\in\mathbb{R}^n`$ is **linearly independent** if the only way to generate the zero vector $`\mathbf 0^{n\times1}`$ as a linear combination of $`v_1,\dots,v_k`$ is by making all the scalars zero:
+> A set of vectors $`v_1, v_2, \dots, v_k\in\mathbb{R}^n`$ is **linearly independent** if the only way to generate the zero vector $`\mathbf{0}^{n\times1}`$ as a linear combination of $`v_1,\dots,v_k`$ is by making all the scalars zero:
 >
 > ```math
-> c_1\vec v_1+c_2\vec v_2+\cdots+c_k\vec v_k=\vec 0\ \Rightarrow\ c_1=c_2=\cdots=c_k=0.
+> c_1\vec{v}_1+c_2\vec{v}_2+\cdots+c_k\vec{v}_k=\vec{0}\ \Rightarrow\ c_1=c_2=\cdots=c_k=0.
 > ```
 
-**Link to this session.** Put the vectors as the columns of a matrix $`V`$. Then $`c_1\vec v_1+\cdots+c_k\vec v_k = V\vec c`$, and
+**Link to this session.** Put the vectors as the columns of a matrix $`V`$. Then $`c_1\vec{v}_1+\cdots+c_k\vec{v}_k = V\vec{c}`$, and
 
 ```math
-\text{columns independent}\iff V\vec c=\vec 0 \text{ only for } \vec c=\vec 0\iff N(V)=\{\vec 0\}\iff\operatorname{rank}V=k.
+\text{columns independent}\iff V\vec{c}=\vec{0} \text{ only for } \vec{c}=\vec{0}\iff N(V)=\{\vec{0}\}\iff\text{rank}V=k.
 ```
 
 So "independent?" is the homogeneous problem of §2 in disguise: **row-reduce and look for a pivot in every column.** Equivalent forms, the determinant test and worked examples are in [Note 04 §6](04-Span-Independence-Basis-Dimension.md#6-linear-independence-).
@@ -403,12 +403,12 @@ So "independent?" is the homogeneous problem of §2 in disguise: **row-reduce an
 
 ## 10. Span = the Smallest Vector Space Containing the Vectors 🟢→🟡
 
-**Board question (p. 67):** *"What is the smallest vector space that contains $`\{v_1, \dots, v_k\}`$?"*
+**Question.** *"What is the smallest vector space that contains $`\{v_1, \dots, v_k\}`$?"*
 
-**Board answer (pp. 68–69):** *"The smallest VS that contains these $`v_1, \dots, v_k`$ vectors is the set of all possible linear combinations of $`v_1, \dots, v_k`$."* That set is called the **span**:
+**Answer.** *"The smallest VS that contains these $`v_1, \dots, v_k`$ vectors is the set of all possible linear combinations of $`v_1, \dots, v_k`$."* That set is called the **span**:
 
 ```math
-\operatorname{span}\{v_1,\dots,v_k\}=\{c_1v_1+\cdots+c_kv_k:\ c_i\in\mathbb{R}\}.
+\text{span}\{v_1,\dots,v_k\}=\{c_1v_1+\cdots+c_kv_k:\ c_i\in\mathbb{R}\}.
 ```
 
 > **Span:** the smallest vector space that contains a given set of vectors $`v_1, \dots, v_k`$.
@@ -418,24 +418,24 @@ So "independent?" is the homogeneous problem of §2 in disguise: **row-reduce an
 Two facts:
 
 1. **The span is a vector space** that contains each $`v_i`$ (take $`c_i = 1`$, the others 0). The proof is §7's proof word for word, since the span of the columns of $`A`$ is $`C(A)`$ (also [Note 04 §5](04-Span-Independence-Basis-Dimension.md#5-span-is-always-a-subspace-)).
-2. **Any** vector space $`W`$ containing $`v_1,\dots,v_k`$ must contain every linear combination of them: $`W`$ is closed under scalar multiplication (so each $`c_iv_i\in W`$) and under addition (so their sum is in $`W`$). Hence $`\operatorname{span}\{v_1,\dots,v_k\}\subseteq W`$.
+2. **Any** vector space $`W`$ containing $`v_1,\dots,v_k`$ must contain every linear combination of them: $`W`$ is closed under scalar multiplication (so each $`c_iv_i\in W`$) and under addition (so their sum is in $`W`$). Hence $`\text{span}\{v_1,\dots,v_k\}\subseteq W`$.
 
 So the span is inside every vector space that contains the vectors, and is itself one of them: it is the **smallest**. ∎
 
-So **the column space is the span of the columns**: $`C(A)=\operatorname{span}\{\vec A_1,\dots,\vec A_n\}`$.
+So **the column space is the span of the columns**: $`C(A)=\text{span}\{\vec{A}_1,\dots,\vec{A}_n\}`$.
 
-### Board examples (p. 68)
+### Examples of spans
 
 | Vectors | Span | Geometry |
 |---|---|---|
-| $`\vec u=(1,2)`$ | $`\{c(1,2):c\in\mathbb{R}\}`$ | the line $`y = 2x`$ through the origin in $`\mathbb{R}^2`$ |
-| $`\vec u=(1,0,0),\ \vec v=(0,1,0)`$ | $`\{c_1(1,0,0)+c_2(0,1,0)\}=\{(c_1,c_2,0)\}`$ | the $`x_1x_2`$-plane inside $`\mathbb{R}^3`$ |
+| $`\vec{u}=(1,2)`$ | $`\{c(1,2):c\in\mathbb{R}\}`$ | the line $`y = 2x`$ through the origin in $`\mathbb{R}^2`$ |
+| $`\vec{u}=(1,0,0),\ \vec{v}=(0,1,0)`$ | $`\{c_1(1,0,0)+c_2(0,1,0)\}=\{(c_1,c_2,0)\}`$ | the $`x_1x_2`$-plane inside $`\mathbb{R}^3`$ |
 
-The board notes that $`S=\{(1,2)\}`$ is a linearly independent set: a single **non-zero** vector is always independent.
+Note that $`S=\{(1,2)\}`$ is a linearly independent set: a single **non-zero** vector is always independent.
 
-### Finishing the board's ℝ⁴ example (p. 67) 🟡
+### A worked ℝ⁴ example 🟡
 
-The board posed $`v_1=(1,0,0,0)`$, $`v_2=(0,1,0,0)`$, $`v_3=(0,1,1,1)`$ and drew a brace under them; the answer was not written. Here it is:
+Take $`v_1=(1,0,0,0)`$, $`v_2=(0,1,0,0)`$, $`v_3=(0,1,1,1)`$. What is their span?
 
 ```math
 c_1v_1+c_2v_2+c_3v_3=(c_1,\ c_2+c_3,\ c_3,\ c_3).
@@ -444,22 +444,22 @@ c_1v_1+c_2v_2+c_3v_3=(c_1,\ c_2+c_3,\ c_3,\ c_3).
 - The vectors are independent (rank 3, notebook Part F), so the span is a **3-dimensional subspace of $`\mathbb{R}^4`$**.
 - Every vector in it has **third component = fourth component**. Conversely any $`(a, b, c, c)`$ is reached with $`c_1 = a,\ c_3 = c,\ c_2 = b - c`$. So
 ```math
-\operatorname{span}\{v_1,v_2,v_3\}=\{(x_1,x_2,x_3,x_4)\in\mathbb{R}^4:\ x_3=x_4\}.
+\text{span}\{v_1,v_2,v_3\}=\{(x_1,x_2,x_3,x_4)\in\mathbb{R}^4:\ x_3=x_4\}.
 ```
 - Membership test: $`(5,7,2,2)`$ is in it; $`(0,0,1,0)`$ is not.
 
 ---
 
-## 11. The Four Fundamental Subspaces (as introduced) 🟡
+## 11. The Four Fundamental Subspaces 🟡
 
-**Board (p. 69).** For $`A\in\mathbb{R}^{m\times n}`$ there are four subspaces, **two from $`A`$ and two from $`A^\top`$**:
+For $`A\in\mathbb{R}^{m\times n}`$ there are four subspaces, **two from $`A`$ and two from $`A^\top`$**:
 
-| From | Subspace | Lives in | For the board matrix $`\begin{bmatrix}1&1&1\\1&1&-1\end{bmatrix}`$ |
+| From | Subspace | Lives in | For the example matrix $`\begin{bmatrix}1&1&1\\1&1&-1\end{bmatrix}`$ |
 |---|---|---|---|
-| $`A`$ | Null space $`N(A)`$ | $`\mathbb{R}^n`$ | $`\operatorname{span}\{(-1,1,0)\}`$, dim 1 |
+| $`A`$ | Null space $`N(A)`$ | $`\mathbb{R}^n`$ | $`\text{span}\{(-1,1,0)\}`$, dim 1 |
 | $`A`$ | Column space $`C(A)`$ | $`\mathbb{R}^m`$ | $`\mathbb{R}^2`$, dim 2 |
-| $`A^\top`$ | Null space $`N(A^\top)`$ (left null space) | $`\mathbb{R}^m`$ | $`\{\mathbf 0\}`$, dim 0 |
-| $`A^\top`$ | Column space $`C(A^\top)`$ = **row space of A** | $`\mathbb{R}^n`$ | $`\operatorname{span}\{(1,1,1),(1,1,-1)\}`$, dim 2 |
+| $`A^\top`$ | Null space $`N(A^\top)`$ (left null space) | $`\mathbb{R}^m`$ | $`\{\mathbf{0}\}`$, dim 0 |
+| $`A^\top`$ | Column space $`C(A^\top)`$ = **row space of A** | $`\mathbb{R}^n`$ | $`\text{span}\{(1,1,1),(1,1,-1)\}`$, dim 2 |
 
 Dimension check: $`\dim C(A^\top)+\dim N(A) = 2 + 1 = 3 = n`$ and $`\dim C(A)+\dim N(A^\top) = 2 + 0 = 2 = m`$. Both rows of $`A`$ are perpendicular to the null-space vector $`(-1,1,0)`$ (dot products 0, notebook Part G), which previews the orthogonality picture of Note 08.
 
@@ -469,13 +469,13 @@ The full treatment (dimensions, orthogonality, the existence test via $`N(A^\top
 
 ## 12. Reading Assignment & Textbooks 🟢
 
-**Assigned on 5/7 Oct (p. 66):**
+**Suggested reading:**
 
 1. Linear combination, linear independence, vector space, basis → Notes [03](03-Vector-Spaces-and-Subspaces.md), [04](04-Span-Independence-Basis-Dimension.md)
 2. Span → [Note 04](04-Span-Independence-Basis-Dimension.md) and §10 above
 3. The four fundamental subspaces of $`A_{m\times n}`$ → [Note 05 §11](05-Null-Space-and-Nullity.md#11-the-four-fundamental-subspaces-) and §11 above
 
-**Books named in class:**
+**Recommended books:**
 
 | Book | Author | Best for |
 |---|---|---|
@@ -551,14 +551,14 @@ Buying amounts $`x`$ gives nutrients $`Fx`$: a linear combination of the columns
 
 ### 14.2 Regression: predictions live in C(X)
 
-A linear model predicts $`\hat y = Xw`$, so every possible prediction vector lies in $`C(X)`$. With features *intercept*, *x* and *x + 1* on four data points:
+A linear model predicts $`\hat{y} = Xw`$, so every possible prediction vector lies in $`C(X)`$. With features *intercept*, *x* and *x + 1* on four data points:
 
 ```math
-X=\begin{bmatrix}1&1&2\\1&2&3\\1&3&4\\1&4&5\end{bmatrix},\qquad \operatorname{rank}X=2\ (\text{col}_3=\text{col}_1+\text{col}_2).
+X=\begin{bmatrix}1&1&2\\1&2&3\\1&3&4\\1&4&5\end{bmatrix},\qquad \text{rank}X=2\ (\text{col}_3=\text{col}_1+\text{col}_2).
 ```
 
 - $`y=(3,5,7,9)`$ lies in $`C(X)`$ → an exact fit exists (in fact infinitely many weight vectors, because of the redundant feature).
-- $`y=(1,0,0,0)`$ is **not** in $`C(X)`$ → no exact fit. Least squares returns the closest point of $`C(X)`$, $`\hat y=(0.7,0.4,0.1,-0.2)`$, with residual norm 0.5477. Finding that closest point is a **projection** onto the column space: the topic of [Note 08](08-Dot-Product-Projections-Least-Squares.md).
+- $`y=(1,0,0,0)`$ is **not** in $`C(X)`$ → no exact fit. Least squares returns the closest point of $`C(X)`$, $`\hat{y}=(0.7,0.4,0.1,-0.2)`$, with residual norm 0.5477. Finding that closest point is a **projection** onto the column space: the topic of [Note 08](08-Dot-Product-Projections-Least-Squares.md).
 
 ### 14.3 Displays and colour
 
@@ -574,11 +574,11 @@ All numbers come from [`code/06_column_space_deep_dive.ipynb`](code/06_column_sp
 |---|---|---|
 | A | Problem 1 row operations step by step; solution; homogeneous case | $`x=(-1,1,1)`$, $`\det A = -4`$, $`N(A)=\{0\}`$ |
 | B | Problem 2: complete solution, $`t = -3`$ check, $`x_1`$ as the free variable | $`x=(0,0,1)+t(-1,1,0)`$; $`t=-3\to(3,-3,1)`$ |
-| C | REF vs RREF, rank–nullity, the p. 55 matrix | RREF $`[[1,1,0],[0,0,1]]`$, $`2+1=3`$ |
+| C | REF vs RREF, rank–nullity, a 2×3 matrix | RREF $`[[1,1,0],[0,0,1]]`$, $`2+1=3`$ |
 | D | $`Ax`$ as a column combination; membership; closure checks | all `True` |
 | E | Rank = dim C(A); the 3×3 rank-2 example | $`\text{col}_3=2\text{col}_2-\text{col}_1`$ |
-| F | Span examples incl. the ℝ⁴ board example | span = $`\{x_3 = x_4\}`$ |
-| G | Four subspaces of the board matrix | dims 1, 2, 0, 2 |
+| F | Span examples incl. the ℝ⁴ example | span = $`\{x_3 = x_4\}`$ |
+| G | Four subspaces of the example matrix | dims 1, 2, 0, 2 |
 | H | Parameter $`k`$; symbolic consistency condition | $`k=5`$ is critical; $`b_3=b_1+b_2`$ |
 | I | Case studies | plane $`x-2y+z=0`$; residual 0.5477 |
 | J | Practice problem checks | |
@@ -594,7 +594,7 @@ print(A.rank() == A.row_join(b).rank())   # True: b is in C(A), so Ax = b is sol
 
 ---
 
-## 16. 🎓 Professor Emphasised
+## 16. 🎓 Key Takeaways
 
 1. **Use the augmented matrix** $`[A\mid b]`$ and row operations; swap rows when a pivot position becomes 0.
 2. A column **without a pivot** in REF/RREF gives a **free variable**; parametrise it as $`t\in\mathbb{R}`$.
@@ -649,7 +649,7 @@ $`z = 3`$, $`y = 2`$, $`x = 6 - 2 - 3 = 1`$. **$`(1, 2, 3)`$**, unique (three pi
 <details>
 <summary><b>P2.</b> 🟢 Solve the same system with right-hand side 0. What is the null space?</summary>
 
-Same pivots, so only $`x = 0`$. $`N(A)=\{\mathbf 0\}`$, nullity 0, rank 3. (RREF = $`I_3`$.)
+Same pivots, so only $`x = 0`$. $`N(A)=\{\mathbf{0}\}`$, nullity 0, rank 3. (RREF = $`I_3`$.)
 
 </details>
 
@@ -662,7 +662,7 @@ $`R_2 - 2R_1`$: $`3x_3 = 3\Rightarrow x_3 = 1`$. Row 1: $`x_1 = 3 + 1 - 2x_2 = 4
 x=\begin{bmatrix}4\\0\\1\end{bmatrix}+t\begin{bmatrix}-2\\1\\0\end{bmatrix}
 ```
 
-$`x_p = (4,0,1)`$, $`N(A)=\operatorname{span}\{(-2,1,0)\}`$.
+$`x_p = (4,0,1)`$, $`N(A)=\text{span}\{(-2,1,0)\}`$.
 
 </details>
 
@@ -707,7 +707,7 @@ Condition (Worked example 13.2): $`b_3 = b_1 + b_2`$.
 <details>
 <summary><b>P9.</b> 🟡 Prove, in matrix notation, that C(A) is closed under addition and scalar multiplication.</summary>
 
-If $`u = Ax`$, $`v = Ay`$ then $`u + v = A(x + y)\in C(A)`$ and $`ku = A(kx)\in C(A)`$; also $`\mathbf 0 = A\mathbf 0\in C(A)`$. Only the distributive law and $`A(kx) = k(Ax)`$ are used.
+If $`u = Ax`$, $`v = Ay`$ then $`u + v = A(x + y)\in C(A)`$ and $`ku = A(kx)\in C(A)`$; also $`\mathbf{0} = A\mathbf{0}\in C(A)`$. Only the distributive law and $`A(kx) = k(Ax)`$ are used.
 
 </details>
 
@@ -721,14 +721,14 @@ If $`u = Ax`$, $`v = Ay`$ then $`u + v = A(x + y)\in C(A)`$ and $`ku = A(kx)\in 
 <details>
 <summary><b>P11.</b> 🟡 Is {x : Ax = b} a subspace when b ≠ 0? Prove your answer.</summary>
 
-No: $`A\mathbf 0 = \mathbf 0\neq b`$, so $`\mathbf 0`$ is not in the set. Also, if $`Ax = Ay = b`$ then $`A(x + y) = 2b\neq b`$.
+No: $`A\mathbf{0} = \mathbf{0}\neq b`$, so $`\mathbf{0}`$ is not in the set. Also, if $`Ax = Ay = b`$ then $`A(x + y) = 2b\neq b`$.
 
 </details>
 
 <details>
 <summary><b>P12.</b> 🟢 Are (1, 2, 3), (2, 4, 6), (0, 1, 1) independent? What do they span?</summary>
 
-No: $`(2,4,6) = 2(1,2,3)`$. As columns, the RREF has pivots in columns 1 and 3 → rank 2; null space $`\operatorname{span}\{(-2,1,0)\}`$ is the dependency $`-2v_1 + v_2 = 0`$. They span a **plane** in $`\mathbb{R}^3`$ (basis $`\{(1,2,3),(0,1,1)\}`$).
+No: $`(2,4,6) = 2(1,2,3)`$. As columns, the RREF has pivots in columns 1 and 3 → rank 2; null space $`\text{span}\{(-2,1,0)\}`$ is the dependency $`-2v_1 + v_2 = 0`$. They span a **plane** in $`\mathbb{R}^3`$ (basis $`\{(1,2,3),(0,1,1)\}`$).
 
 </details>
 
@@ -742,14 +742,14 @@ $`c_1(1,0,1) + c_2(0,1,1) = (c_1, c_2, c_1 + c_2)`$, so the span is the plane **
 <details>
 <summary><b>P14.</b> 🟢 What is the smallest vector space containing (1, 2) and (2, 4)? Containing (1, 2) and (3, 1)?</summary>
 
-First: the line $`\operatorname{span}\{(1,2)\}`$ (rank 1). Second: all of $`\mathbb{R}^2`$ (rank 2; $`\det = 1 - 6 = -5\neq0`$).
+First: the line $`\text{span}\{(1,2)\}`$ (rank 1). Second: all of $`\mathbb{R}^2`$ (rank 2; $`\det = 1 - 6 = -5\neq0`$).
 
 </details>
 
 <details>
 <summary><b>P15.</b> 🟡 For A with rows (1,2,3), (4,5,6), (7,8,9): rank, basis of C(A), nullity, null space.</summary>
 
-RREF rows $`(1,0,-1), (0,1,2), (0,0,0)`$ → rank 2; basis of $`C(A)`$: $`\{(1,4,7),(2,5,8)\}`$; nullity 1; $`N(A)=\operatorname{span}\{(1,-2,1)\}`$ (Worked example 8.1).
+RREF rows $`(1,0,-1), (0,1,2), (0,0,0)`$ → rank 2; basis of $`C(A)`$: $`\{(1,4,7),(2,5,8)\}`$; nullity 1; $`N(A)=\text{span}\{(1,-2,1)\}`$ (Worked example 8.1).
 
 </details>
 
@@ -758,7 +758,7 @@ RREF rows $`(1,0,-1), (0,1,2), (0,0,0)`$ → rank 2; basis of $`C(A)`$: $`\{(1,4
 
 $`(6,15,24) = 3\times\text{col}_2`$, so $`x_p = (0,3,0)`$ and $`x = (0,3,0)+t(1,-2,1)`$.
 
-For $`(1,1,2)`$: the left null space is $`\operatorname{span}\{(1,-2,1)\}`$, so solvable ⇔ $`b_1 - 2b_2 + b_3 = 0`$. Here $`1 - 2 + 2 = 1\neq0`$: **no solution**.
+For $`(1,1,2)`$: the left null space is $`\text{span}\{(1,-2,1)\}`$, so solvable ⇔ $`b_1 - 2b_2 + b_3 = 0`$. Here $`1 - 2 + 2 = 1\neq0`$: **no solution**.
 
 </details>
 
@@ -796,7 +796,7 @@ $`y = 1 + c_1\cos x + c_2\sin x`$ (sympy `dsolve`). Particular integral $`y_p = 
 Pick two independent vectors on the plane, e.g. $`(1,-1,0)`$ and $`(0,1,-1)`$, and a third that is their sum, $`(1,0,-1)`$:
 
 ```math
-A=\begin{bmatrix}1&0&1\\-1&1&0\\0&-1&-1\end{bmatrix},\quad \operatorname{rank}A = 2,
+A=\begin{bmatrix}1&0&1\\-1&1&0\\0&-1&-1\end{bmatrix},\quad \text{rank}A = 2,
 ```
 
 and every column sums to 0, so each column lies on the plane.
@@ -834,7 +834,7 @@ Rank 2 (column 3 = column 1 + column 2). $`(1,0,0,0)`$ is not in $`C(X)`$ (every
 <details>
 <summary><b>P26.</b> 🟢 How many pivots does the REF with rows (2, 1, 0), (0, 0, 3), (0, 0, 0) have? Which variable is free?</summary>
 
-Two pivots (the 2 and the 3) → rank 2. Column 2 has no pivot → $`x_2`$ free; null space $`\operatorname{span}\{(-\tfrac12, 1, 0)\}`$ (or $`(-1,2,0)`$).
+Two pivots (the 2 and the 3) → rank 2. Column 2 has no pivot → $`x_2`$ free; null space $`\text{span}\{(-\tfrac12, 1, 0)\}`$ (or $`(-1,2,0)`$).
 
 </details>
 
@@ -853,9 +853,9 @@ Two pivots (the 2 and the 3) → rank 2. Column 2 has no pivot → $`x_2`$ free;
 </details>
 
 <details>
-<summary><b>P28.</b> 🟡 For the p. 55 matrix A with rows (1, 1, 2), (1, 0, 3): find C(A), N(A), rank and nullity, and check rank–nullity.</summary>
+<summary><b>P28.</b> 🟡 For the matrix A with rows (1, 1, 2), (1, 0, 3): find C(A), N(A), rank and nullity, and check rank–nullity.</summary>
 
-RREF rows $`(1,0,3),(0,1,-1)`$: pivots in columns 1, 2 → rank 2, so $`C(A)=\mathbb{R}^2`$. $`x_3 = t`$ free: $`N(A)=\operatorname{span}\{(-3,1,1)\}`$ (as on the board), nullity 1. $`2 + 1 = 3`$ ✓.
+RREF rows $`(1,0,3),(0,1,-1)`$: pivots in columns 1, 2 → rank 2, so $`C(A)=\mathbb{R}^2`$. $`x_3 = t`$ free: $`N(A)=\text{span}\{(-3,1,1)\}`$ nullity 1. $`2 + 1 = 3`$ ✓.
 
 </details>
 
@@ -869,7 +869,7 @@ RREF rows $`(1,0,3),(0,1,-1)`$: pivots in columns 1, 2 → rank 2, so $`C(A)=\ma
 - **Complete solution:** $`x = x_p + t\,x_h`$ (particular + homogeneous), like PI + CF for linear ODEs.
 - **Rank** = #pivots = dim C(A) = #independent columns = #independent rows.
 - **Rank–nullity:** rank + nullity = $`n`$ (columns).
-- $`Ax = x_1\vec A_1+\cdots+x_n\vec A_n`$: solvable ⇔ $`b\in C(A)`$ ⇔ $`\operatorname{rank}[A\mid b]=\operatorname{rank}A`$.
+- $`Ax = x_1\vec{A}_1+\cdots+x_n\vec{A}_n`$: solvable ⇔ $`b\in C(A)`$ ⇔ $`\text{rank}[A\mid b]=\text{rank}A`$.
 - **Column space / range** $`C(A)=\{Ax\}\subseteq\mathbb{R}^m`$ is a subspace (closure + contains 0). **Null space** $`N(A)\subseteq\mathbb{R}^n`$.
 - Existence ⇔ pivot in every **row** ($`r = m`$) for all $`b`$; uniqueness ⇔ pivot in every **column** ($`r = n`$).
 - **Independent** ⇔ $`c_1v_1+\cdots+c_kv_k=0`$ forces all $`c_i = 0`$ ⇔ $`N(V)=\{0\}`$.

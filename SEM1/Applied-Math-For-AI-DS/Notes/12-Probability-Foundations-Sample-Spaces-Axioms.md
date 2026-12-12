@@ -2,17 +2,15 @@
 
 > **Course:** Applied Mathematics for Data Science & AI · Dr. Arulalan Rajan
 >
-> **Lecture:** 31 October 2026 (the first probability lecture)
->
-> **Sources:** probability handwritten notes pp. 1–7 (`Class-PPT/Probability Random variables.pdf`, typed in [00b-Probability-Handwritten-Notes-Transcribed.md](00b-Probability-Handwritten-Notes-Transcribed.md)); no transcript for this class
+> **Topic:** sample spaces, events, the event space, probability functions and the three axioms
 >
 > **Figures:** [`code/figures_12.py`](code/figures_12.py). Every number in this note was checked in Python.
 >
 > **Assumes:** nothing. This is the first probability note; no earlier probability is needed. The set notation (∪, ∩, complement) is explained in §5.
 >
-> **Next class:** zero-probability events, disjoint vs mutually exclusive events, conditional probability and independence ([Note 13](13-Conditional-Probability-Independence-Bayes.md)).
+> **Next note:** zero-probability events, disjoint vs mutually exclusive events, conditional probability and independence ([Note 13](13-Conditional-Probability-Independence-Bayes.md)).
 >
-> **Level:** 🟢 Basic → 🟡 Intermediate → 🔴 Advanced. Section 5 and parts of §8 and §12 explain things the board uses but does not explain; anything marked 🔴 goes beyond the lecture.
+> **Difficulty:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 
 ---
 
@@ -33,12 +31,12 @@
 13. [The Impossible Event](#13-the-impossible-event-)
 14. [Real-World Case Studies](#14--real-world-case-studies)
 15. [Code Walkthrough](#15--code-walkthrough)
-16. [Professor Emphasised](#16--professor-emphasised)
-17. [Clarifications to the Board](#17-️-clarifications-to-the-board)
-18. [Common Confusions](#18-️-common-confusions)
-19. [Practice Problems](#19--practice-problems)
-20. [Cheat Sheet](#20--cheat-sheet)
-21. [Go Deeper](#21--go-deeper-curated-links)
+16. [Key Points to Remember](#16--key-points-to-remember)
+17. [Common Confusions](#17-️-common-confusions)
+18. [Practice Problems](#18--practice-problems)
+19. [Cheat Sheet](#19--cheat-sheet)
+20. [Go Deeper: Curated Links](#20--go-deeper-curated-links)
+- [Appendix: Errors in the Class Notes](#appendix-errors-in-the-class-notes)
 
 ---
 
@@ -46,7 +44,7 @@
 
 Linear algebra ([Notes 01](01-Linear-Systems-Determinant-Inverse.md)–[11](11-Orthogonal-Complements-Normal-Equations.md)) is about things that are **certain**: give a matrix a vector and you always get the same answer. Data is not like that. The same customer may or may not click an ad; the same sentence may be spoken in a hundred ways; a sensor reading wobbles every time. **Probability is the mathematics of uncertainty**: it gives every uncertain statement a number between 0 and 1, and it gives us rules for combining those numbers without contradicting ourselves.
 
-This first lecture builds the vocabulary, one layer at a time:
+This note builds the vocabulary, one layer at a time:
 
 ```mermaid
 flowchart LR
@@ -74,7 +72,7 @@ Why a data scientist cares:
 
 ## 2. What Is Probability? 🟢
 
-**Board, p.1.** The board lists seven answers to "what is probability?" (they read like answers collected from the class):
+Ask people "what is probability?" and you hear seven typical answers:
 
 - Chance of an event happening in repeated experiments
 - Future prediction
@@ -86,7 +84,7 @@ Why a data scientist cares:
 
 Each answer captures part of the idea. They fall into three classic **interpretations** of what a probability number *means*:
 
-| Interpretation | Meaning of "P(heads) = 1/2" | Class answers that match | Good for |
+| Interpretation | Meaning of "P(heads) = 1/2" | Matching answers above | Good for |
 |---|---|---|---|
 | **Classical** (Laplace) | 1 favourable outcome out of 2 equally likely ones | "favourable outcome from all possible outcomes" | dice, cards, lotteries: symmetric games |
 | **Frequency** | toss many times: about half the tosses are heads | "chance of an event happening in repeated experiments" | anything you can repeat: manufacturing defects, click rates |
@@ -98,7 +96,7 @@ Each answer captures part of the idea. They fall into three classic **interpreta
 
 ![Running proportion of heads and sixes](images/12_frequency_convergence.png)
 
-After 10 tosses the proportion of heads in this simulation was 0.2; after 100 it was 0.58; after 1000, 0.496; after 5000, 0.5004. Early on it jumps around; in the long run it settles near 1/2. (This settling is a theorem, the **law of large numbers**; it is beyond this lecture.)
+After 10 tosses the proportion of heads in this simulation was 0.2; after 100 it was 0.58; after 1000, 0.496; after 5000, 0.5004. Early on it jumps around; in the long run it settles near 1/2. (This settling is a theorem, the **law of large numbers**; it is beyond this note.)
 
 > 💡 **Why define probability by rules?** These interpretations disagree about what probability *means*, but they all obey the **same three rules** (§11). That is why mathematicians define probability by its rules (axioms) rather than by one interpretation: whichever meaning you prefer, the calculations are the same.
 
@@ -106,7 +104,7 @@ After 10 tosses the proportion of heads in this simulation was 0.2; after 100 it
 
 ## 3. Random Experiments 🟢
 
-**Board, p.2:** *"Random Expt: Expt with a known set of outcomes, but what is unknown is the outcome of a specific trial a priori."*
+**Definition.** *"Random Expt: Expt with a known set of outcomes, but what is unknown is the outcome of a specific trial a priori."*
 
 Unpacking the words:
 
@@ -133,17 +131,17 @@ So a random experiment has two features:
 
 ## 4. The Sample Space 🟢
 
-**Board, p.2:** *"Sample space $`\Omega`$: collection of all possible outcomes of a random expt."*
+**Definition.** *"Sample space $`\Omega`$: collection of all possible outcomes of a random expt."*
 
 The symbol $`\Omega`$ is the Greek capital letter **omega**. Curly braces $`\{\ \}`$ list the members of a set.
 
-**Ex. 1 (board).** Toss a coin and observe the face that comes up:
+**Example 1.** Toss a coin and observe the face that comes up:
 
 ```math
 \Omega = \{H, T\}
 ```
 
-**Ex. 2 (board).** Roll a six-sided die and observe the face that comes up (the board draws the six dot patterns):
+**Example 2.** Roll a six-sided die and observe the face that comes up:
 
 ```math
 \Omega = \{1, 2, 3, 4, 5, 6\}
@@ -151,7 +149,7 @@ The symbol $`\Omega`$ is the Greek capital letter **omega**. Curly braces $`\{\ 
 
 ### 4.1 Two rules for a valid sample space
 
-**Board, p.3:** *"Sample space must be exhaustive & outcomes must be distinct."*
+**Rule.** *"Sample space must be exhaustive & outcomes must be distinct."*
 
 | Rule | Meaning | What goes wrong if it fails |
 |---|---|---|
@@ -184,15 +182,15 @@ Both are valid. The first is more useful for computing probabilities by counting
 |---|---|---|
 | Finite | coin, die, a card from a deck | this note |
 | Countably infinite (can be listed 1st, 2nd, 3rd, …) | number of vehicles crossing a traffic signal: $`\{0, 1, 2, \dots\}`$ | [Note 14](14-Random-Variables-PMF-Discrete-Distributions.md#7-ex-5-and-ex-6-counting-cars-waiting-for-class-) |
-| Continuum (a whole interval) | how long the lecture waits to start: any number in $`(0, T)`$, where $`T`$ is the longest possible wait | [Notes 14](14-Random-Variables-PMF-Discrete-Distributions.md)–[15](15-Continuous-Random-Variables-PDF-CDF.md) |
+| Continuum (a whole interval) | how long a bus waits to arrive: any number in $`(0, T)`$, where $`T`$ is the longest possible wait | [Notes 14](14-Random-Variables-PMF-Discrete-Distributions.md)–[15](15-Continuous-Random-Variables-PDF-CDF.md) |
 
 ---
 
 ## 5. A Small Toolkit of Set Language 🟢
 
-The board uses $`A \cup B`$, $`A \cap B`$, $`A^c`$ and $`\emptyset`$ without defining them. Here they are, with the reading that matters for probability. Let $`A`$ and $`B`$ be sets of outcomes inside $`\Omega`$.
+The symbols $`A \cup B`$, $`A \cap B`$, $`A^c`$ and $`\emptyset`$ are used throughout probability. Here they are, with the reading that matters for probability. Let $`A`$ and $`B`$ be sets of outcomes inside $`\Omega`$.
 
-| Symbol | Read as | Contains the outcomes that are… | Die example, $`A = \{1,3,5\}`$, $`B = \{4,5,6\}`$ (this $`B`$ is not the board's $`B`$) |
+| Symbol | Read as | Contains the outcomes that are… | Die example, $`A = \{1,3,5\}`$, $`B = \{4,5,6\}`$ (this $`B`$ is not the event space $`\mathcal{B}`$ of §8) |
 |---|---|---|---|
 | $`x \in A`$ | "$`x`$ is in $`A`$" ($`x \notin A`$: "not in") | — | $`3 \in A`$, $`4 \notin A`$ |
 | $`A \subseteq B`$ | "$`A`$ is a subset of $`B`$" | every member of $`A`$ is also in $`B`$ | $`\{5\} \subseteq A`$ |
@@ -218,11 +216,11 @@ Two facts used later:
 
 ## 6. Events 🟢
 
-**Board, p.3:** *"Event: subset of the sample space, of our interest, to which we assign a number in [0, 1] and call it the probability of the event."*
+**Definition.** *"Event: subset of the sample space, of our interest, to which we assign a number in [0, 1] and call it the probability of the event."*
 
 > **Analogy: an event is a yes/no question about the outcome.** "Is the face odd?" is answered *yes* by the outcomes $`\{1,3,5\}`$ and *no* by the rest. That set of yes-outcomes **is** the event.
 
-**Board example (die):** $`\Omega_1 = \{1,2,3,4,5,6\}`$,
+**Example (die):** $`\Omega_1 = \{1,2,3,4,5,6\}`$,
 
 ```math
 A = \{1, 3, 5\}\ (\text{odd}), \qquad B = \{2, 4, 6\}\ (\text{even})
@@ -242,7 +240,7 @@ Vocabulary:
 
 ## 7. Counting Events: Why There Are 2ⁿ of Them 🟢
 
-**Board, p.2 (coin).** From $`\Omega = \{H, T\}`$ the board lists every possible event:
+**Coin.** From $`\Omega = \{H, T\}`$, every possible event is:
 
 ```math
 \{\ \},\quad \{H\},\quad \{T\},\quad \{H, T\} = \Omega
@@ -250,7 +248,7 @@ Vocabulary:
 
 That is 4 events: "nothing", "heads", "tails", "heads or tails".
 
-**Board, p.3 (die).** *"No. of subsets of $`\Omega_1`$: $`2^6 = 64`$ subsets."* The board explains why with a Y/N table:
+**Die.** The number of subsets of $`\Omega_1`$ is $`2^6 = 64`$. Why: for each face, say Y (in the event) or N (out), as in this table:
 
 | Face | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
@@ -264,7 +262,7 @@ To build a subset you make **one yes/no decision per element**. There are 2 choi
 
 In general, **a set with $`n`$ elements has $`2^n`$ subsets.** The collection of all of them is called the **power set**.
 
-**Board, p.4: listing them in binary.** Write 1 for "in" and 0 for "out". For $`\{x_1, x_2, x_3, x_4\}`$, counting from 0000 to 1111 in binary lists every subset exactly once:
+**Listing them in binary.** Write 1 for "in" and 0 for "out". For $`\{x_1, x_2, x_3, x_4\}`$, counting from 0000 to 1111 in binary lists every subset exactly once:
 
 | $`x_1`$ | $`x_2`$ | $`x_3`$ | $`x_4`$ | subset | | $`x_1`$ | $`x_2`$ | $`x_3`$ | $`x_4`$ | subset |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -277,9 +275,9 @@ In general, **a set with $`n`$ elements has $`2^n`$ subsets.** The collection of
 | 0 | 1 | 1 | 0 | $`\{x_2, x_3\}`$ | | 1 | 1 | 1 | 0 | $`\{x_1, x_2, x_3\}`$ |
 | 0 | 1 | 1 | 1 | $`\{x_2, x_3, x_4\}`$ | | 1 | 1 | 1 | 1 | $`\{x_1, x_2, x_3, x_4\}`$ |
 
-16 rows $`= 2^4`$; with six elements the same table would have $`2^6 = 64`$ rows (the board's side note).
+16 rows $`= 2^4`$; with six elements the same table would have $`2^6 = 64`$ rows.
 
-**Counting by size.** The board colour-codes the subsets by how many elements they have. The number of subsets with exactly $`k`$ of the $`n`$ elements is the binomial coefficient $`\binom{n}{k}`$ ("$`n`$ choose $`k`$"):
+**Counting by size.** Group the subsets by how many elements they have. The number of subsets with exactly $`k`$ of the $`n`$ elements is the binomial coefficient $`\binom{n}{k}`$ ("$`n`$ choose $`k`$"):
 
 ![Number of subsets of each size for n = 4 and n = 6](images/12_subsets_by_size.png)
 
@@ -291,13 +289,13 @@ For $`n = 4`$: $`1 + 4 + 6 + 4 + 1 = 16`$. For $`n = 6`$: $`1 + 6 + 15 + 20 + 15
 
 ## 8. The Event Space: a Checkout Basket 🟡
 
-**Board, p.5:** *"Let $`\mathcal{B}`$ be a collection of subsets to which we associate probability."* The board nicknames $`\mathcal{B}`$ the **checkout basket** and draws it as a box holding events: $`A`$, $`B`$, $`A \cup B`$, $`(A \cup B)^c`$, $`A^c`$, $`B^c`$, $`A \cap B`$, $`(A \cap B)^c`$, labelled "subsets of our interest" and "event space".
+*Let $`\mathcal{B}`$ be a collection of subsets to which we associate probability.* Call $`\mathcal{B}`$ the **checkout basket**: a box holding events such as $`A`$, $`B`$, $`A \cup B`$, $`(A \cup B)^c`$, $`A^c`$, $`B^c`$, $`A \cap B`$, $`(A \cap B)^c`$. These are the "subsets of our interest", and $`\mathcal{B}`$ is called the **event space**.
 
-> **Analogy.** In a shop you only pay for what is in your basket. In probability you only give a probability to the events in $`\mathcal{B}`$. Notice what the board put in the basket: once $`A`$ and $`B`$ are in, so are "not A", "A or B", "A and B" and their complements. If you can ask a question, you must also be able to ask its opposite and to combine it with other questions.
+> **Analogy.** In a shop you only pay for what is in your basket. In probability you only give a probability to the events in $`\mathcal{B}`$. Notice what the basket contains: once $`A`$ and $`B`$ are in, so are "not A", "A or B", "A and B" and their complements. If you can ask a question, you must also be able to ask its opposite and to combine it with other questions.
 
 ### 8.1 The rules the basket must follow
 
-Collecting the board's picture into rules, $`\mathcal{B}`$ must:
+Collecting the picture into rules, $`\mathcal{B}`$ must:
 
 1. **contain $`\Omega`$** (the sure event can always be asked about);
 2. **be closed under complement**: if $`A \in \mathcal{B}`$ then $`A^c \in \mathcal{B}`$;
@@ -319,13 +317,13 @@ Intersections come for free, by De Morgan: $`A \cap B = (A^c \cup B^c)^c`$. A co
 
 ### 8.3 Why not always take all subsets? 🔴
 
-When $`\Omega`$ is a whole interval of real numbers (a waiting time, a temperature), mathematicians proved that some extremely strange subsets cannot be given a "length" consistently, so they cannot have a probability either. The fix is to use a smaller basket: the **Borel σ-algebra** on the real line, built from all intervals by complements and countable unions. It contains every set you will ever meet in practice (intervals, points, their unions). This is where the board's word **"Borel"** comes from; it matters in [Notes 14](14-Random-Variables-PMF-Discrete-Distributions.md)–[15](15-Continuous-Random-Variables-PDF-CDF.md), where probabilities of intervals such as $`P(2 < X \le 3)`$ are computed.
+When $`\Omega`$ is a whole interval of real numbers (a waiting time, a temperature), mathematicians proved that some extremely strange subsets cannot be given a "length" consistently, so they cannot have a probability either. The fix is to use a smaller basket: the **Borel σ-algebra** on the real line, built from all intervals by complements and countable unions. It contains every set you will ever meet in practice (intervals, points, their unions). This is where the word **"Borel"** comes from; it matters in [Notes 14](14-Random-Variables-PMF-Discrete-Distributions.md)–[15](15-Continuous-Random-Variables-PDF-CDF.md), where probabilities of intervals such as $`P(2 < X \le 3)`$ are computed.
 
 ---
 
 ## 9. The Probability Function and the Probability Space 🟢
 
-**Board, p.5:** *"P: function."* The board draws an arrow labelled $`P`$ from an event in the basket to a point $`p_A`$ on the interval $`[0, 1]`$.
+$`P`$ is a **function**: picture an arrow labelled $`P`$ from an event in the basket to a point $`p_A`$ on the interval $`[0, 1]`$.
 
 A **function** is a rule that takes an input and returns exactly one output. Here:
 
@@ -338,7 +336,7 @@ P:\ \mathcal{B} \to [0, 1], \qquad A \mapsto P(A) = p_A, \qquad 0 \le p_A \le 1 
 
 > **Analogy: price tags.** Each item in the basket gets one price tag, and every price lies between 0 and 1. $`P`$ is the pricing rule.
 
-**Board, p.5: the probability space.**
+**The probability space.**
 
 ```math
 (\Omega,\ \mathcal{B},\ P)
@@ -356,7 +354,7 @@ A complete probability model of any random experiment is a probability space. Fo
 
 ## 10. Classical Probability: Favourable over Total 🟢
 
-**Board, p.5:**
+**Classical probability.** When all outcomes are equally likely,
 
 ```math
 P(A) = \frac{\text{No. of elements in } A}{\text{No. of elements in } \Omega} = \frac{\text{No. of favourable outcomes}}{\text{Total no. of outcomes}} = \frac{|A|}{|\Omega|}
@@ -385,7 +383,7 @@ For a **loaded** die, or any experiment without symmetry, outcomes are not equal
 
 ## 11. The Three Axioms 🟢
 
-An **axiom** is a rule accepted without proof: the starting point from which everything else is proved. **Board, p.6, "Some axioms of probability":**
+An **axiom** is a rule accepted without proof: the starting point from which everything else is proved. Some axioms of probability:
 
 | # | Axiom | In words |
 |---|---|---|
@@ -396,6 +394,7 @@ An **axiom** is a rule accepted without proof: the starting point from which eve
 These are the **Kolmogorov axioms** (Andrey Kolmogorov, 1933). Every interpretation in §2 obeys them, which is why they are the common foundation.
 
 > **Analogy: one kilogram of sand.** Spread exactly 1 kg of sand over the sample space. The probability of an event is the weight of sand lying on it.
+>
 > * Axiom 1: there is no "negative sand".
 > * Axiom 2: the whole space holds the whole kilogram.
 > * Axiom 3: the sand on two non-overlapping regions weighs the sum of the two weights.
@@ -422,11 +421,11 @@ P(A_1 \cup A_2 \cup \dots \cup A_n) = P(A_1) + P(A_2) + \dots + P(A_n).
 
 ## 12. Consequences of the Axioms, with Proofs 🟡
 
-The board lists three consequences (p.6). Here each is proved from the axioms only, in an order where every step uses only what came before.
+Three consequences follow. Here each is proved from the axioms only, in an order where every step uses only what came before.
 
-### 12.1 The complement rule: $`P(A^c) = 1 - P(A)`$
+### 12.1 The complement rule: P(Aᶜ) = 1 − P(A)
 
-**Board's proof (p.6):** $`A`$ and $`A^c`$ are disjoint and $`A \cup A^c = \Omega`$. So by axioms 3 and 2,
+**Proof:** $`A`$ and $`A^c`$ are disjoint and $`A \cup A^c = \Omega`$. So by axioms 3 and 2,
 
 ```math
 P(A) + P(A^c) = P(A \cup A^c) = P(\Omega) = 1 \quad\Rightarrow\quad P(A^c) = 1 - P(A).
@@ -434,7 +433,7 @@ P(A) + P(A^c) = P(A \cup A^c) = P(\Omega) = 1 \quad\Rightarrow\quad P(A^c) = 1 -
 
 > 💡 **The most useful trick in probability.** When "at least one …" is hard, compute "none" and subtract from 1. Three fair coins: P(at least one head) $`= 1 - P(TTT) = 1 - \tfrac18 = \tfrac78`$.
 
-### 12.2 The empty event: $`P(\emptyset) = 0`$
+### 12.2 The empty event: P(∅) = 0
 
 Take $`A = \Omega`$ in §12.1. Its complement is $`\Omega^c = \emptyset`$ (nothing is outside everything), so
 
@@ -442,19 +441,19 @@ Take $`A = \Omega`$ in §12.1. Its complement is $`\Omega^c = \emptyset`$ (nothi
 P(\emptyset) = 1 - P(\Omega) = 1 - 1 = 0 .
 ```
 
-### 12.3 Probabilities are at most 1: $`0 \le P(A) \le 1`$
+### 12.3 Probabilities are at most 1: 0 ≤ P(A) ≤ 1
 
-$`P(A) \ge 0`$ is axiom 1. For the upper bound, $`P(A) = 1 - P(A^c)`$ by §12.1, and $`P(A^c) \ge 0`$ by axiom 1, so $`P(A) \le 1`$. (The board lists this as consequence 1, but its proof needs the complement rule, so it is proved after it here.)
+$`P(A) \ge 0`$ is axiom 1. For the upper bound, $`P(A) = 1 - P(A^c)`$ by §12.1, and $`P(A^c) \ge 0`$ by axiom 1, so $`P(A) \le 1`$. (This bound is often listed first, but its proof needs the complement rule, so it is proved after it here.)
 
-### 12.4 Monotonicity 🔴: if $`A \subseteq B`$ then $`P(A) \le P(B)`$
+### 12.4 Monotonicity 🔴: if A ⊆ B then P(A) ≤ P(B)
 
 Split $`B`$ into two disjoint pieces: $`A`$ and "$`B`$ but not $`A`$", that is $`B = A \cup (B \cap A^c)`$. By axiom 3, $`P(B) = P(A) + P(B \cap A^c) \ge P(A)`$, since the second term is ≥ 0. A bigger event is never less likely. Example: $`P(\text{roll a 6}) = \tfrac16 \le P(\text{roll an even number}) = \tfrac12`$.
 
-### 12.5 Inclusion–exclusion: $`P(A \cup B) = P(A) + P(B) - P(A \cap B)`$
+### 12.5 Inclusion–exclusion: P(A ∪ B) = P(A) + P(B) − P(A ∩ B)
 
 **Intuition.** Adding $`P(A) + P(B)`$ counts the overlap $`A \cap B`$ **twice**, once inside $`A`$ and once inside $`B`$. Subtract it once.
 
-**Proof** (the board states this result without proof). Cut $`A \cup B`$ into three pieces that do not overlap: "$`A`$ only" $`= A \cap B^c`$, "both" $`= A \cap B`$, "$`B`$ only" $`= B \cap A^c`$. By axiom 3:
+**Proof.** Cut $`A \cup B`$ into three pieces that do not overlap: "$`A`$ only" $`= A \cap B^c`$, "both" $`= A \cap B`$, "$`B`$ only" $`= B \cap A^c`$. By axiom 3:
 
 ```math
 \begin{aligned}
@@ -491,7 +490,7 @@ P(A\cup B\cup C) = P(A)+P(B)+P(C) - P(A\cap B) - P(A\cap C) - P(B\cap C) + P(A\c
 
 ## 13. The Impossible Event 🟢
 
-**Board, p.7:**
+The impossible event:
 
 > Prob. of nothing happening = 0.<br>
 > No outcome is NEVER an outcome!<br>
@@ -500,7 +499,7 @@ P(A\cup B\cup C) = P(A)+P(B)+P(C) - P(A\cap B) - P(A\cap C) - P(B\cap C) + P(A\c
 
 The idea: every trial of a random experiment produces *some* outcome (that is what "exhaustive" guarantees). So the event "no outcome at all", the empty set $`\emptyset = \{\ \}`$, can never occur. It is called the **impossible event**, and its probability is 0. This agrees with the proof in §12.2: it follows from the axioms, it is not an extra assumption.
 
-> ⚠️ **The converse is false.** Impossible ⇒ probability 0, but probability 0 does **not** mean impossible. Pick a random real number between 0 and 1: the chance of getting *exactly* 0.5 is 0, yet 0.5 is a perfectly possible result. This is the opening topic of the next lecture ([Note 13 §3](13-Conditional-Probability-Independence-Bayes.md#3-impossible-events-vs-zero-probability-events-)), and it matters for continuous quantities ([Note 15](15-Continuous-Random-Variables-PDF-CDF.md)).
+> ⚠️ **The converse is false.** Impossible ⇒ probability 0, but probability 0 does **not** mean impossible. Pick a random real number between 0 and 1: the chance of getting *exactly* 0.5 is 0, yet 0.5 is a perfectly possible result. This is the opening topic of the next note ([Note 13 §3](13-Conditional-Probability-Independence-Bayes.md#3-impossible-events-vs-zero-probability-events-)), and it matters for continuous quantities ([Note 15](15-Continuous-Random-Variables-PDF-CDF.md)).
 
 ---
 
@@ -579,9 +578,9 @@ Notes: `Fraction` keeps answers exact (1/6, not 0.1666…); in Python sets `|` i
 
 ---
 
-## 16. 🎓 Professor Emphasised
+## 16. 🎓 Key Points to Remember
 
-1. Probability is the **mathematical way of quantifying uncertainty**; the class's answers are different views of one idea.
+1. Probability is the **mathematical way of quantifying uncertainty**; the seven answers above are different views of one idea.
 2. A random experiment: the **set of outcomes is known**, the **outcome of a specific trial is not known a priori**.
 3. The sample space $`\Omega`$ must be **exhaustive** and its outcomes **distinct**.
 4. An **event is a subset** of $`\Omega`$, and probability is assigned to events, as a number in $`[0, 1]`$.
@@ -594,24 +593,7 @@ Notes: `Fraction` keeps answers exact (1/6, not 0.1666…); in Python sets `|` i
 
 ---
 
-## 17. ✏️ Clarifications to the Board
-
-| Page | Written | Correct reading |
-|:-:|:--|:--|
-| 2 | "apriori" | Two words: **a priori** ("before the trial") |
-| 2 | $`\Omega : \{H, T\} \Rightarrow \{\ \}, \{H\}, \{T\}, \{H, T\}`$ | The ⇒ is not an implication. The list is the 4 **events** (subsets) of $`\Omega`$, not a second sample space; only the last one, $`\{H,T\}`$, is $`\Omega`$ itself (§7) |
-| 3 | "Outcomes must be distinct" | Means **mutually exclusive**: no single trial can produce two listed outcomes. "No repeated entries" alone is not enough: $`\{\le 3, \ge 3\}`$ has no repeats but fails (§4.1) |
-| 5 | $`P(A) = \dfrac{\#A}{\#\Omega}`$ given as *the* probability | Holds only when $`\Omega`$ is finite **and all outcomes are equally likely**; fails for a loaded die and for $`\Omega = \{2,\dots,12\}`$ (sums of two dice) (§10.1) |
-| 5 | "$`\mathcal{B}`$: Borel Set → Set of events" | $`\mathcal{B}`$ is a **σ-algebra** (event space), a *collection* of sets. A "Borel set" is one member of the **Borel σ-algebra** on the real line; for a die or coin $`\mathcal{B}`$ is simply all subsets (§8) |
-| 5 | $`P(A \in \mathcal{B}) = 0 \le p_A \le 1`$ | Read as: for every event $`A \in \mathcal{B}`$, $`P(A) = p_A`$ with $`0 \le p_A \le 1`$. Written literally, "$`P(A \in \mathcal{B})`$" would be the probability of a statement, and "$`= 0 \le`$" would say $`P = 0`$ (§9) |
-| 6 | Axiom 3 stated for two disjoint events (under "*Some* axioms") | Repeating it gives any finite number of disjoint events; Kolmogorov's full axiom requires it for **countably many** disjoint events, which cannot be derived from the two-event version and is needed for infinite $`\Omega`$ (§11) |
-| 7 | "No outcome is NEVER an outcome!" | Meaning: "*no outcome*" is never the result of a trial; every trial produces some outcome, so $`\emptyset`$ never occurs. Read word by word, the double negative could be mistaken for "every outcome eventually occurs", which is not meant (§13) |
-
-Correct as written: all the arithmetic ($`2^4 = 16`$, $`2^6 = 64`$, the 16-row binary listing), the complement proof, the three consequences and $`P(\emptyset) = 0`$. Consequence 1 is listed before consequence 2 although its proof ($`P(A) = 1 - P(A^c) \le 1`$) uses it; that is only an ordering choice (§12.3).
-
----
-
-## 18. ⚠️ Common Confusions
+## 17. ⚠️ Common Confusions
 
 | Confusion | Clarification |
 |---|---|
@@ -628,9 +610,9 @@ Correct as written: all the arithmetic ($`2^4 = 16`$, $`2^6 = 64`$, the 16-row b
 
 ---
 
-## 19. 📝 Practice Problems
+## 18. 📝 Practice Problems
 
-Difficulty: 🟢 basic · 🟡 exam-standard · 🔴 challenging / beyond the lecture. Every answer was checked in Python.
+Difficulty: 🟢 basic · 🟡 exam-standard · 🔴 challenging / beyond the syllabus. Every answer was checked in Python.
 
 <details>
 <summary><b>P1.</b> 🟢 Write the sample space for tossing a coin twice and recording the sequence of faces. How many outcomes?</summary>
@@ -802,7 +784,7 @@ More than a coin flip, with only 23 people: the number of *pairs*, $`\binom{23}{
 
 ---
 
-## 20. 🧾 Cheat Sheet
+## 19. 🧾 Cheat Sheet
 
 - **Random experiment:** known set of outcomes, unknown result of a specific trial.
 - **Sample space $`\Omega`$:** all outcomes; must be **exhaustive** and **mutually exclusive**.
@@ -833,12 +815,12 @@ print((rolls == 6).mean())                      # long-run frequency of a six
 
 ---
 
-## 21. 📚 Go Deeper: Curated Links
+## 20. 📚 Go Deeper: Curated Links
 
 | Topic | Why | Link |
 |---|---|---|
 | Interactive basics | Visual, clickable introduction to chance, outcomes and the frequency view | [Seeing Theory: Basic Probability (Brown University)](https://seeing-theory.brown.edu/basic-probability/index.html) |
-| Full course | Tsitsiklis's lectures; Lecture 1 (L01) covers exactly today's material (sample spaces, axioms). Tsitsiklis is one of the course's references (board, p.20) | [MIT OCW RES.6-012: Introduction to Probability](https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/) |
+| Full course | Tsitsiklis's lectures; Lecture 1 (L01) covers exactly this material (sample spaces, axioms). Tsitsiklis is one of the course's references | [MIT OCW RES.6-012: Introduction to Probability](https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/) |
 | Classic MIT course | Same instructor, with problem sets and solutions | [MIT OCW 6.041: Probabilistic Systems Analysis and Applied Probability](https://ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/) |
 | Free textbook | Blitzstein & Hwang, *Introduction to Probability*, ch. 1 (naive definition, axioms, counting) | [probabilitybook.net (free PDF)](https://probabilitybook.net/) |
 | ML-oriented text | Ch. 6 (probability and distributions) in an ML context | [Mathematics for Machine Learning (free)](https://mml-book.github.io/) |
@@ -847,6 +829,22 @@ print((rolls == 6).mean())                      # long-run frequency of a six
 | Inclusion–exclusion | The general n-event formula | [Wikipedia: Inclusion–exclusion principle](https://en.wikipedia.org/wiki/Inclusion%E2%80%93exclusion_principle) |
 | Birthday problem | Many variations of P22 | [Wikipedia: Birthday problem](https://en.wikipedia.org/wiki/Birthday_problem) |
 | Simulation in NumPy | The random generator used in §15 | [NumPy: Random Generator](https://numpy.org/doc/stable/reference/random/generator.html) |
+
+---
+
+## Appendix: Errors in the Class Notes
+
+Page numbers refer to the handwritten probability notes (typed in [00b · Transcription](00b-Probability-Handwritten-Notes-Transcribed.md)). The arithmetic ($`2^4 = 16`$, $`2^6 = 64`$, the 16-row binary listing), the complement proof, the three consequences and $`P(\emptyset) = 0`$ are all correct.
+
+- **p. 2:** "apriori" is two words: **a priori** ("before the trial").
+- **p. 2:** $`\Omega : \{H, T\} \Rightarrow \{\ \}, \{H\}, \{T\}, \{H, T\}`$. The ⇒ is not an implication; the list is the 4 **events** (subsets) of $`\Omega`$, not a second sample space (§7).
+- **p. 3:** "Outcomes must be distinct" should mean **mutually exclusive**: no single trial can produce two listed outcomes. "No repeated entries" is not enough: $`\{\le 3, \ge 3\}`$ has no repeats but fails (§4).
+- **p. 5:** $`P(A) = \dfrac{\#A}{\#\Omega}`$ is given as *the* probability. It holds only when $`\Omega`$ is finite **and all outcomes are equally likely** (§10).
+- **p. 5:** "$`\mathcal{B}`$: Borel Set → Set of events". $`\mathcal{B}`$ is a **σ-algebra** (a *collection* of sets); a "Borel set" is one member of the **Borel σ-algebra** on the real line (§8).
+- **p. 5:** $`P(A \in \mathcal{B}) = 0 \le p_A \le 1`$ should read: for every event $`A \in \mathcal{B}`$, $`P(A) = p_A`$ with $`0 \le p_A \le 1`$ (§9).
+- **p. 6:** Axiom 3 is stated for two disjoint events only (under "*Some* axioms"). Kolmogorov's full axiom needs **countably many** disjoint events (§11).
+- **p. 6:** consequence 1 ($`0\le P(A)\le 1`$) is listed before the complement rule, although its proof uses it; only an ordering choice (§12).
+- **p. 7:** "No outcome is NEVER an outcome!" means "*no outcome*" is never the result of a trial, so $`\emptyset`$ never occurs (§13).
 
 ---
 ⬅️ [11 · Orthogonal Complements & Normal Equations](11-Orthogonal-Complements-Normal-Equations.md) · [Index](README.md) · ➡️ [13 · Conditional Probability, Independence & Bayes](13-Conditional-Probability-Independence-Bayes.md)

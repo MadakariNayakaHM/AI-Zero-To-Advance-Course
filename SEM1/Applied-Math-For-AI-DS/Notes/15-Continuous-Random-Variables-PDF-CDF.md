@@ -2,15 +2,13 @@
 
 > **Course:** Applied Mathematics for Data Science & AI · Dr. Arulalan Rajan
 >
-> **Lectures:** 21 November 2026 (last part) and 30 November 2026
->
-> **Sources:** handwritten notes `Probability Random variables.pdf`, pp. 33–41 ([typed transcription](00b-Probability-Handwritten-Notes-Transcribed.md#page-33)). Pages 33–34 close the 21 Nov lecture; pp. 35–41 are the 30 Nov lecture.
+> **Topic:** continuous random variables, the PDF and CDF, and the Uniform, Exponential and Normal distributions
 >
 > **Figures:** [`code/figures_15.py`](code/figures_15.py). Every number in this note was checked with Python (SciPy 1.18, SymPy 1.14); every code block was run and its output pasted exactly.
 >
-> **Before this:** [Note 14](14-Random-Variables-PMF-Discrete-Distributions.md) (random variables, PMFs, Bernoulli/Binomial/Geometric/Poisson). **Exam:** the 2nd test is on **19 December 2026** (boxed on p.38).
+> **Before this:** [Note 14](14-Random-Variables-PMF-Discrete-Distributions.md) (random variables, PMFs, Bernoulli/Binomial/Geometric/Poisson). **Exam:** the 2nd test is on **19 December 2026**.
 >
-> **Level:** 🟢 Basic → 🟡 Intermediate → 🔴 Advanced. Sections 15 and 16 go beyond the board; they are short bridges you will need for the next topics (expectation, sampling) and for ML.
+> **Difficulty:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus. Sections 15 and 16 are short bridges you will need for the next topics (expectation, sampling) and for ML.
 
 ---
 
@@ -23,8 +21,8 @@
 5. [Probability Is Area](#5-probability-is-area-)
 6. [The Four Properties of a PDF](#6-the-four-properties-of-a-pdf-)
 7. [The Uniform Distribution U(a, b)](#7-the-uniform-distribution-ua-b-)
-8. [The Exponential Distribution Exp(λ)](#8-the-exponential-distribution-expλ-)
-9. [The Normal Distribution N(μ, σ²)](#9-the-normal-distribution-nμ-σ²-)
+8. [The Exponential Distribution Exp(λ) 🟢→](#8-the-exponential-distribution-expλ-)
+9. [The Normal Distribution N(μ, σ²) 🟢→](#9-the-normal-distribution-nμ-σ²-)
 10. [The CDF: One Tool for Both Kinds of RV](#10-the-cdf-one-tool-for-both-kinds-of-rv-)
 11. [From the CDF Back to the PMF: Jumps](#11-from-the-cdf-back-to-the-pmf-jumps-)
 12. [From the CDF Back to the PDF: Slope](#12-from-the-cdf-back-to-the-pdf-slope-)
@@ -34,12 +32,12 @@
 16. [Bridge: Turning Uniform Numbers into Any Distribution](#16-bridge-turning-uniform-numbers-into-any-distribution-)
 17. [Real-World Case Studies](#17--real-world-case-studies)
 18. [Code Walkthrough](#18--code-walkthrough)
-19. [Professor Emphasised](#19--professor-emphasised)
-20. [Clarifications to the Board](#20-️-clarifications-to-the-board)
-21. [Common Confusions](#21-️-common-confusions)
-22. [Practice Problems](#22--practice-problems)
-23. [Cheat Sheet](#23--cheat-sheet)
-24. [Go Deeper](#24--go-deeper-curated-links)
+19. [Key Points to Remember](#19--key-points-to-remember)
+20. [Common Confusions](#20-️-common-confusions)
+21. [Practice Problems](#21--practice-problems)
+22. [Cheat Sheet](#22--cheat-sheet)
+23. [Go Deeper: Curated Links](#23--go-deeper-curated-links)
+- [Appendix: Errors in the Class Notes](#appendix-errors-in-the-class-notes)
 
 ---
 
@@ -47,9 +45,9 @@
 
 [Note 14](14-Random-Variables-PMF-Discrete-Distributions.md) dealt with random variables whose values you can **list**: 0, 1, 2, 3 heads; the number of cars at a signal. For those, each value gets a probability, and the list of probabilities is the **PMF**.
 
-This lecture is about random variables whose values fill a whole **interval**: a waiting time, a height, a temperature, the exact point where a spinner stops. These are **continuous random variables (CRVs)**, and they force one surprising change: **every single exact value has probability 0**. Probability can no longer sit on points. It is spread along the line like sand, and the **probability density function (PDF)** tells you how thick the sand is at each place. Probability of a range = **amount of sand over that range = area under the PDF**.
+This note is about random variables whose values fill a whole **interval**: a waiting time, a height, a temperature, the exact point where a spinner stops. These are **continuous random variables (CRVs)**, and they force one surprising change: **every single exact value has probability 0**. Probability can no longer sit on points. It is spread along the line like sand, and the **probability density function (PDF)** tells you how thick the sand is at each place. Probability of a range = **amount of sand over that range = area under the PDF**.
 
-Then the board introduced a second description that works for *both* kinds of random variable: the **cumulative distribution function (CDF)**, $`F_X(x) = P(X \le x)`$, the running total of probability from the far left up to $`x`$.
+A second description works for *both* kinds of random variable: the **cumulative distribution function (CDF)**, $`F_X(x) = P(X \le x)`$, the running total of probability from the far left up to $`x`$.
 
 ```mermaid
 flowchart LR
@@ -69,7 +67,7 @@ Three named continuous distributions came with it:
 |---|---|---|
 | **Uniform** $`U(a,b)`$ | "any value between $`a`$ and $`b`$ equally likely": a random number generator, arrival inside a known window | flat rectangle |
 | **Exponential** $`\text{Exp}(\lambda)`$ | waiting time until the next random event: next customer, next server request, next failure | starts high, decays |
-| **Normal** $`\mathcal N(\mu,\sigma^2)`$ | quantities made of many small effects: heights, measurement errors, exam marks | symmetric bell |
+| **Normal** $`\mathcal{N}(\mu,\sigma^2)`$ | quantities made of many small effects: heights, measurement errors, exam marks | symmetric bell |
 
 Why a data scientist cares:
 
@@ -88,7 +86,7 @@ Why a data scientist cares:
 (Full treatment: [Note 14](14-Random-Variables-PMF-Discrete-Distributions.md).)
 
 - A **random experiment** has outcomes you can't predict in advance; the **sample space** $`\Omega`$ is the set of all outcomes.
-- A **random variable** $`X`$ is a rule that turns each outcome into a number: $`X:\Omega\to\mathbb R`$. Capital $`X`$ is the random variable; small $`x`$ is a particular value it can take.
+- A **random variable** $`X`$ is a rule that turns each outcome into a number: $`X:\Omega\to\mathbb{R}`$. Capital $`X`$ is the random variable; small $`x`$ is a particular value it can take.
 - The **range** $`R_X`$ is the set of values $`X`$ can take.
 - If $`R_X`$ can be listed (finite, or infinite like $`0,1,2,\dots`$), $`X`$ is **discrete (DRV)** and has a **probability mass function**
   ```math
@@ -107,7 +105,7 @@ The probability "sits on" the four points 0, 1, 2, 3 (left panel of the figure i
 
 ## 3. Why a Continuous RV Has No PMF 🟢
 
-**Board, p.33:** *"Continuous Random Variable (CRV). $`I = (1, 2)`$. $`P(1.2973125) = 0`$ ⇒ No probability Mass fn."*
+**Definition.** *"Continuous Random Variable (CRV). $`I = (1, 2)`$. $`P(1.2973125) = 0`$ ⇒ No probability Mass fn."*
 
 **Intuition: the dart and the ruler.** Throw a dart at a ruler marked from 1 to 2, every point equally likely. What is the chance it lands at *exactly* 1.2973125, not 1.29731250001, not 1.2973124999? There are infinitely many points in $`(1,2)`$. If each had the same positive probability $`p`$, then the total would be $`p+p+p+\dots = \infty`$, not 1. So each exact point must get probability **0**.
 
@@ -122,7 +120,7 @@ The probability "sits on" the four points 0, 1, 2, 3 (left panel of the figure i
 
 The single point sits inside every one of these intervals, so its probability is smaller than all of them: it is **0**.
 
-> 💡 **Probability 0 does not mean impossible.** The dart *does* land somewhere, and wherever it lands had probability 0. This is the "zero-probability event vs impossible event" distinction from the 11 Nov lecture ([Note 13 §3](13-Conditional-Probability-Independence-Bayes.md#3-impossible-events-vs-zero-probability-events-)): the impossible event $`\varnothing`$ has probability 0, but so do many possible events.
+> 💡 **Probability 0 does not mean impossible.** The dart *does* land somewhere, and wherever it lands had probability 0. This is the "zero-probability event vs impossible event" distinction from Note 13 ([Note 13 §3](13-Conditional-Probability-Independence-Bayes.md#3-impossible-events-vs-zero-probability-events-)): the impossible event $`\varnothing`$ has probability 0, but so do many possible events.
 
 **Consequence:** listing $`P(X=x)`$ for every $`x`$ would give a table of zeros, which says nothing. A continuous RV needs a different description: the density.
 
@@ -132,13 +130,13 @@ The single point sits inside every one of these intervals, so its probability is
 
 ## 4. Density: Probability per Unit Length 🟢
 
-**Board, p.33:** *"We associate a CRV with a probability density fn (PDF) which is nothing but the probability per unit length. The PDF of the CRV $`X`$ is denoted by $`f_X(x)`$."*
+**Definition.** *"We associate a CRV with a probability density fn (PDF) which is nothing but the probability per unit length. The PDF of the CRV $`X`$ is denoted by $`f_X(x)`$."*
 
 ```math
 P(x - \Delta x \le X \le x + \Delta x) = \int_{x-\Delta x}^{x+\Delta x} f_X(t)\, dt
 ```
 
-(The board writes $`f_X(x)\,dx`$ inside the integral; using a separate letter $`t`$ for the integration variable avoids clashing with the $`x`$ in the limits. Same value. See §20.)
+(Writing $`f_X(x)\,dx`$ inside the integral would reuse the letter $`x`$ from the limits; a separate letter $`t`$ for the integration variable avoids that clash. Same value.)
 
 **Analogy: population density.** A map says "1,000 people per km²" for a district. That number is not a number of people. To get people, multiply by an area: a 3 km² ward has about 3,000 people. Likewise $`f_X(x)`$ is not a probability. To get a probability, multiply by a length: for a short interval of length $`L`$ around $`x`$,
 
@@ -146,7 +144,7 @@ P(x - \Delta x \le X \le x + \Delta x) = \int_{x-\Delta x}^{x+\Delta x} f_X(t)\,
 P(X \text{ lands in that short interval}) \approx f_X(x)\cdot L .
 ```
 
-On the board the strip around $`a`$ runs from $`a-\Delta x`$ to $`a+\Delta x`$, so its length is $`L = 2\Delta x`$ (the board labels this width $`dx`$).
+Take the strip around $`a`$ running from $`a-\Delta x`$ to $`a+\Delta x`$, so its length is $`L = 2\Delta x`$ (often labelled $`dx`$).
 
 **Worked example.** Let $`f_X(x) = 3x^2`$ for $`0\le x\le 1`$ (and 0 elsewhere). How likely is $`X`$ to land within 0.01 of 0.5?
 
@@ -169,7 +167,7 @@ f_X(x) = \lim_{\Delta x\to 0}\frac{P(x-\Delta x \le X \le x+\Delta x)}{2\Delta x
 
 ## 5. Probability Is Area 🟢
 
-**Board, p.34:** *"Probability of a RV in an interval $`(x_1, x_2)`$ is the area under $`f_X(x)`$ in that interval."*
+*"Probability of a RV in an interval $`(x_1, x_2)`$ is the area under $`f_X(x)`$ in that interval."*
 
 ```math
 P(x_1 \le X \le x_2) = \int_{x_1}^{x_2} f_X(x)\, dx
@@ -195,13 +193,13 @@ P(0.4 \le X \le 0.8) = 0.8^3 - 0.4^3 = 0.512 - 0.064 = 0.448 .
 P(x_1 \le X \le x_2) = P(x_1 < X \le x_2) = P(x_1 \le X < x_2) = P(x_1 < X < x_2).
 ```
 
-This is why the board can write $`(x_1,x_2)`$ in words and $`x_1\le X\le x_2`$ in the formula without contradiction. (For a **discrete** RV the endpoints matter a lot: §13.)
+This is why $`(x_1,x_2)`$ in words and $`x_1\le X\le x_2`$ in a formula do not contradict each other. (For a **discrete** RV the endpoints matter a lot: §13.)
 
 ---
 
 ## 6. The Four Properties of a PDF 🟢
 
-**Board, p.35–36 (30 Nov).** A function $`f_X(x)`$ is the PDF of a CRV $`X`$ when:
+A function $`f_X(x)`$ is the PDF of a CRV $`X`$ when:
 
 | | Property | In words |
 |---|---|---|
@@ -218,11 +216,11 @@ Property (ii) is axiom 2 ($`P(\Omega)=1`$, [Note 12 §11](12-Probability-Foundat
 
 ## 7. The Uniform Distribution U(a, b) 🟢
 
-**Board, p.36:** *"Some common CRVs. 1. Uniform RV: $`X\sim U(a,b)`$."* ($`\sim`$ reads "is distributed as".)
+**Uniform RV:** $`X\sim U(a,b)`$ ($`\sim`$ reads "is distributed as".)
 
 **Intuition.** "Any value between $`a`$ and $`b`$ is as likely as any other." The density is flat: a rectangle from $`a`$ to $`b`$. A bus that comes every 10 minutes, if you arrive at a random moment, makes you wait $`U(0,10)`$ minutes.
 
-**Deriving the height (board).** The rectangle has width $`b-a`$ and some height $`c`$. Property (ii) says its area is 1:
+**Deriving the height.** The rectangle has width $`b-a`$ and some height $`c`$. Property (ii) says its area is 1:
 
 ```math
 c\,(b-a) = 1 \quad\Rightarrow\quad c = \frac{1}{b-a},
@@ -249,7 +247,7 @@ P(x_1 \le X \le x_2) = \frac{x_2 - x_1}{b - a}.
 
 ## 8. The Exponential Distribution Exp(λ) 🟢→🟡
 
-**Board, p.37:**
+The exponential density:
 
 ```math
 X\sim\text{Exp}(\lambda),\qquad
@@ -264,7 +262,7 @@ f_X(x) = \begin{cases}\lambda e^{-\lambda x} & x \ge 0\\ 0 & \text{otherwise.}\e
 E[X] = \frac{1}{\lambda}.
 ```
 
-(If 0.25 customers arrive per minute, you wait 4 minutes on average. The board's label for $`\lambda`$ reads "Average ral.", which could be "rate" or "val.": $`\lambda`$ is the average *rate*, while the average *value* of $`X`$ is $`1/\lambda`$. See §20.)
+(If 0.25 customers arrive per minute, you wait 4 minutes on average. Note: $`\lambda`$ is the average *rate*, while the average *value* of $`X`$ is $`1/\lambda`$.)
 
 **Check it is a valid PDF.** $`\lambda e^{-\lambda x} > 0`$ ✓, and
 
@@ -300,10 +298,10 @@ The time already spent is forgotten. This makes the exponential the right model 
 
 ## 9. The Normal Distribution N(μ, σ²) 🟢→🟡
 
-**Board, p.37–38:**
+The normal density:
 
 ```math
-X\sim\mathcal N(\mu,\sigma^2),\qquad
+X\sim\mathcal{N}(\mu,\sigma^2),\qquad
 f_X(x) = \frac{1}{\sigma\sqrt{2\pi}}\; e^{-\frac{(x-\mu)^2}{2\sigma^2}},\qquad -\infty < x < \infty.
 ```
 
@@ -313,7 +311,7 @@ f_X(x) = \frac{1}{\sigma\sqrt{2\pi}}\; e^{-\frac{(x-\mu)^2}{2\sigma^2}},\qquad -
 
 | Piece | Meaning |
 |---|---|
-| $`\mu`$ (mu) | the **centre** (mean). Changing $`\mu`$ slides the bell left or right without changing its shape: a **location** parameter |
+| $`\mu`$ (mu) | the **centre** (mean). Changing $`\mu`$ shifts the bell left or right without changing its shape: a **location** parameter |
 | $`\sigma`$ (sigma) | the **standard deviation**: the typical distance from the centre. Bigger $`\sigma`$ = wider, flatter bell: a **scale** parameter. $`\sigma^2`$ is the **variance** (the average squared distance from the mean, §15) |
 | $`(x-\mu)^2`$ | squared distance from the centre: the same on both sides, so the curve is **symmetric** |
 | $`e^{-(\dots)/2\sigma^2}`$ | shrinks very fast as you move away from $`\mu`$ |
@@ -323,7 +321,7 @@ f_X(x) = \frac{1}{\sigma\sqrt{2\pi}}\; e^{-\frac{(x-\mu)^2}{2\sigma^2}},\qquad -
 
 *Top: PDFs. Bottom: the matching CDFs (§10). Right column: $`\mu=2`$ shifts the bell; $`\sigma=2`$ widens and lowers it.*
 
-**The 68–95–99.7 rule (board's bell-curve sketch, p.38, corrected).**
+**The 68–95–99.7 rule (the bell curve).**
 
 | Range | Probability inside | Probability in **each** tail outside |
 |---|---|---|
@@ -331,13 +329,13 @@ f_X(x) = \frac{1}{\sigma\sqrt{2\pi}}\; e^{-\frac{(x-\mu)^2}{2\sigma^2}},\qquad -
 | $`\mu\pm2\sigma`$ | 95.45% | 2.28% |
 | $`\mu\pm3\sigma`$ | 99.73% | **0.135%** |
 
-The board labels each tail beyond $`\mu\pm3\sigma`$ as "10%". The correct value is about **0.135%**, about 1 in 741. A 10% tail starts much closer in, at $`\mu + 1.28\sigma`$. (See §20.)
+Each tail beyond $`\mu\pm3\sigma`$ holds about **0.135%**, about 1 in 741. A 10% tail starts much closer in, at $`\mu + 1.28\sigma`$. ⚠️ The class notes label these tails "10%", which is wrong (see Appendix).
 
 ![The 68–95–99.7 rule](images/15_normal_68_95_997.png)
 
 *Shaded bands: the area within 1, 2 and 3 standard deviations of the mean. The red slivers beyond μ ± 3σ (0.135% each) are almost invisible, which is the point.*
 
-**Standardising: the z-score (🟡, needed for any calculation).** The normal CDF has no formula in elementary functions, so every normal is converted to the **standard normal** $`Z\sim\mathcal N(0,1)`$, whose CDF $`\Phi(z) = P(Z\le z)`$ is tabulated (or computed by software):
+**Standardising: the z-score (🟡, needed for any calculation).** The normal CDF has no formula in elementary functions, so every normal is converted to the **standard normal** $`Z\sim\mathcal{N}(0,1)`$, whose CDF $`\Phi(z) = P(Z\le z)`$ is tabulated (or computed by software):
 
 ```math
 Z = \frac{X - \mu}{\sigma}
@@ -347,7 +345,7 @@ P(X \le x) = \Phi\!\left(\frac{x-\mu}{\sigma}\right).
 
 $`z = (x-\mu)/\sigma`$ answers "how many standard deviations above the mean is $`x`$?"
 
-**Worked example: heights.** Adult heights $`X\sim\mathcal N(170, 10^2)`$ cm ($`\mu = 170`$, $`\sigma = 10`$).
+**Worked example: heights.** Adult heights $`X\sim\mathcal{N}(170, 10^2)`$ cm ($`\mu = 170`$, $`\sigma = 10`$).
 
 1. $`P(160 < X \le 180)`$: $`z`$-values $`-1`$ and $`+1`$, so $`\Phi(1) - \Phi(-1) = 0.8413 - 0.1587 = 0.6827`$.
 2. $`P(X > 190)`$: $`z = (190-170)/10 = 2`$, so $`1 - \Phi(2) = 0.0228`$ (2.28%).
@@ -358,7 +356,7 @@ $`z = (x-\mu)/\sigma`$ answers "how many standard deviations above the mean is $
 
 ## 10. The CDF: One Tool for Both Kinds of RV 🟢
 
-**Board, p.39:**
+The CDF at a point:
 
 ```math
 F_X(a) = P(X \le a) =
@@ -386,7 +384,7 @@ It is a **staircase**: flat between the possible values, jumping up at each one.
 |---|---|
 | $`U(a,b)`$ | 0 for $`x<a`$; $`\dfrac{x-a}{b-a}`$ for $`a\le x\le b`$; 1 for $`x>b`$ (a straight ramp) |
 | $`\text{Exp}(\lambda)`$ | 0 for $`x<0`$; $`1 - e^{-\lambda x}`$ for $`x\ge0`$ |
-| $`\mathcal N(\mu,\sigma^2)`$ | $`\Phi\big((x-\mu)/\sigma\big)`$, an S-shaped curve with no elementary formula |
+| $`\mathcal{N}(\mu,\sigma^2)`$ | $`\Phi\big((x-\mu)/\sigma\big)`$, an S-shaped curve with no elementary formula |
 | $`f(x) = 3x^2`$ on $`[0,1]`$ | $`x^3`$ on $`[0,1]`$ |
 
 ![Discrete staircase CDF and continuous CDF](images/15_cdf_discrete_continuous.png)
@@ -397,7 +395,7 @@ It is a **staircase**: flat between the possible values, jumping up at each one.
 
 ## 11. From the CDF Back to the PMF: Jumps 🟢
 
-**Board, p.39:** *"In DRV: $`F_X(x_{i+1}) - F_X(x_i) = P(X\le x_{i+1}) - P(X\le x_i)`$ = PMF."*
+*"In DRV: $`F_X(x_{i+1}) - F_X(x_i) = P(X\le x_{i+1}) - P(X\le x_i)`$ = PMF."*
 
 If $`x_i`$ and $`x_{i+1}`$ are **consecutive** values in the range, the only probability collected between them is the lump at $`x_{i+1}`$:
 
@@ -413,7 +411,7 @@ So the CDF and the PMF carry exactly the same information: you can go from eithe
 
 ## 12. From the CDF Back to the PDF: Slope 🟡
 
-**Board, p.40:** *"In CRV: $`\dfrac{d}{dx}F_X(x) = f_X(x)`$."*
+*"In CRV: $`\dfrac{d}{dx}F_X(x) = f_X(x)`$."*
 
 **Why.** $`F_X(x)`$ is the area up to $`x`$. Move $`x`$ a tiny step $`h`$ to the right: the area grows by a thin strip of width $`h`$ and height about $`f_X(x)`$. So
 
@@ -433,15 +431,15 @@ and in the limit $`h\to0`$ this *is* the derivative. (This is the **fundamental 
 
 ## 13. The Two Limits and P(a < X ≤ b) = F(b) − F(a) 🟢
 
-**Board, p.40:**
+The limits:
 
 ```math
 F_X(-\infty) = P(X \le -\infty) = 0,\qquad F_X(\infty) = P(X\le\infty) = 1.
 ```
 
-Far to the left you have collected nothing; far to the right you have collected everything. (The board's reasoning is right: $`X`$ is a real number, so "$`X\le-\infty`$" is the impossible event and "$`X\le\infty`$" is certain. Since $`F_X`$ is a function of real $`x`$, the usual way to write this is as limits: $`F_X(x)\to0`$ as $`x\to-\infty`$ and $`F_X(x)\to1`$ as $`x\to+\infty`$.)
+Far to the left you have collected nothing; far to the right you have collected everything. (The reasoning is right: $`X`$ is a real number, so "$`X\le-\infty`$" is the impossible event and "$`X\le\infty`$" is certain. Since $`F_X`$ is a function of real $`x`$, the usual way to write this is as limits: $`F_X(x)\to0`$ as $`x\to-\infty`$ and $`F_X(x)\to1`$ as $`x\to+\infty`$.)
 
-**The key formula (board derivation, step by step).** Take $`a<b`$. The event "$`X\le b`$" splits into two pieces that can't both happen:
+**The key formula (derivation, step by step).** Take $`a<b`$. The event "$`X\le b`$" splits into two pieces that can't both happen:
 
 ```math
 \begin{aligned}
@@ -467,7 +465,7 @@ For a continuous RV the two are equal (§5), which is why the distinction is eas
 
 ## 14. What Makes a Valid CDF, PMF or PDF 🟡
 
-**Board, p.41:** *"$`F_X(x) = P(X\le x)`$: Non decreasing function. CDF is yet another probability model."*
+*"$`F_X(x) = P(X\le x)`$: Non decreasing function. CDF is yet another probability model."*
 
 **Non-decreasing.** If $`x_1 < x_2`$, then $`F_X(x_2) - F_X(x_1) = P(x_1 < X \le x_2) \ge 0`$. The running total can never go down, because probabilities are never negative.
 
@@ -479,10 +477,10 @@ For a continuous RV the two are equal (§5), which is why the distinction is eas
 
 "Yet another probability model" means: the CDF alone determines every probability about $`X`$, just like the PMF or the PDF (property iv).
 
-**Board's two validity rules.**
+**Two validity rules.**
 
 1. *Any sequence of non-negative real numbers can be a valid PMF if the elements add to 1.* Example: $`p_k = (1/2)^k`$ for $`k = 1,2,3,\dots`$ gives $`1/2 + 1/4 + 1/8 + \dots = 1`$ ✓ (this is the Geometric(1/2) PMF from [Note 14 §15](14-Random-Variables-PMF-Discrete-Distributions.md#15-geometric-)).
-2. *Any function $`f(x)\ge0`$ with $`\int_{-\infty}^{\infty}f(x)\,dx = 1`$ is a valid PDF.* Example: $`f(x) = 1/x^2`$ for $`x\ge1`$: $`\int_1^\infty x^{-2}dx = 1`$ ✓. The board says "continuous function", but continuity is not needed: the uniform PDF jumps at $`a`$ and $`b`$ and is perfectly valid.
+2. *Any function $`f(x)\ge0`$ with $`\int_{-\infty}^{\infty}f(x)\,dx = 1`$ is a valid PDF.* Example: $`f(x) = 1/x^2`$ for $`x\ge1`$: $`\int_1^\infty x^{-2}dx = 1`$ ✓. Some texts say "continuous function", but continuity is not needed: the uniform PDF jumps at $`a`$ and $`b`$ and is perfectly valid.
 
 **Finding the constant that makes a PDF valid.** $`f(x) = cx^2`$ on $`[0,3]`$: $`\int_0^3 cx^2\,dx = c\cdot\frac{27}{3} = 9c = 1`$, so $`c = 1/9`$.
 
@@ -497,7 +495,7 @@ For a continuous RV the two are equal (§5), which is why the distinction is eas
 
 ## 15. Bridge: Mean and Variance of a Continuous RV 🔴
 
-The board used "average" for $`\lambda`$ and "spread" for $`\sigma^2`$ without defining them. For a discrete RV the mean is the probability-weighted sum $`\sum x\,p(x)`$. For a continuous RV the sum becomes an integral and the PMF becomes the density:
+The words "average" (for $`\lambda`$) and "spread" (for $`\sigma^2`$) need a definition. For a discrete RV the mean is the probability-weighted sum $`\sum x\,p(x)`$. For a continuous RV the sum becomes an integral and the PMF becomes the density:
 
 ```math
 E[X] = \mu = \int_{-\infty}^{\infty} x\,f_X(x)\,dx,
@@ -511,7 +509,7 @@ E[X] = \mu = \int_{-\infty}^{\infty} x\,f_X(x)\,dx,
 |---|---|---|
 | $`U(a,b)`$ | $`\dfrac{a+b}{2}`$ | $`\dfrac{(b-a)^2}{12}`$ |
 | $`\text{Exp}(\lambda)`$ | $`\dfrac1\lambda`$ | $`\dfrac1{\lambda^2}`$ |
-| $`\mathcal N(\mu,\sigma^2)`$ | $`\mu`$ | $`\sigma^2`$ |
+| $`\mathcal{N}(\mu,\sigma^2)`$ | $`\mu`$ | $`\sigma^2`$ |
 
 **Worked example.** $`U(a,b)`$: $`\int_a^b \frac{x}{b-a}\,dx = \frac{b^2-a^2}{2(b-a)} = \frac{a+b}{2}`$. For $`U(2,6)`$: mean 4, variance $`16/12 = 4/3`$.
 
@@ -533,7 +531,7 @@ With $`\lambda = 2`$ and $`u = 0.5`$: $`x = \ln 2/2 = 0.3466`$ (the median). Fee
 
 ### 17.1 Quality control: "six sigma" and the 3σ rule
 
-A factory makes bolts with diameter $`\mathcal N(10, 0.02^2)`$ mm. Control charts flag a bolt outside $`\mu\pm3\sigma = [9.94, 10.06]`$ mm. By the correct rule, a stable process produces such a bolt with probability $`2\times0.00135 = 0.27\%`$, about 2,700 per million. (With the board's "10% per tail", 20% of all bolts would be flagged and the chart would be useless.)
+A factory makes bolts with diameter $`\mathcal{N}(10, 0.02^2)`$ mm. Control charts flag a bolt outside $`\mu\pm3\sigma = [9.94, 10.06]`$ mm. By the correct rule, a stable process produces such a bolt with probability $`2\times0.00135 = 0.27\%`$, about 2,700 per million. (With a mistaken "10% per tail", 20% of all bolts would be flagged and the chart would be useless.)
 
 ### 17.2 Web services and call centres: exponential waiting times
 
@@ -560,7 +558,7 @@ f = lambda x: 3 * x**2                          # density on [0, 1]
 print(integrate.quad(f, 0, 1)[0])                # total area
 print(integrate.quad(f, 0.4, 0.8)[0])            # P(0.4 <= X <= 0.8)
 
-# 2. The three distributions from the board
+# 2. The three distributions
 U = stats.uniform(loc=2, scale=4)                # U(2, 6): loc = a, scale = b - a
 E = stats.expon(scale=1/0.25)                    # Exp(lambda = 0.25): scale = 1/lambda
 N = stats.norm(loc=170, scale=10)                # N(170, 10^2): scale = sigma, NOT sigma^2
@@ -609,7 +607,7 @@ Output:
 
 ---
 
-## 19. 🎓 Professor Emphasised
+## 19. 🎓 Key Points to Remember
 
 1. A continuous RV gives **probability 0 to every single value** ($`P(1.2973125) = 0`$), so it has **no PMF**.
 2. The **PDF is probability per unit length**; probability of an interval is the **area under the PDF** over it.
@@ -621,28 +619,11 @@ Output:
 8. $`F_X(-\infty) = 0`$, $`F_X(\infty) = 1`$, $`P(a<X\le b) = F_X(b) - F_X(a)`$ (derived from the union of two disjoint events).
 9. The CDF is **non-decreasing**, and it is "yet another probability model".
 10. Valid PMF: non-negative numbers adding to 1. Valid PDF: non-negative function with total area 1.
-11. 📅 **2nd test: 19 December 2026** (boxed on p.38).
+11. 📅 **2nd test: 19 December 2026** .
 
 ---
 
-## 20. ✏️ Clarifications to the Board
-
-| Page | Written | Correct reading |
-|:-:|:--|:--|
-| 33 | $`\int_{x-\Delta x}^{x+\Delta x} f_X(x)\,dx`$ | Same letter $`x`$ in the limits and as the integration variable. Write $`\int_{x-\Delta x}^{x+\Delta x} f_X(t)\,dt`$; the value is the same |
-| 35 | Property (iii): $`P(A) = \int_{I\in A} f_X(x)\,dx`$, "where $`I`$ is the interval corresp. to event $`A`$" | $`I`$ is a set of $`x`$-values, not an element of $`A`$: integrate over $`x\in I`$, i.e. $`P(A) = \int_{I} f_X(x)\,dx`$ (§6) |
-| 37 | Exponential: "$`\lambda`$: Average ral." (ambiguous handwriting: "rate" or "val."; the transcription reads "val.") | If it means "rate", it is right. If it means "value", it is not: $`\lambda`$ is the average **rate** (events per unit time), and the average **value** of $`X`$ is $`1/\lambda`$ ($`\lambda=2`$ gives mean 0.5) |
-| 37 | Normal: "$`\mu`$: Scale parameter", "$`\sigma^2`$: Shape parameter → spread" | $`\mu`$ is the **location** parameter (it shifts the bell); $`\sigma`$ is the **scale** parameter (spread). The normal family has no separate shape parameter: every normal is the same bell, shifted and stretched |
-| 38 | Each tail beyond $`\mu\pm3\sigma`$ labelled "10%" | Each tail is **0.135%** (0.00135). Within $`\mu\pm3\sigma`$ lies 99.73%. A 10% tail begins at $`\mu+1.28\sigma`$; even the tail beyond $`\mu+\sigma`$ is only 15.87% |
-| 39 | $`F_X(x_{i+1}) - F_X(x_i)`$ = PMF | Specifically $`= p_X(x_{i+1})`$, the PMF at the **right** point, when $`x_i, x_{i+1}`$ are consecutive values of the range |
-| 40 | Vertical axis of the $`P(a<X\le b)`$ sketch labelled $`F_X(x)`$ | The shaded **areas** are $`F_X(a)`$ and $`F_X(b)`$, so the curve being shaded is the density: the axis should read $`f_X(x)`$ (as on p.39) |
-| 41 | "any **continuous** function $`f(x)`$ s.t. $`f(x)\ge0`$ and $`\int_{-\infty}^{\infty}f(x) = 1`$" | The integral needs $`dx`$: $`\int_{-\infty}^{\infty}f(x)\,dx = 1`$. And continuity is not required: the uniform PDF (p.36) jumps at $`a`$ and $`b`$ |
-
-Correct as written (checked): $`P(1.2973125) = 0`$ and "no PMF" (p.33); probability as area (p.34); properties (i), (ii), (iv) (pp.35–36); the uniform height $`1/(b-a)`$ (p.36); the exponential and normal formulas (pp.37–38); the CDF definitions (p.39); $`dF/dx = f`$, $`F_X(-\infty)=0`$, $`F_X(\infty)=1`$ and the derivation of $`P(a<X\le b) = F(b)-F(a)`$ (p.40); non-decreasing CDF and the PMF validity rule (p.41).
-
----
-
-## 21. ⚠️ Common Confusions
+## 20. ⚠️ Common Confusions
 
 | Confusion | Clarification |
 |---|---|
@@ -654,15 +635,15 @@ Correct as written (checked): $`P(1.2973125) = 0`$ and "no PMF" (p.33); probabil
 | The CDF is only for continuous RVs | It works for both: a staircase for discrete, a smooth curve for continuous |
 | $`F_X(x)`$ is only defined at values $`X`$ can take | It is defined for **every** real $`x`$ ($`F(1.7) = 4/8`$ for heads in 3 tosses) |
 | For $`\text{Exp}(\lambda)`$, the mean is $`\lambda`$ | The mean is $`1/\lambda`$; $`\lambda`$ is the rate |
-| In $`\mathcal N(\mu,\sigma^2)`$, the second number is the standard deviation | It is the **variance**. $`\mathcal N(170, 100)`$ has $`\sigma = 10`$. SciPy's `scale` wants $`\sigma`$ |
+| In $`\mathcal{N}(\mu,\sigma^2)`$, the second number is the standard deviation | It is the **variance**. $`\mathcal{N}(170, 100)`$ has $`\sigma = 10`$. SciPy's `scale` wants $`\sigma`$ |
 | 3σ events happen 10% of the time | 0.27% in total (0.135% per side) |
 | A distribution with mean 4 min means you usually wait about 4 min | For the exponential, the median is only 2.77 min and 63% of waits are shorter than the mean |
 
 ---
 
-## 22. 📝 Practice Problems
+## 21. 📝 Practice Problems
 
-Difficulty: 🟢 basic · 🟡 exam-standard · 🔴 challenging / beyond the board. Every answer was checked with Python (SciPy/SymPy).
+Difficulty: 🟢 basic · 🟡 exam-standard · 🔴 challenging / beyond the syllabus. Every answer was checked with Python (SciPy/SymPy).
 
 <details>
 <summary><b>P1.</b> 🟢 X ~ U(0, 1). What is P(X = 0.5)? What is P(0.4 &lt; X ≤ 0.6)?</summary>
@@ -753,7 +734,7 @@ $`\sigma^2 = 16 \Rightarrow \sigma = 4`$. $`z = (58-50)/4 = 2`$. (A common slip 
 </details>
 
 <details>
-<summary><b>P13.</b> 🟡 A machine's output is normal. Out of one million parts, about how many fall outside μ ± 3σ? What would the board's "10% per tail" predict?</summary>
+<summary><b>P13.</b> 🟡 A machine's output is normal. Out of one million parts, about how many fall outside μ ± 3σ? What would a mistaken "10% per tail" predict?</summary>
 
 $`2\times0.00135 = 0.0027`$, so about **2,700** parts. "10% per tail" would predict 200,000: off by a factor of about 74.
 
@@ -832,14 +813,14 @@ $`\frac{1}{0.1\sqrt{2\pi}} = 3.989`$. Not a problem: the bell is very narrow, so
 
 ---
 
-## 23. 🧾 Cheat Sheet
+## 22. 🧾 Cheat Sheet
 
 - **CRV:** values fill an interval; $`P(X = x) = 0`$ for every $`x`$; no PMF.
 - **PDF:** probability per unit length. $`P(x_1\le X\le x_2) = \int_{x_1}^{x_2}f_X(x)\,dx`$ (area). Endpoints don't matter.
 - **Valid PDF:** $`f\ge0`$, $`\int_{-\infty}^\infty f\,dx = 1`$. May exceed 1; need not be continuous.
 - **Uniform** $`U(a,b)`$: $`f = \frac1{b-a}`$ on $`(a,b]`$; $`P`$ = length fraction; mean $`\frac{a+b}2`$, var $`\frac{(b-a)^2}{12}`$.
 - **Exponential** $`\text{Exp}(\lambda)`$: $`f = \lambda e^{-\lambda x}`$, $`x\ge0`$; $`F = 1 - e^{-\lambda x}`$; $`P(X>x) = e^{-\lambda x}`$; mean $`1/\lambda`$; memoryless.
-- **Normal** $`\mathcal N(\mu,\sigma^2)`$: $`f = \frac1{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/2\sigma^2}`$; $`\mu`$ location, $`\sigma`$ scale; $`z = (x-\mu)/\sigma`$; 68.27 / 95.45 / 99.73% within 1 / 2 / 3σ; each 3σ tail 0.135%.
+- **Normal** $`\mathcal{N}(\mu,\sigma^2)`$: $`f = \frac1{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/2\sigma^2}`$; $`\mu`$ location, $`\sigma`$ scale; $`z = (x-\mu)/\sigma`$; 68.27 / 95.45 / 99.73% within 1 / 2 / 3σ; each 3σ tail 0.135%.
 - **CDF:** $`F_X(x) = P(X\le x)`$; $`\sum_{x_i\le x}p(x_i)`$ (DRV) or $`\int_{-\infty}^x f`$ (CRV).
 - **CDF facts:** non-decreasing; $`F(-\infty) = 0`$, $`F(\infty) = 1`$; $`P(a<X\le b) = F(b) - F(a)`$.
 - **Back again:** DRV: jump of $`F`$ = PMF. CRV: $`F' = f`$.
@@ -856,20 +837,35 @@ print(X.pdf(0), X.cdf(1.96), X.sf(3), X.ppf(0.975))
 
 ---
 
-## 24. 📚 Go Deeper: Curated Links
+## 23. 📚 Go Deeper: Curated Links
 
 | Topic | Why | Link |
 |---|---|---|
-| Probability 0 ≠ impossible | 3Blue1Brown explains exactly the p.33 idea, and why densities are needed | [3Blue1Brown — Why "probability of 0" does not mean "impossible"](https://www.youtube.com/watch?v=ZA4JkHKZM50) |
+| Probability 0 ≠ impossible | 3Blue1Brown explains exactly this idea (§3), and why densities are needed | [3Blue1Brown — Why "probability of 0" does not mean "impossible"](https://www.youtube.com/watch?v=ZA4JkHKZM50) |
 | Interactive distributions | Drag the parameters of uniform, exponential and normal and watch PDF/CDF change | [Seeing Theory (Brown University)](https://seeing-theory.brown.edu/) |
-| The board's reference text | Tsitsiklis's own course (the board's first reference, p.20, is Tsitsiklis, *Introduction to Probability*, co-written with Bertsekas); lectures on continuous RVs, PDFs and CDFs | [MIT OCW 6.041 — Probabilistic Systems Analysis and Applied Probability](https://ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/) |
+| Reference text | Tsitsiklis's own course (a course reference is Tsitsiklis, *Introduction to Probability*, co-written with Bertsekas); lectures on continuous RVs, PDFs and CDFs | [MIT OCW 6.041 — Probabilistic Systems Analysis and Applied Probability](https://ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/) |
 | 68–95–99.7 rule | Table of tail areas for any number of σ | [Wikipedia — 68–95–99.7 rule](https://en.wikipedia.org/wiki/68%E2%80%9395%E2%80%9399.7_rule) |
 | CDF | Formal properties (non-decreasing, right-continuous, limits) | [Wikipedia — Cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function) |
 | Exponential | Memorylessness and the link to Poisson processes | [Wikipedia — Exponential distribution](https://en.wikipedia.org/wiki/Exponential_distribution) |
 | Inverse-transform sampling | §16 in more depth | [Wikipedia — Inverse transform sampling](https://en.wikipedia.org/wiki/Inverse_transform_sampling) |
 | In code | `pdf`, `cdf`, `sf`, `ppf` and the `loc`/`scale` convention | [SciPy — `scipy.stats.norm`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.norm.html) |
 | ML-oriented text | Ch. 6: probability and distributions for machine learning (free PDF) | [Mathematics for Machine Learning](https://mml-book.github.io/) |
-| Second board reference | Yates & Goodman, *Probability and Stochastic Processes: A Friendly Introduction for Electrical and Computer Engineers*, chapter on continuous random variables | (book) |
+| Second reference | Yates & Goodman, *Probability and Stochastic Processes: A Friendly Introduction for Electrical and Computer Engineers*, chapter on continuous random variables | (book) |
+
+---
+
+## Appendix: Errors in the Class Notes
+
+Page numbers refer to the handwritten probability notes (typed in [00b · Transcription](00b-Probability-Handwritten-Notes-Transcribed.md)). The rest is correct as written: $`P(1.2973125) = 0`$ and "no PMF" (p. 33); probability as area (p. 34); properties (i), (ii), (iv) (pp. 35-36); the uniform height $`1/(b-a)`$ (p. 36); the exponential and normal formulas (pp. 37-38); the CDF definitions (p. 39); $`dF/dx = f`$, the two limits and $`P(a<X\le b) = F(b)-F(a)`$ (p. 40); non-decreasing CDF and the PMF validity rule (p. 41).
+
+- **p. 33:** $`\int_{x-\Delta x}^{x+\Delta x} f_X(x)\,dx`$ uses the same letter $`x`$ in the limits and as the integration variable. Write $`\int_{x-\Delta x}^{x+\Delta x} f_X(t)\,dt`$ (same value).
+- **p. 35:** property (iii) $`P(A) = \int_{I\in A} f_X(x)\,dx`$, "where $`I`$ is the interval corresp. to event $`A`$". $`I`$ is a set of $`x`$-values, not an element of $`A`$: write $`P(A) = \int_{I} f_X(x)\,dx`$ (§6).
+- **p. 37:** exponential, "$`\lambda`$: Average ral." (handwriting reads "rate" or "val."). If it means "value" it is wrong: $`\lambda`$ is the average **rate** (events per unit time) and the average **value** of $`X`$ is $`1/\lambda`$ ($`\lambda=2`$ gives mean 0.5).
+- **p. 37:** normal, "$`\mu`$: Scale parameter", "$`\sigma^2`$: Shape parameter → spread". $`\mu`$ is the **location** parameter and $`\sigma`$ the **scale** parameter; the normal family has no separate shape parameter.
+- **p. 38:** each tail beyond $`\mu\pm3\sigma`$ is labelled "10%". Each tail is **0.135%** (0.00135); within $`\mu\pm3\sigma`$ lies 99.73%. A 10% tail begins at $`\mu+1.28\sigma`$, and even the tail beyond $`\mu+\sigma`$ is only 15.87%.
+- **p. 39:** $`F_X(x_{i+1}) - F_X(x_i)`$ = PMF. Specifically it equals $`p_X(x_{i+1})`$, the PMF at the **right** point, when $`x_i, x_{i+1}`$ are consecutive values of the range.
+- **p. 40:** the vertical axis of the $`P(a<X\le b)`$ sketch is labelled $`F_X(x)`$. The shaded **areas** are $`F_X(a)`$ and $`F_X(b)`$, so the curve being shaded is the density and the axis should read $`f_X(x)`$.
+- **p. 41:** "any **continuous** function $`f(x)`$ s.t. $`f(x)\ge0`$ and $`\int_{-\infty}^{\infty}f(x) = 1`$". The integral needs $`dx`$, and continuity is not required: the uniform PDF jumps at $`a`$ and $`b`$.
 
 ---
 ⬅️ [Note 14 · Random Variables & PMFs](14-Random-Variables-PMF-Discrete-Distributions.md) · [Index](README.md)

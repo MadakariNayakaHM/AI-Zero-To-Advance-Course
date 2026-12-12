@@ -2,9 +2,9 @@
 
 > **Course:** Applied Mathematics for Data Science & AI · Dr. Arulalan Rajan
 >
-> **Lectures:** 30 Sep 2026 (main) and 3 Oct 2026 (start: basis of the zero space)
+> **Topic:** Linear combinations, span, linear independence, basis, dimension, coordinates and change of basis
 >
-> **Sources:** handwritten notes pp. 42–50 and the 30 Sep + 3 Oct class transcripts
+> **Difficulty tags:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 >
 > **Notebooks:** [`code/linear_algebra_part1.ipynb`](code/linear_algebra_part1.ipynb), Part D · deep dive with every worked example, case study and practice answer of this note: [`code/04_basis_deep_dive.ipynb`](code/04_basis_deep_dive.ipynb) (figures: [`code/figures_04.py`](code/figures_04.py))
 
@@ -24,17 +24,18 @@
 10. [Coordinates and Change of Basis](#10-coordinates-and-change-of-basis-)
 11. [Beyond ℝⁿ: Polynomial and Matrix Spaces](#11-beyond-ℝⁿ-polynomial-and-matrix-spaces-)
 12. [Sums of Subspaces and the Dimension Formula](#12-sums-of-subspaces-and-the-dimension-formula-)
-13. [The Professor's Comments (Remarks 1–5)](#13-the-professors-comments-remarks-15-)
+13. [Remarks on Independence and Bases (Remarks 1–5)](#13-remarks-on-independence-and-bases-remarks-15-)
 14. [Puzzle: Basis of the Zero Space](#14-puzzle-basis-of-the-zero-space-)
 15. [Dimension of a Vector vs Dimension of a Space](#15-dimension-of-a-vector-vs-dimension-of-a-space-)
 16. [ML Connection: Independent Features](#16-ml-connection-independent-features-)
 17. [Real-World Case Studies](#17-real-world-case-studies-)
 18. [Code Walkthrough](#18-code-walkthrough)
-19. [Professor Emphasised](#19--professor-emphasised)
+19. [Key Takeaways](#19--key-takeaways)
 20. [Common Confusions](#20-️-common-confusions)
 21. [Practice Problems](#21--practice-problems)
 22. [Cheat Sheet](#22--cheat-sheet)
 23. [Go Deeper](#23--go-deeper-curated-links)
+24. [Appendix: Errors in the Class Notes](#appendix-errors-in-the-class-notes)
 
 ---
 
@@ -42,7 +43,7 @@
 
 Every subspace (except $`\{\mathbf{0}\}`$) has **infinitely many** vectors. We can't list them. So the question is: *can a few vectors **generate** all of them?*
 
-**Professor's analogies:**
+**Analogies:**
 
 | Analogy | Generators | What they generate |
 |---|---|---|
@@ -53,7 +54,7 @@ Every subspace (except $`\{\mathbf{0}\}`$) has **infinitely many** vectors. We c
 
 In linear algebra the "generators" are a **basis**: a small set of **independent** vectors whose **linear combinations** produce the **entire** space.
 
-> ⚠️ The prime analogy is only an analogy (professor's warning). Primes generate via **multiplication/exponents** and there are **infinitely many** primes. Bases here generate via **addition + scaling**, and in $`\mathbb{R}^n`$ a basis has exactly **n** vectors. *"Don't map this with that, you will land in trouble."*
+> ⚠️ The prime analogy is only an analogy (a warning). Primes generate via **multiplication/exponents** and there are **infinitely many** primes. Bases here generate via **addition + scaling**, and in $`\mathbb{R}^n`$ a basis has exactly **n** vectors. *"Don't map this with that, you will land in trouble."*
 
 **Road map of this note.** The four words of the title answer four questions:
 
@@ -64,7 +65,7 @@ In linear algebra the "generators" are a **basis**: a small set of **independent
 | **Basis** | A set of generators that reaches everything with *no* redundancy |
 | **Dimension** | *How many* generators such a set needs (always the same number) |
 
-Sections 2–8 build these ideas exactly as in class; sections 9–12 add the standard theorems and techniques (finding, extending and switching bases) that every later topic (null space, rank, PCA, eigenvectors) relies on.
+Sections 2–8 build these ideas step by step; sections 9–12 add the standard theorems and techniques (finding, extending and switching bases) that every later topic (null space, rank, PCA, eigenvectors) relies on.
 
 ---
 
@@ -82,7 +83,7 @@ For vectors $`\vec{u}, \vec{v}`$ and real scalars $`\alpha, \beta`$:
 
 More generally: $`c_1\vec{v}_1 + c_2\vec{v}_2 + \dots + c_k\vec{v}_k`$.
 
-### 🎵 Music analogy (professor, for students unsure about linear combinations)
+### 🎵 Music analogy for linear combinations
 
 A song you hear is **one track**, but it's made of **many tracks**: vocals, guitar, drums, keyboard.
 
@@ -98,7 +99,7 @@ A song you hear is **one track**, but it's made of **many tracks**: vocals, guit
 - $`\beta\vec{v}`$ for all $`\beta`$ = all relatives from the **maternal** side.
 - $`\alpha\vec{u} + \beta\vec{v}`$ = **every** relative.
 
-### Ax = b is a linear combination! (Notes p.50)
+### Ax = b is a linear combination!
 
 ```math
 \begin{bmatrix}1&1\\1&-1\\2&1\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix} = \begin{bmatrix}b_1\\b_2\\b_3\end{bmatrix}
@@ -137,13 +138,13 @@ For a general finite set $`S = \{\vec{v}_1,\dots,\vec{v}_k\}`$:
 \text{span}(S) = \{c_1\vec{v}_1 + \dots + c_k\vec{v}_k \;:\; c_1,\dots,c_k \in \mathbb{R}\}, \qquad \text{span}(\varnothing) = \{\mathbf{0}\}.
 ```
 
-**Class example (students chose the vectors):** $`\vec{u} = (2,5)`$, $`\vec{v} = (1,5)`$.
+**Example:** $`\vec{u} = (2,5)`$, $`\vec{v} = (1,5)`$.
 
 ![span](images/07_span_basis.png)
 
 The skewed grid shows that integer combinations tile the plane, and real combinations fill **every** point. Example: $`(1, 0) = 1\cdot\vec{u} - 1\cdot\vec{v}`$.
 
-**The professor's GeoGebra demo (30 Sep):**
+**Slider experiment (try it in GeoGebra):**
 
 - Set $`c_1 = 0`$ and vary $`c_2`$: the result moves along the **line through $`\vec{v}`$** only.
 - Set $`c_2 = 0`$ and vary $`c_1`$: the result moves along the line through $`\vec{u}`$.
@@ -167,7 +168,7 @@ A span is **never** a line or plane that misses the origin, because $`0\cdot\vec
 
 ## 4. Proof via the Determinant 🟡
 
-*A student's question in class:* "How is it **guaranteed** that two directions generate everything?"
+*A natural question:* "How is it **guaranteed** that two directions generate everything?"
 
 ```math
 \alpha\begin{bmatrix}2\\5\end{bmatrix} + \beta\begin{bmatrix}1\\5\end{bmatrix} = \begin{bmatrix}2\alpha+\beta\\5\alpha+5\beta\end{bmatrix} = \underbrace{\begin{bmatrix}2&1\\5&5\end{bmatrix}}_{A}\underbrace{\begin{bmatrix}\alpha\\\beta\end{bmatrix}}_{x} = \begin{bmatrix}w_1\\w_2\end{bmatrix}
@@ -215,7 +216,7 @@ For part 2: a subspace $`W`$ containing every $`\vec{v}_i`$ is closed under scal
 
 ### Worked example: is b in the span? 🟢
 
-Take the columns of the p.50 matrix, $`\mathbf{a}_1 = (1,1,2)`$, $`\mathbf{a}_2 = (1,-1,1)`$. Is $`\mathbf{b} = (3,1,5)`$ in their span? Is $`\mathbf{b}' = (3,1,4)`$?
+Take the columns of the matrix above, $`\mathbf{a}_1 = (1,1,2)`$, $`\mathbf{a}_2 = (1,-1,1)`$. Is $`\mathbf{b} = (3,1,5)`$ in their span? Is $`\mathbf{b}' = (3,1,4)`$?
 
 Solve $`x_1\mathbf{a}_1 + x_2\mathbf{a}_2 = \mathbf{b}`$, i.e. row-reduce the augmented matrix:
 
@@ -241,7 +242,7 @@ For $`\mathbf{b}' = (3,1,4)`$ the same steps give a last row $`[\,0\ \ 0 \mid -1
 
 **Follow-up question:** *"What if I add a third vector, $`\vec{w} = (3,5)`$? Do I get a new direction?"* No. In $`\mathbb{R}^2`$ the third vector adds nothing new. We need a precise word for "adds nothing new".
 
-### Definition (notes p.44)
+### Definition
 
 A set $`\{\vec{v}_1, \vec{v}_2, \dots, \vec{v}_k\}`$ is **linearly independent** if and only if
 
@@ -251,9 +252,9 @@ c_1\vec{v}_1 + c_2\vec{v}_2 + \dots + c_k\vec{v}_k = \mathbf{0} \;\Longrightarro
 
 **In words:** the **only** way to combine them into the zero vector is the trivial way (all coefficients zero). Otherwise the set is **linearly dependent**.
 
-**Professor's intuition:** *"If I take zero proportion of each vector, I definitely get nothing. But if some **non-zero** proportions also give nothing, there's **redundancy**."*
+**Intuition:** *"If I take zero proportion of each vector, I definitely get nothing. But if some **non-zero** proportions also give nothing, there's **redundancy**."*
 
-### Worked example (notes p.45)
+### Worked example
 
 $`\vec{u} = (1,0)`$, $`\vec{v} = (0,1)`$, $`\vec{w} = (2,3)`$ (all non-zero):
 
@@ -264,7 +265,7 @@ $`\vec{u} = (1,0)`$, $`\vec{v} = (0,1)`$, $`\vec{w} = (2,3)`$ (all non-zero):
 
 ⇒ $`\{\vec{u}, \vec{v}, \vec{w}\}`$ is **linearly dependent**: $`\vec{w} = 2\vec{u} + 3\vec{v}`$ is redundant.
 
-The notes (p.45) then list pairs that each generate $`\mathbb{R}^2`$: $`\{(1,5),(2,5)\}`$, $`\{(1,5),(3,5)\}`$, $`\{(1,0),(0,1)\}`$, $`\{(2,5),(3,5)\}`$. Any **two** of the three vectors $`(1,5), (2,5), (3,5)`$ already span $`\mathbb{R}^2`$, so the third is always redundant: $`(3,5) = 2(2,5) - (1,5)`$.
+Pairs that each generate $`\mathbb{R}^2`$: $`\{(1,5),(2,5)\}`$, $`\{(1,5),(3,5)\}`$, $`\{(1,0),(0,1)\}`$, $`\{(2,5),(3,5)\}`$. For instance, any **two** of the three vectors $`(1,5), (2,5), (3,5)`$ already span $`\mathbb{R}^2`$, so the third is always redundant: $`(3,5) = 2(2,5) - (1,5)`$.
 
 ### Equivalent views
 
@@ -275,7 +276,7 @@ The notes (p.45) then list pairs that each generate $`\mathbb{R}^2`$: $`\{(1,5),
 | Matrix test | Put the vectors as columns of $`M`$: independent $`\iff`$ $`M\vec{c} = \mathbf{0}`$ has only $`\vec{c} = \mathbf{0}`$ $`\iff`$ $`\text{rank}(M) = k`$ |
 | Square case | $`k = n`$ vectors in $`\mathbb{R}^n`$: independent $`\iff \det M \ne 0`$ |
 
-> 🔗 **Link to Note 02:** "$`Ax=0`$ has only the trivial solution" is *exactly* "the columns of $`A`$ are linearly independent". The professor pointed this out: *"I'm cheating you by not telling you we've done this before."*
+> 🔗 **Link to Note 02:** "$`Ax=0`$ has only the trivial solution" is *exactly* "the columns of $`A`$ are linearly independent". (You already met this in Note 02.)
 
 ### Theorem 6.1: equivalent forms of dependence 🟡
 
@@ -304,7 +305,7 @@ For vectors $`\vec{v}_1,\dots,\vec{v}_k`$ (with $`k \ge 2`$) and $`M = [\,\vec{v
 
 ### Theorem 6.2: n + 1 vectors in ℝⁿ are always dependent 🟡
 
-This is the corollary a student stated on 3 Oct ("in an $`n`$-dimensional space, any $`n+1`$ vectors are definitely redundant").
+This is the corollary ("in an $`n`$-dimensional space, any $`n+1`$ vectors are definitely redundant").
 
 **Proof.** Put $`k > n`$ vectors of $`\mathbb{R}^n`$ as the columns of an $`n \times k`$ matrix $`M`$ and solve $`M\mathbf{c} = \mathbf{0}`$ by elimination. Every pivot sits in a different **row**, so there are at most $`n`$ pivots. With $`k > n`$ columns, at least $`k - n \ge 1`$ columns have no pivot, so there is at least one **free variable**. Setting that free variable to 1 and back-substituting gives a non-zero $`\mathbf{c}`$ with $`M\mathbf{c} = \mathbf{0}`$. By Theorem 6.1 the vectors are dependent. ∎
 
@@ -328,7 +329,7 @@ This is the corollary a student stated on 3 Oct ("in an $`n`$-dimensional space,
 
 **W1 (two quick 2-D sets).**
 
-(a) $`\{(2,5),(1,5)\}`$: $`\det = 2\cdot5 - 1\cdot5 = 5 \ne 0`$ → **independent** (the class pair).
+(a) $`\{(2,5),(1,5)\}`$: $`\det = 2\cdot5 - 1\cdot5 = 5 \ne 0`$ → **independent** (the first pair).
 
 (b) $`\{(1,2),(-2,-4)\}`$: $`\det = 1\cdot(-4) - (-2)\cdot 2 = 0`$ → **dependent**. Indeed $`(-2,-4) = -2(1,2)`$, i.e. $`2\vec{v}_1 + \vec{v}_2 = \mathbf{0}`$.
 
@@ -384,7 +385,7 @@ Rank 3 < 4 → **dependent** (and $`\det = 0`$). Back-substitute with $`c_4 = 1`
 
 ## 7. Basis 🟢
 
-> **Definition (notes p.46):** A **basis** is a set of **linearly independent** vectors whose **all possible linear combinations generate the entire vector space**.
+> **Definition:** A **basis** is a set of **linearly independent** vectors whose **all possible linear combinations generate the entire vector space**.
 
 Two requirements:
 
@@ -393,7 +394,7 @@ Two requirements:
 
 A basis is a **minimal spanning set**, or equivalently a **maximal independent set**.
 
-### Examples (notes p.46)
+### Examples
 
 | Vector space | Basis |
 |---|---|
@@ -403,7 +404,7 @@ A basis is a **minimal spanning set**, or equivalently a **maximal independent s
 | $`\mathbb{R}^2`$ | $`\{(1,0),(0,1)\}`$ (standard basis), or $`\{(2,5),(1,5)\}`$, or … |
 | $`\mathbb{R}^n`$ | standard basis $`\{\mathbf{e}_1,\dots,\mathbf{e}_n\}`$, $`\mathbf{e}_i`$ = 1 in slot $`i`$, 0 elsewhere |
 
-### 👓 Basis = spectacles (professor's analogy)
+### 👓 Basis = spectacles
 
 Why don't we all use the same reading glasses from a shop? **Each person's eye power is different.** Everyone picks lenses that suit them, but **everyone sees the same page.**
 
@@ -418,7 +419,7 @@ Why don't we all use the same reading glasses from a shop? **Each person's eye p
 
 ### There are infinitely many bases
 
-For $`\mathbb{R}^2`$ (notes p.48):
+For $`\mathbb{R}^2`$:
 
 ```math
 B_1 = \{(1,0),(0,1)\},\quad B_2 = \{(2,1),(1,2)\},\quad B_3 = \{(1,4),(-1,2)\},\quad B_4 = \{(-2,-3),(1,-4)\},\ \dots
@@ -438,7 +439,7 @@ in **exactly one** way. The numbers $`(c_1,\dots,c_n)`$ are the **coordinates** 
 
 **Proof.** *Existence:* $`B`$ spans $`V`$. *Uniqueness:* if $`\mathbf{x} = \sum c_i\mathbf{b}_i = \sum d_i\mathbf{b}_i`$, subtract to get $`\sum (c_i - d_i)\mathbf{b}_i = \mathbf{0}`$. Independence forces every $`c_i - d_i = 0`$. ∎
 
-So **spanning ⇔ existence** and **independence ⇔ uniqueness**. A basis is exactly a set of "spectacles" in which every vector has one and only one description. This is the precise version of the professor's remark that "for every $`(\alpha,\beta)`$, $`A(\alpha,\beta)^\top`$ gives different vectors" (notes p.43).
+So **spanning ⇔ existence** and **independence ⇔ uniqueness**. A basis is exactly a set of "spectacles" in which every vector has one and only one description. This is the precise version of the remark that different coefficient pairs $`(\alpha,\beta)`$ give different vectors $`A(\alpha,\beta)^\top`$.
 
 > 🔴 **Why choosing a basis matters in ML:** PCA = choosing the basis aligned with the directions of maximum variance. Fourier transform = the basis of sines/cosines (audio). Wavelets = the JPEG2000 basis. Word embeddings = a learned basis for meaning. **The right basis makes a hard problem easy** (often diagonal, see Note 01 §7). Section 17 works through these with numbers.
 
@@ -457,7 +458,7 @@ Different bases of the same space contain **different vectors** but **always the
 | Plane through origin / $`\mathbb{R}^2`$ | 2 | Two directions (length, breadth) |
 | $`\mathbb{R}^n`$ | n | |
 
-Professor: *"Dimension corresponds to the number of **independent directions**."*
+*"Dimension corresponds to the number of **independent directions**."*
 
 ### Theorem 8.1: all bases have the same size (why the definition makes sense) 🟡
 
@@ -558,7 +559,7 @@ The pivot-column recipe on $`[\,(1,1,0)\ (1,0,1)\ \mathbf{e}_1\ \mathbf{e}_2\ \m
 
 ## 10. Coordinates and Change of Basis 🟡
 
-This is the professor's "spectacles" idea in formulas.
+This is the "spectacles" idea in formulas.
 
 ### The basis matrix
 
@@ -621,7 +622,7 @@ Adding all three: $`2(a+b+c) = 18`$, so $`a + b + c = 9`$. Subtract each equatio
 
 ### W7: change of basis both ways 🟡
 
-$`B = \{(2,5),(1,5)\}`$ (the class pair) and $`C = \{(1,1),(1,-1)\}`$. A vector has $`[\mathbf{x}]_B = (3,-2)`$. Find $`P_{C\leftarrow B}`$, $`P_{B\leftarrow C}`$ and $`[\mathbf{x}]_C`$.
+$`B = \{(2,5),(1,5)\}`$ (the first pair) and $`C = \{(1,1),(1,-1)\}`$. A vector has $`[\mathbf{x}]_B = (3,-2)`$. Find $`P_{C\leftarrow B}`$, $`P_{B\leftarrow C}`$ and $`[\mathbf{x}]_C`$.
 
 **Step 1: columns of $`P_{C\leftarrow B}`$.** Express each B-vector in C. For $`(2,5) = p(1,1) + q(1,-1)`$: $`p + q = 2`$, $`p - q = 5`$ ⇒ $`p = 7/2`$, $`q = -3/2`$. For $`(1,5)`$: $`p + q = 1`$, $`p - q = 5`$ ⇒ $`p = 3`$, $`q = -2`$.
 
@@ -689,7 +690,7 @@ So $`[p]_B = (2, 2, 1)`$, i.e. $`p(x) = 2 + 2(1+x) + (1+x)^2`$.
 
 ## 12. Sums of Subspaces and the Dimension Formula 🔴
 
-*Beyond the lecture, but standard and useful for later topics (rank–nullity, PCA subspaces).*
+*Beyond the basic definitions, but standard and useful for later topics (rank–nullity, PCA subspaces).*
 
 For subspaces $`U, W`$ of $`V`$, the **sum** $`U + W = \{\mathbf{u} + \mathbf{w} : \mathbf{u}\in U,\ \mathbf{w}\in W\}`$ is the smallest subspace containing both (it equals $`\text{span}(U \cup W)`$; recall from Note 03 that the plain union $`U\cup W`$ is usually *not* a subspace).
 
@@ -718,27 +719,25 @@ $`U = \text{span}\{(1,0,0),(0,1,0)\}`$ (the $`xy`$-plane), $`W = \text{span}\{(1
 
 ---
 
-## 13. The Professor's Comments (Remarks 1–5) 🟢
+## 13. Remarks on Independence and Bases (Remarks 1–5) 🟢
 
 1. **A set containing only one non-zero vector is linearly independent.** E.g. $`\{(1,0)\}`$ ✓.
 2. **A set of $`n`$ linearly independent vectors (from an $`n`$-dimensional space) is a basis for that space.** 2 independent vectors give a 2-D space, 3 give 3-D, and so on.
-   *(Notes p.47 omit "from that space". Two independent vectors in $`\mathbb{R}^3`$ form a basis of a 2-D **plane**, not of $`\mathbb{R}^3`$.)* Proof: the two-out-of-three rule, §8.
+   *(The phrase "from that space" matters: two independent vectors in $`\mathbb{R}^3`$ form a basis of a 2-D **plane**, not of $`\mathbb{R}^3`$.)* Proof: the two-out-of-three rule, §8.
 
 3. **Any set containing the zero vector is linearly dependent.**
 4. **Every vector space has infinitely many bases, but all bases have the same number of linearly independent vectors** (the same cardinality). Proof: Theorem 8.1.
 5. **What is the basis of $`V = \{\mathbf{0}\}`$?** → §14.
 
-Corollary (a student's observation, 3 Oct): *in an $`n`$-dimensional space, any $`n+1`$ vectors are definitely redundant.* Proof: Theorem 6.2 and the Key Lemma of §8.
+Corollary: *in an $`n`$-dimensional space, any $`n+1`$ vectors are definitely redundant.* Proof: Theorem 6.2 and the Key Lemma of §8.
 
 ---
 
 ## 14. Puzzle: Basis of the Zero Space 🟡
 
-Homework from 30 Sep, solved on 3 Oct.
-
 **Setup:** $`V = \{(0,0)\}`$ is a vector space (Ex 8). Its only element is $`\mathbf{0}`$, and $`\{\mathbf{0}\}`$ is linearly **dependent** (Remark 3), so $`\{\mathbf{0}\}`$ **cannot** be a basis. So what is?
 
-**Professor's reasoning:**
+**Reasoning:**
 
 1. A basis must be a **subset** of the vector space.
 2. The subsets of $`\{\mathbf{0}\}`$ are $`\{\mathbf{0}\}`$ and $`\varnothing`$ (the empty set).
@@ -753,7 +752,7 @@ Why it's consistent: the span of the empty set is defined as $`\{\mathbf{0}\}`$ 
 
 *Why is ∅ "vacuously" independent?* The definition says "every relation $`\sum c_i\vec{v}_i = \mathbf{0}`$ has all $`c_i = 0`$". With no vectors there are no coefficients, so there is nothing that could be non-zero; the condition holds automatically. This convention also keeps the theorems clean: the dimension formula and rank–nullity (Note 05) work for the zero space with $`\dim = 0`$.
 
-> 📝 Notes p.49 write "Basis = $`\{\{\ \}\}`$". That is a set *containing* the empty set. The basis is the empty set itself, $`\{\ \} = \varnothing`$.
+> 📝 The basis is the empty set itself, $`\{\ \} = \varnothing`$, not $`\{\{\ \}\}`$ (which is a set *containing* the empty set).
 
 **Summary:** origin = **0-D** subspace, line through origin = **1-D**, plane through origin = **2-D**.
 
@@ -761,7 +760,7 @@ Why it's consistent: the span of the empty set is defined as $`\{\mathbf{0}\}`$ 
 
 ## 15. Dimension of a Vector vs Dimension of a Space 🟡
 
-**Q (3 Oct):** *"Can the dimension of a vector and of its vector space be different?"* **Yes.**
+**Question:** *"Can the dimension of a vector and of its vector space be different?"* **Yes.**
 
 | | Example |
 |---|---|
@@ -780,7 +779,7 @@ The line $`\{(x_1, x_1)\}`$ is made of 2-component vectors, but it's a **1-D** s
 
 ## 16. ML Connection: Independent Features 🟡
 
-The professor's link (30 Sep): **"Vector space ↔ feature space; linear independence ↔ independent features."**
+The central link: **"Vector space ↔ feature space; linear independence ↔ independent features."**
 
 | Linear algebra | ML |
 |---|---|
@@ -931,7 +930,7 @@ The figures in this note are produced by [`code/figures_04.py`](code/figures_04.
 
 ---
 
-## 19. 🎓 Professor Emphasised
+## 19. 🎓 Key Takeaways
 
 1. **Linear combination** $`\alpha\vec{u} + \beta\vec{v}`$ (music-mixing analogy).
 2. Two vectors in **different directions** generate all of $`\mathbb{R}^2`$; proof via $`\det \ne 0 \Rightarrow A^{-1}`$ exists.
@@ -941,8 +940,7 @@ The figures in this note are produced by [`code/figures_04.py`](code/figures_04.
 6. **Basis = spectacles**: choose the one that suits your problem; the space doesn't change.
 7. Basis of $`\{\mathbf{0}\}`$ is the **empty set**; dimension 0.
 8. **Feature space ↔ vector space**, **independent features ↔ linearly independent vectors**.
-9. Recommended: the professor's NPTEL lectures on *Linear Algebra Through Geometry* for more on bases.
-10. **Participate in class!** The professor has threatened to switch to plain slides if only 4–5 people keep answering.
+9. Recommended: the NPTEL lectures on *Linear Algebra Through Geometry* for more on bases.
 
 ---
 
@@ -956,7 +954,7 @@ The figures in this note are produced by [`code/figures_04.py`](code/figures_04.
 | $`\{(1,5),(2,5)\}`$ and $`\{(2,5),(3,5)\}`$ span different spaces | Both span **all of $`\mathbb{R}^2`$**: same space, different spectacles |
 | $`\{\mathbf{0}\}`$ has no basis | Its basis is $`\varnothing`$; dim = 0 |
 | Dimension = number of components | Dimension of a **space** = size of a basis; a line in $`\mathbb{R}^2`$ is 1-D |
-| Independence of scalars $`x_1, x_2`$ | Independence is a property of **vectors**, not scalars (the professor corrected this on 3 Oct) |
+| Independence of scalars $`x_1, x_2`$ | Independence is a property of **vectors**, not scalars  |
 | Pairwise independent ⇒ independent | No: $`(1,0), (0,1), (1,1)`$ are pairwise non-parallel but dependent as a triple |
 | The pivot columns of the RREF $`R`$ are the basis of $`C(A)`$ | Use the pivot columns of the **original** $`A`$; row operations change the column space |
 | Coordinates of a vector are "its entries" | Entries are coordinates in the **standard** basis only; in basis $`B`$ they are $`P_B^{-1}\mathbf{x}`$ |
@@ -1302,8 +1300,8 @@ c_2 = \mathbf{q}_2\cdot\mathbf{x} = \frac{-2 + 1}{\sqrt{2}} = -\frac{1}{\sqrt{2}
 | Change of basis ("spectacles") | Same vector, different coordinates | [3Blue1Brown — Change of basis](https://www.youtube.com/watch?v=P2LTAUO1TdA) |
 | Independence, basis, dimension | Strang's lecture on exactly these definitions | [MIT 18.06 — L9: Independence, Basis, and Dimension](https://www.youtube.com/watch?v=yjBerM5jWsc) |
 | Full MIT course | Lectures, notes and problem sets | [MIT OCW 18.06 Linear Algebra (Spring 2010)](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/) |
-| Professor's NPTEL (recommended in class) | Bases in more detail, same instructor | [NPTEL — Linear Algebra Through Geometry](https://nptel.ac.in/courses/106108482) |
-| GeoGebra (used in class demo) | Re-create the $`c_1, c_2`$ slider demo | [GeoGebra Calculator](https://www.geogebra.org/calculator) |
+| NPTEL course by the instructor | Bases in more detail, same instructor | [NPTEL — Linear Algebra Through Geometry](https://nptel.ac.in/courses/106108482) |
+| GeoGebra | Re-create the $`c_1, c_2`$ slider experiment | [GeoGebra Calculator](https://www.geogebra.org/calculator) |
 | Free interactive textbook | Span & independence with demos | [Interactive Linear Algebra (Margalit & Rabinoff)](https://textbooks.math.gatech.edu/ila/) |
 | Basis theorem, dimension | Pivot-column basis and the basis theorem, with demos | [Interactive Linear Algebra — Subspaces, Basis and Dimension](https://textbooks.math.gatech.edu/ila/dimension.html) |
 | Steinitz exchange lemma | Statement and proof of §8's key lemma | [Wikipedia — Steinitz exchange lemma](https://en.wikipedia.org/wiki/Steinitz_exchange_lemma) |
@@ -1313,6 +1311,13 @@ c_2 = \mathbf{q}_2\cdot\mathbf{x} = \frac{-2 + 1}{\sqrt{2}} = -\frac{1}{\sqrt{2}
 | DCT | Definitions and the JPEG connection (Case B) | [Wikipedia — Discrete cosine transform](https://en.wikipedia.org/wiki/Discrete_cosine_transform) · [SciPy `dct`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.fft.dct.html) |
 | YCbCr / JPEG | The colour change of basis (Case A) | [Wikipedia — YCbCr](https://en.wikipedia.org/wiki/YCbCr) · [Wikipedia — JPEG](https://en.wikipedia.org/wiki/JPEG) |
 | Whole series | 16 short videos, ideal before exams | [3Blue1Brown — Essence of Linear Algebra (playlist)](https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab) |
+
+## Appendix: Errors in the Class Notes
+
+The handwritten class notes (transcribed in `00-Handwritten-Notes-Transcribed.md`) contain these slips in the material covered here:
+
+- **p.47, "$`n`$ independent vectors form a basis":** the phrase "from that space" is missing. Two independent vectors in $`\mathbb{R}^3`$ form a basis of a 2-D plane, not of $`\mathbb{R}^3`$.
+- **p.49, "Basis = $`\{\{\ \}\}`$":** that is a set containing the empty set. The basis of the zero space is the empty set itself, $`\{\ \} = \varnothing`$.
 
 ---
 ⬅️ [03 · Vector Spaces & Subspaces](03-Vector-Spaces-and-Subspaces.md) · [Index](README.md) · ➡️ [05 · Null Space & Nullity](05-Null-Space-and-Nullity.md)

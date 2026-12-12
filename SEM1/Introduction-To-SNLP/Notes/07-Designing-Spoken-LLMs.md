@@ -2,13 +2,11 @@
 
 > **Course:** Introduction to Speech and Natural Language Processing · speech part taught by Dr. Jagabandhu Mishra · IIIT Dharwad
 >
-> **Deck:** `Lecture 7.pdf` (30 slides). The deck itself is titled *"Intro to SNLP, Lecture 2: Design of Spoken LLM"*, because it is the second lecture of the speech part of the course. **Slide numbers in this note are PDF page numbers** (one slide per page; the slides carry no number footer).
->
-> **Status:** Based on the slides; there is no class transcript for this lecture. Sections 2–20 follow the deck in order. Several slides are a title plus a picture or a few short bullets, so the note fills in what the deck assumes (what a token, an LLM, a transformer, latency, an encoder and an adapter are). Anything beyond the slides is tagged 🔴.
+> **Topic:** how to build a spoken LLM: cascades (ASR + text LLM + TTS), speech tokens, speech encoders and adapters, and the open challenges.
 >
 > **Code:** figures come from [`code/figures_07.py`](code/figures_07.py); the toy experiments are in [`code/07_spoken_llm_deep_dive.ipynb`](code/07_spoken_llm_deep_dive.ipynb) (Parts A–G). **Every model in the code is a toy** built with numpy and scikit-learn: no real ASR, LLM or TTS is run. Every number quoted from the code is a real output of that notebook.
 >
-> **Difficulty tags:** 🟢 core / on the slides · 🟡 needs practice / exam-standard · 🔴 beyond the slides
+> **Difficulty tags:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 >
 > **Builds on:** [Note 06](06-Speech-Processing-Motivation-and-Production.md) (why speech processing, applications, speech production). For the transformer in depth, see [MLP Note 12](../../Machine-Learning-Paradigms/Notes/12-Transformers-Explained.md); for BPE tokenisation, [SNLP Note 02 §12.1](02-Lexical-Processing-Part-1.md#121-bpe-byte-pair-encoding); for k-means, [MLP Note 05](../../Machine-Learning-Paradigms/Notes/05-Unsupervised-Learning-Clustering.md).
 
@@ -17,32 +15,32 @@
 ## 📌 Table of Contents
 
 1. [Big Picture](#1-big-picture)
-2. [Where This Lecture Fits (Slides 1–2)](#2-where-this-lecture-fits-slides-12-)
-3. [The Traditional Pipelined Dialogue System (Slide 3)](#3-the-traditional-pipelined-dialogue-system-slide-3-)
-4. [Five Waves of Conversational AI (Slide 4)](#4-five-waves-of-conversational-ai-slide-4-)
-5. [The Goal: One Spoken Model, Like a Human (Slides 5–6)](#5-the-goal-one-spoken-model-like-a-human-slides-56-)
-6. [The Ear: Automatic Speech Recognition (Slide 7)](#6-the-ear-automatic-speech-recognition-slide-7-)
-7. [The Brain: Text LLMs (Slides 8–10)](#7-the-brain-text-llms-slides-810-)
-8. [Inside a Text LLM: Tokens, Transformer, Generation (Slides 11–14)](#8-inside-a-text-llm-tokens-transformer-generation-slides-1114-)
-9. [The Mouth: Text-to-Speech (Slides 15–16)](#9-the-mouth-text-to-speech-slides-1516-)
-10. [The Cascaded Spoken LLM and the Class Demo (Slides 17–18)](#10-the-cascaded-spoken-llm-and-the-class-demo-slides-1718-)
-11. [Drawbacks of the Cascade: Errors and Delay (Slide 19)](#11-drawbacks-of-the-cascade-errors-and-delay-slide-19-)
-12. [Can We Build a Speech LLM Directly? (Slide 20)](#12-can-we-build-a-speech-llm-directly-slide-20-)
-13. [Tokens in Speech (Slide 21)](#13-tokens-in-speech-slide-21-)
-14. [The Speech Encoder (Slides 22–23)](#14-the-speech-encoder-slides-2223-)
-15. [Spoken LLM with an Adapter (Slide 24)](#15-spoken-llm-with-an-adapter-slide-24-)
-16. [Audio Flamingo 3: A Real Adapter-Based Model (Slide 25)](#16-audio-flamingo-3-a-real-adapter-based-model-slide-25-)
+2. [Where This Lecture Fits](#2-where-this-lecture-fits-)
+3. [The Traditional Pipelined Dialogue System](#3-the-traditional-pipelined-dialogue-system-)
+4. [Five Waves of Conversational AI](#4-five-waves-of-conversational-ai-)
+5. [The Goal: One Spoken Model, Like a Human](#5-the-goal-one-spoken-model-like-a-human-)
+6. [The Ear: Automatic Speech Recognition](#6-the-ear-automatic-speech-recognition-)
+7. [The Brain: Text LLMs](#7-the-brain-text-llms-)
+8. [Inside a Text LLM: Tokens, Transformer, Generation](#8-inside-a-text-llm-tokens-transformer-generation-)
+9. [The Mouth: Text-to-Speech](#9-the-mouth-text-to-speech-)
+10. [The Cascaded Spoken LLM and a Health-Care Demo](#10-the-cascaded-spoken-llm-and-a-health-care-demo-)
+11. [Drawbacks of the Cascade: Errors and Delay](#11-drawbacks-of-the-cascade-errors-and-delay-)
+12. [Can We Build a Speech LLM Directly?](#12-can-we-build-a-speech-llm-directly-)
+13. [Tokens in Speech](#13-tokens-in-speech-)
+14. [The Speech Encoder](#14-the-speech-encoder-)
+15. [Spoken LLM with an Adapter](#15-spoken-llm-with-an-adapter-)
+16. [Audio Flamingo 3: A Real Adapter-Based Model](#16-audio-flamingo-3-a-real-adapter-based-model-)
 17. [Cascaded vs End-to-End: The Trade-offs](#17-cascaded-vs-end-to-end-the-trade-offs-)
-18. [Challenges at the Input (Slide 26)](#18-challenges-at-the-input-slide-26-)
-19. [Challenges in Understanding and Response (Slides 27–28)](#19-challenges-in-understanding-and-response-slides-2728-)
-20. [The Future of Spoken LLMs (Slides 29–30)](#20-the-future-of-spoken-llms-slides-2930-)
-21. [Slide Corrections](#21--slide-corrections)
-22. [Real-World Case Studies](#22-real-world-case-studies-)
-23. [Common Confusions](#23-️-common-confusions)
-24. [Exam / Interview Questions](#24--exam--interview-questions)
-25. [Practice Problems](#25--practice-problems)
-26. [Cheat Sheet](#26--cheat-sheet)
-27. [Go Deeper: Curated Links](#27--go-deeper-curated-links)
+18. [Challenges at the Input](#18-challenges-at-the-input-)
+19. [Challenges in Understanding and Response](#19-challenges-in-understanding-and-response-)
+20. [The Future of Spoken LLMs](#20-the-future-of-spoken-llms-)
+21. [Real-World Case Studies](#21-real-world-case-studies-)
+22. [⚠️ Common Confusions](#22-️-common-confusions)
+23. [🎯 Exam / Interview Questions](#23--exam--interview-questions)
+24. [📝 Practice Problems](#24--practice-problems)
+25. [🧾 Cheat Sheet](#25--cheat-sheet)
+26. [📚 Go Deeper: Curated Links](#26--go-deeper-curated-links)
+27. [Appendix: Errors in the Class Slides](#appendix-errors-in-the-class-slides)
 
 ---
 
@@ -54,13 +52,13 @@ The lecture asks one design question: **how do you build one?** There are three 
 
 ```mermaid
 flowchart LR
-    subgraph A["1. Cascade (slides 17-19)"]
+    subgraph A["1. Cascade"]
         a1["speech"] --> a2["ASR<br/>(ear)"] --> a3["text LLM<br/>(brain)"] --> a4["TTS<br/>(mouth)"] --> a5["speech"]
     end
-    subgraph B["2. Encoder + adapter + LLM (slides 22-25)"]
+    subgraph B["2. Encoder + adapter + LLM"]
         b1["speech"] --> b2["speech encoder"] --> b3["adapter"] --> b4["text LLM"] --> b5["text, then TTS"]
     end
-    subgraph C["3. End-to-end speech-to-speech (slide 29)"]
+    subgraph C["3. End-to-end speech-to-speech"]
         c1["speech tokens in"] --> c2["one spoken LM"] --> c3["speech tokens out"]
     end
 ```
@@ -75,11 +73,9 @@ flowchart LR
 
 ---
 
-## 2. Where This Lecture Fits (Slides 1–2) 🟢
+## 2. Where This Lecture Fits 🟢
 
-**Slide 1** is the title: *Intro to SNLP, Lecture 2, Design of Spoken LLM*, by Dr. Jagabandhu Mishra. ("Lecture 2" counts lectures in the speech half of the course; the file is the seventh deck overall.)
-
-**Slide 2 (Recap)** lists what the previous speech lecture covered (see [Note 06](06-Speech-Processing-Motivation-and-Production.md)):
+This lecture is the second of the speech half of the course. The previous one covered the following (see [Note 06](06-Speech-Processing-Motivation-and-Production.md)):
 
 - **Speech production:** how lungs, vocal folds and the vocal tract make sound.
 - **Why speech processing:** speech is the most natural way humans communicate.
@@ -90,13 +86,13 @@ This lecture takes the last two bullets and asks how such a system is *designed*
 
 ---
 
-## 3. The Traditional Pipelined Dialogue System (Slide 3) 🟢
+## 3. The Traditional Pipelined Dialogue System 🟢
 
-**Slide 3** shows the classic diagram from Zue & Glass (2000), *Conversational interfaces: advances and challenges*. A person wearing a headset talks to a machine made of separate boxes.
+The classic design, from Zue & Glass (2000), *Conversational interfaces: advances and challenges*, has a person talk to a machine made of separate boxes.
 
 **Analogy.** Think of an old-style office where your request is passed from desk to desk: a typist writes down what you said, a clerk works out what you want, a manager looks it up in the files, a writer drafts the answer, and a reader reads it back to you. Each desk does one job.
 
-| Box on the slide | What it does | Example: "Will it rain in Dharwad tomorrow?" |
+| Box | What it does | Example: "Will it rain in Dharwad tomorrow?" |
 |---|---|---|
 | **Speech recognition** | Turns the sound into words | "will it rain in dharwad tomorrow" |
 | **Language understanding** | Turns the words into a meaning | intent = weather, city = Dharwad, day = tomorrow |
@@ -110,7 +106,7 @@ This lecture takes the last two bullets and asks how such a system is *designed*
 
 The arrows between speech recognition and language understanding go **both ways**, and discourse context feeds both: knowing the topic helps the recogniser guess the right words.
 
-**The slide's caveat: "only in constraint scenario".** Each box was hand-built for one **domain** (one topic area, such as weather or flight booking). The semantic frame has a fixed set of slots. Ask the weather system about cricket scores and it has no slot for that. This is why such systems worked only in *structured, domain-specific* settings.
+**The caveat: it works "only in constrained scenarios".** Each box was hand-built for one **domain** (one topic area, such as weather or flight booking). The semantic frame has a fixed set of slots. Ask the weather system about cricket scores and it has no slot for that. This is why such systems worked only in *structured, domain-specific* settings.
 
 **Real-world example.** The same MIT group built JUPITER, a telephone service that answered weather questions using this kind of pipeline (Zue et al., 2000, *JUPITER: a telephone-based conversational interface for weather information*, IEEE Transactions on Speech and Audio Processing).
 
@@ -118,11 +114,11 @@ The arrows between speech recognition and language understanding go **both ways*
 
 ---
 
-## 4. Five Waves of Conversational AI (Slide 4) 🟢
+## 4. Five Waves of Conversational AI 🟢
 
-**Slide 4** is a figure from Schöbel et al. (2024), *Charting the evolution and future of conversational agents: a research agenda along five waves and new frontiers*. A **conversational agent (CA)** is any program you can hold a conversation with: a chatbot (text) or a voice assistant (speech). The figure shows research maturity growing in five waves.
+Schöbel et al. (2024), *Charting the evolution and future of conversational agents: a research agenda along five waves and new frontiers*, describe the history in five waves. A **conversational agent (CA)** is any program you can hold a conversation with: a chatbot (text) or a voice assistant (speech). Research maturity grows over the five waves.
 
-| Wave | Period on the figure | Nickname | What was typical | Landmark on the figure |
+| Wave | Period | Nickname | What was typical | Landmark |
 |---|---|---|---|---|
 | 1st | 1950s–1970s | "zero hour wave" | Simple scripted CAs, "Turing-proof" (judged by whether they pass for a human), statistical methods, NLP and text methods, scripted emotions | ELIZA (1966) |
 | 2nd | 1980s–1990s | "explore wave" | "AI" and AIML (a markup language for writing chatbot rules), pattern recognition, embodied and affective CAs | A.L.I.C.E. (1995) |
@@ -136,27 +132,27 @@ A red vertical line at 2010 splits the "1st age of CAs" from the "2nd age of CAs
 
 ---
 
-## 5. The Goal: One Spoken Model, Like a Human (Slides 5–6) 🟢
+## 5. The Goal: One Spoken Model, Like a Human 🟢
 
-**Slide 5 (How to design)** shows the dream: a spoken **instruction** (grey waveform) goes into a single box, **Spoken LM**, labelled **"Universal model"**, and a spoken answer (green waveform) comes out. One model, speech in, speech out, any task.
+**The dream (how to design).** A spoken **instruction** goes into a single box, a **Spoken LM** (a "universal model"), and a spoken answer comes out. One model, speech in, speech out, any task.
 
-**Slide 6 (Human speech understanding)** shows how *we* do it, with three pictures:
+**How humans understand speech.** We use three organs:
 
-| Picture | Human organ | Job | Machine equivalent (slides 7–16) |
+| Organ | Human organ | Job | Machine equivalent |
 |---|---|---|---|
-| 👂 ear with sound waves | ear (and auditory system) | hears and recognises words | **ASR**, automatic speech recognition |
-| 🧠 head with brain | brain | understands and thinks of a reply | **text LLM** |
-| 🗣️ face speaking | mouth and vocal tract | speaks the reply | **TTS**, text-to-speech |
+| 👂 ear | ear (and auditory system) | hears and recognises words | **ASR**, automatic speech recognition |
+| 🧠 brain | brain | understands and thinks of a reply | **text LLM** |
+| 🗣️ mouth | mouth and vocal tract | speaks the reply | **TTS**, text-to-speech |
 
-This **"human analogous"** split is the simplest way to design a spoken LLM: build an ear, a brain and a mouth separately, then connect them. Slides 7–16 introduce each part; slide 17 joins them.
+This **"human analogous"** split is the simplest way to design a spoken LLM: build an ear, a brain and a mouth separately, then connect them. §6–9 introduce each part; §10 joins them.
 
 > ⚠️ The analogy is a teaching aid, not biology. The human ear does not first write down a transcript; the brain receives rich sound information (tone, emotion, who is speaking). §11.3 shows that this difference is exactly what the cascade loses.
 
 ---
 
-## 6. The Ear: Automatic Speech Recognition (Slide 7) 🟢
+## 6. The Ear: Automatic Speech Recognition 🟢
 
-**Slide 7:** *ASR converts speech to text.* A waveform goes into a box labelled ASR, and chat bubbles (text) come out.
+**ASR converts speech to text.** A waveform goes in, and text comes out.
 
 **Intuition.** ASR is a stenographer: it listens and types what it hears. It does not need to understand the meaning, only to get the words right.
 
@@ -183,13 +179,13 @@ $`S = 1`$, $`D = 1`$, $`I = 0`$, so $`\text{WER} = (1 + 1 + 0)/4 = 2/4 = 0.5`$, 
 
 Because insertions are counted, WER can be **above 100%**: reference *yes*, hypothesis *yes yes yes* gives $`I = 2`$, $`N = 1`$, WER = 200%.
 
-**Where it is used.** Dictation on phones, YouTube auto-captions, meeting transcription, and the first stage of every cascaded voice assistant. The class demo (slide 18) uses **Whisper**, an ASR model from OpenAI trained on 680,000 hours of labelled audio from the internet (Radford et al., 2022).
+**Where it is used.** Dictation on phones, YouTube auto-captions, meeting transcription, and the first stage of every cascaded voice assistant. The health-care demo of §10 uses **Whisper**, an ASR model from OpenAI trained on 680,000 hours of labelled audio from the internet (Radford et al., 2022).
 
 ---
 
-## 7. The Brain: Text LLMs (Slides 8–10) 🟢
+## 7. The Brain: Text LLMs 🟢
 
-**Slide 8:** *Text LLM: dialog formulation.* Text goes in (chat bubbles), text comes out. The LLM's job in a voice system is to **formulate the dialogue**: read what the user said and write a good reply.
+**A text LLM formulates the dialogue:** text goes in, text comes out. The LLM's job in a voice system is to **formulate the dialogue**: read what the user said and write a good reply.
 
 ### What is a language model?
 
@@ -203,28 +199,28 @@ P(w_t \mid w_1, w_2, \dots, w_{t-1})
 
 read as "the probability that the next token is $`w_t`$, given all the tokens before it". A **large** language model (LLM) is a language model with billions of parameters, trained on a huge amount of text (a large share of the public web, books and code). With enough size and data, "predict the next token" turns into the ability to answer questions, translate, summarise and chat.
 
-### Four generations (slide 9)
+### Four generations of language models
 
-**Slide 9** reproduces Fig. 2 of Zhao et al., *A Survey of Large Language Models* (2023): task-solving ability grows over four generations of LMs.
+Fig. 2 of Zhao et al., *A Survey of Large Language Models* (2023), shows task-solving ability growing over four generations of LMs.
 
-| Generation | Era on the figure | Label on the figure | Typical models | What it could do |
+| Generation | Era | Label | Typical models | What it could do |
 |---|---|---|---|---|
 | **Statistical LM** | 1990s | Specific task helper | n-gram models (count how often word sequences occur); statistical methods, probability estimation | Assist in specific tasks (e.g. speech recognition, spelling) |
 | **Neural LM** | 2013 | Task-agnostic feature learner | word2vec; NPLM and NLPS (abbreviations used by the survey for two early neural-LM papers) | Static word representations, neural context modelling; solve typical NLP tasks |
 | **Pre-trained LM** | 2018 | Transferable NLP task solver | ELMo, BERT, GPT-1/2 | Context-aware representations; pre-train once, fine-tune per task; solve various NLP tasks |
 | **LLM** | 2020 | General-purpose task solver | GPT-3/4, ChatGPT, Claude | Scaling language models, prompt-based completion; solve various real-world tasks |
 
-The red caption on slides 9 and 10, *"Usage are limited for hand free interaction"*, makes the lecture's point: all of these are **text** models. You must type to use them, which is impossible while driving, cooking, or for people who cannot read or type. Speech removes that barrier.
+The lecture's point is that usage is limited for hands-free interaction: all of these are **text** models. You must type to use them, which is impossible while driving, cooking, or for people who cannot read or type. Speech removes that barrier.
 
-### What LLMs are used for (slide 10)
+### What LLMs are used for
 
-**Slide 10** (an image credited to Clockwise Software) is a word cloud of common LLM tasks: answering questions, text generation, text translation, conversational tasks, document summarisation, text classification, plus sentiment analysis, intelligent chatbots, content creation, virtual assistants, communication, data analysis, content localisation, spam filtering, content categorisation and creative tasks. A spoken LLM should be able to do all of these **by voice**.
+Common LLM tasks are answering questions, text generation, text translation, conversational tasks, document summarisation, text classification, plus sentiment analysis, intelligent chatbots, content creation, virtual assistants, communication, data analysis, content localisation, spam filtering, content categorisation and creative tasks. A spoken LLM should be able to do all of these **by voice**.
 
 ---
 
-## 8. Inside a Text LLM: Tokens, Transformer, Generation (Slides 11–14) 🟡
+## 8. Inside a Text LLM: Tokens, Transformer, Generation 🟡
 
-**Slide 11 (Basic components)** names the three ingredients of every text LLM:
+Every text LLM has three ingredients:
 
 1. **Text encoding:** turn text into numbers (tokens, then vectors).
 2. **Transformer (self / cross attention):** the neural network that reads the whole sequence.
@@ -236,7 +232,7 @@ flowchart LR
     S -- "append and repeat" --> Tr
 ```
 
-### 8.1 Tokens and text encoding (slide 12)
+### 8.1 Tokens and text encoding
 
 **Intuition.** A child reading an unfamiliar long word splits it into chunks they know: "un-break-able". A tokenizer does the same: it splits text into pieces from a fixed list (the **vocabulary**) and replaces each piece by its number in that list.
 
@@ -248,22 +244,22 @@ flowchart LR
 - **Byte-pair encoding (BPE):** the usual way to build the vocabulary. Start from single bytes. Find the pair of neighbouring pieces that occurs most often in a training text, glue it into one new piece, and repeat a fixed number of times (Sennrich et al., 2016). Full worked example: [SNLP Note 02 §12.1](02-Lexical-Processing-Part-1.md#121-bpe-byte-pair-encoding).
 - **Embedding:** the LLM keeps a table with one vector (a list of, say, 4,096 numbers) per token ID. Looking up the ID gives the vector the transformer actually works with. See [MLP Note 12 §4](../../Machine-Learning-Paradigms/Notes/12-Transformers-Explained.md#4-step-1-of-the-input-word-embeddings-).
 
-**Reading slide 12.** A **byte sequence** of 7 coloured boxes (blue, green, pink, grey, yellow, blue, green) passes through **BPE** and becomes a **token sequence** of 3 boxes with IDs **31, 42, 31**:
+**Example.** A **byte sequence** of 7 bytes (call them blue, green, pink, grey, yellow, blue, green) passes through **BPE** and becomes a **token sequence** of 3 tokens with IDs **31, 42, 31**:
 
 - the pair *blue + green* occurs twice, and has been merged into one token with ID **31**, used at both ends;
 - *pink + grey + yellow* has been merged into one token, ID **42**.
 
-So 7 bytes become 3 tokens. Why those merges and not others? The second bullet says *"In a given dataset: text encoding"*: the merges are learned from the frequencies in the **training dataset**, so the same tokenizer gives different splits on a different dataset.
+So 7 bytes become 3 tokens. Why those merges and not others? The merges are learned from the frequencies in a **given training dataset**, so the same tokenizer gives different splits on a different dataset.
 
 **Worked example (notebook Part A).** Training BPE for 6 merges on the toy corpus *speech speech speak spoken speech token tokens spoken speak* learns the merges s+p → sp, sp+e → spe, o+k → ok, ok+e → oke, oke+n → oken, spe+e → spee. The new word *speechtoken* is then split into **spee | c | h | t | oken**, five tokens with IDs 8, 1, 2, 9, 4 in that toy vocabulary.
 
-### 8.2 The transformer (slide 13)
+### 8.2 The transformer
 
-**Slide 13** shows the transformer from Vaswani et al. (2017), *Attention is all you need*: an **encoder** (left red box) and a **decoder** (right red box).
+The transformer of Vaswani et al. (2017), *Attention is all you need*, has an **encoder** (left block) and a **decoder** (right block).
 
 **Intuition.** To understand the word "bank" in "I sat on the river bank", you look back at "river". **Attention** lets every token look at every other token and decide which ones matter for it.
 
-| Part on the slide | Plain meaning |
+| Part | Plain meaning |
 |---|---|
 | **Embeddings** | Token IDs → vectors (§8.1) |
 | **Positional encoding** ⊕ | Adds information about *where* each token is, because attention alone ignores order |
@@ -274,13 +270,13 @@ So 7 bytes become 3 tokens. Why those merges and not others? The second bullet s
 | **Add & Norm** | A shortcut connection plus normalisation, which keeps training stable |
 | **Linear + Softmax** | Turns the final vector into one probability per vocabulary token |
 
-Self-attention vs cross-attention is the distinction named on slide 11, and it matters for speech: Whisper (slide 25, left panel) uses **cross-attention** from a text decoder into an audio encoder. In the original transformer, each red box is stacked 6 times; the slide draws one copy. The full step-by-step treatment, with a worked attention example, is in [MLP Note 12 §6](../../Machine-Learning-Paradigms/Notes/12-Transformers-Explained.md#6-self-attention-from-scratch-) and [§13.2](../../Machine-Learning-Paradigms/Notes/12-Transformers-Explained.md#132-cross-attention-encoder-decoder-attention).
+Self-attention vs cross-attention is a key distinction, and it matters for speech: Whisper (§16) uses **cross-attention** from a text decoder into an audio encoder. In the original transformer, each block is stacked 6 times. The full step-by-step treatment, with a worked attention example, is in [MLP Note 12 §6](../../Machine-Learning-Paradigms/Notes/12-Transformers-Explained.md#6-self-attention-from-scratch-) and [§13.2](../../Machine-Learning-Paradigms/Notes/12-Transformers-Explained.md#132-cross-attention-encoder-decoder-attention).
 
 Modern chat LLMs (GPT, Llama, Qwen, Phi) are **decoder-only**: they keep only the right-hand box (without cross-attention) and treat the prompt and the answer as one sequence ([MLP Note 12 §16](../../Machine-Learning-Paradigms/Notes/12-Transformers-Explained.md#16-three-families-encoder-only-decoder-only-encoder-decoder-)).
 
-### 8.3 Autoregressive generation and the Transformer Explainer (slide 14)
+### 8.3 Autoregressive generation and the Transformer Explainer
 
-**Slide 14** is a screenshot of the **Transformer Explainer** website (Cho et al., 2024), which runs a small real LLM, GPT-2, in the browser. The prompt is *"My name"*. You can see:
+The **Transformer Explainer** website (Cho et al., 2024) runs a small real LLM, GPT-2, in the browser. With the prompt *"My name"* you can see:
 
 - the two input tokens *My* and *name* turned into embeddings;
 - inside **Transformer Block 1**, multi-head self-attention, with each token split into a **Query (Q)**, **Key (K)** and **Value (V)** vector; the panel shows *Head 1 of 12*;
@@ -306,15 +302,15 @@ Here $`e \approx 2.718`$ is Euler's number and the sum in the denominator runs o
 
 With $`T = 0.5`$ the logits double to (4, 2, 0) and $`p = (0.8668, 0.1173, 0.0159)`$: sharper, more predictable. With $`T = 2`$ they halve and $`p = (0.5065, 0.3072, 0.1863)`$: flatter, more random. **Top-k** keeps only the $`k`$ most likely tokens, re-normalises them to sum to 1, and samples among them.
 
-Notebook Part B repeats this with toy logits for the slide's candidates (is, 's, was, and): at $`T = 0.8`$ it gives is = 0.9847, 's = 0.0124, was = 0.0019, and = 0.0010. These logits are invented, not GPT-2's.
+Notebook Part B repeats this with toy logits for the candidates (is, 's, was, and): at $`T = 0.8`$ it gives is = 0.9847, 's = 0.0124, was = 0.0019, and = 0.0010. These logits are invented, not GPT-2's.
 
 **Why this matters for speech.** The LLM produces its answer **one token at a time**. That is slow for a long answer (latency, §11.2), but it also means the beginning of the answer is ready early: a speaking system can start talking before the LLM has finished writing (streaming).
 
 ---
 
-## 9. The Mouth: Text-to-Speech (Slides 15–16) 🟢
+## 9. The Mouth: Text-to-Speech 🟢
 
-**Slides 15–16:** *TTS converts text to speech.* Chat bubbles go into a TTS box and a waveform comes out; slide 16 adds the speaking-face icon (the "mouth" of slide 6).
+**TTS converts text to speech.** Text goes in and a waveform comes out; it is the "mouth" of §5.
 
 **Intuition.** TTS is a newsreader: given a script, it reads it aloud with a natural voice.
 
@@ -330,9 +326,9 @@ Notebook Part B repeats this with toy logits for the slide's candidates (is, 's,
 
 ---
 
-## 10. The Cascaded Spoken LLM and the Class Demo (Slides 17–18) 🟢
+## 10. The Cascaded Spoken LLM and a Health-Care Demo 🟢
 
-**Slide 17** joins the three parts:
+The cascade joins the three parts:
 
 ```mermaid
 flowchart LR
@@ -343,13 +339,13 @@ flowchart LR
 - **Text LM:** a text-based large language model (text → text);
 - **TTS:** text-to-speech synthesis (text → speech).
 
-This is called a **cascade**: like water falling down a series of steps, the output of each stage is the input of the next. It is the "human analogous" design of slide 6.
+This is called a **cascade**: like water falling down a series of steps, the output of each stage is the input of the next. It is the "human analogous" design of §5.
 
-### The class demo (slide 18)
+### A health-care assistant built as a cascade
 
-**Slide 18** shows a **health-care assistant** built as a cascade and run on a laptop, with a photo of the code in an editor. Its parts:
+A class demo was a **health-care assistant** built as a cascade and run on a laptop. Its parts:
 
-| Slide text | What it is |
+| Part | What it is |
 |---|---|
 | **ASR: Whisper** | OpenAI's open-source speech recogniser (Radford et al., 2022) |
 | **TTS: VCTK/VITS** | **VITS** is the TTS model (Kim et al., 2021). **VCTK** is not a model but a **dataset**: about 44,000 short clips read by 109 native English speakers with various accents (as described in the VITS paper). "VCTK/VITS" means a VITS voice trained on VCTK, so it can speak in many voices. |
@@ -357,7 +353,7 @@ This is called a **cascade**: like water falling down a series of steps, the out
 
 **What quantisation buys (worked example).** Each parameter is one number. Stored at 16 bits (2 bytes) each, 2.7 billion parameters need $`2.7 \times 10^{9} \times 2 = 5.4 \times 10^{9}`$ bytes = 5.4 GB. At exactly 4 bits (half a byte) each they need $`2.7 \times 10^{9} \times 0.5 = 1.35 \times 10^{9}`$ bytes = 1.35 GB, a quarter of the size. (Real Q4 files are somewhat larger, because some layers keep more bits and the file stores scaling factors.) The price is a small loss of accuracy.
 
-**What the code on the slide shows.** The readable lines (in a function `listen_and_transcribe()`) include a comment *"Final silence detection (based on VAD)"*, a check `if time.time() - last_speech_time > FINAL_SILENCE_SEC` that prints *"Final silence detected, ending ASR"*, and then *"Final ASR (target speaker only)"* calling `asr.transcribe(asr_buffer, beam_size=5, language="en")`. In words:
+**What the demo code does.** The code (in a function `listen_and_transcribe()`) includes a comment *"Final silence detection (based on VAD)"*, a check `if time.time() - last_speech_time > FINAL_SILENCE_SEC` that prints *"Final silence detected, ending ASR"*, and then *"Final ASR (target speaker only)"* calling `asr.transcribe(asr_buffer, beam_size=5, language="en")`. In words:
 
 1. a **voice activity detector (VAD)** watches the microphone;
 2. when the user has been silent for a fixed time, the system decides the user has finished (**endpointing**);
@@ -368,9 +364,9 @@ Step 2 is itself a source of delay: the system must *wait* for silence before it
 
 ---
 
-## 11. Drawbacks of the Cascade: Errors and Delay (Slide 19) 🟡
+## 11. Drawbacks of the Cascade: Errors and Delay 🟡
 
-**Slide 19** names two drawbacks: **error propagation** and **"delay of each system will be added"**. A third, just as important, is implied by slide 20 and stated by OpenAI (§11.3): text throws information away.
+The cascade has two main drawbacks: **error propagation** and **the delay of each system adding up**. A third, just as important, is stated by OpenAI (§11.3): text throws information away.
 
 ### 11.1 Error propagation
 
@@ -433,11 +429,11 @@ A cascade turns speech into plain text after the first stage, so the LLM **never
 
 ---
 
-## 12. Can We Build a Speech LLM Directly? (Slide 20) 🟡
+## 12. Can We Build a Speech LLM Directly? 🟡
 
-**Slide 20** asks whether we can train an LLM **directly on speech, like text**, and lists why that is hard:
+Can we train an LLM **directly on speech, like text**? It is hard, for these reasons:
 
-| Slide bullet | Meaning |
+| Issue | Meaning |
 |---|---|
 | **Directly like text?** | Could we just replace text tokens by "speech tokens" and train the same way? (§13) |
 | **Speech has more information than text (variation)** | The same word is never spoken the same way twice: different speakers, accents, speeds, emotions, microphones, background noise. The model must learn all this variation, not just the words. |
@@ -445,18 +441,18 @@ A cascade turns speech into plain text after the first stage, so the LLM **never
 | **More data and more computation** | Speech is long: 10 seconds of speech is 160,000 numbers at 16 kHz, and still hundreds of tokens after compression, versus about 30–40 text tokens (§13.4). Longer sequences cost more to train on. |
 | **To start with: text LLM and better interaction with speech may be the way** | Practical route: keep a strong text LLM and improve how speech gets into it (encoder + adapter, §14–15). |
 
-The diagram at the bottom of slide 20 is the cascade again, as the starting point.
+The cascade of §10 is the starting point.
 
 ---
 
-## 13. Tokens in Speech (Slide 21) 🟡
+## 13. Tokens in Speech 🟡
 
-**Slide 21** puts text and speech side by side:
+Put text and speech side by side:
 
-- **Text:** byte sequence → **BPE** → token sequence **31 42 31** (as on slide 12).
+- **Text:** byte sequence → **BPE** → token sequence **31 42 31** (as in §8.1).
 - **Speech:** waveform → **???** → token sequence **3 77 23 4**.
 
-The red caption: *"Text is discrete whereas speech is continuous (man made vs natural)."* The question mark is the topic of this section: **what goes in place of BPE for speech?**
+The key contrast: *text is discrete whereas speech is continuous* (man-made versus natural). The question mark is the topic of this section: **what goes in place of BPE for speech?**
 
 ### 13.1 Discrete vs continuous
 
@@ -506,7 +502,7 @@ Synthetic vowels /i/, /a/, /u/ and silence were generated for two toy "voices" (
 
 With $`K = 8`$, k-means split /i/ and /u/ **by voice**. For /u/: one token holds 80 frames, all /u/, and 78 of them come from the 210 Hz voice; another token holds 85 frames (82 of them /u/), and 84 of them come from the 110 Hz voice. /i/ is split the same way (70 of 71 frames from the 210 Hz voice in one token, 67 of 70 from the 110 Hz voice in another). The tokens started encoding **who** was speaking, not only **what** was said. Real systems face the same trade-off: more units keep more detail (speaker, prosody) but make the "language" of units bigger and less word-like.
 
-### 13.4 Real speech tokenisers (🔴 beyond the slides)
+### 13.4 Real speech tokenisers (🔴 advanced)
 
 | Kind | Example | How tokens are made | Rate |
 |---|---|---|---|
@@ -528,13 +524,13 @@ R = f \times \log_2 K
 
 ![Number of items for 10 seconds of speech](images/07_token_rates.png)
 
-The Moshi paper notes that English speech corresponds to about 3 to 4 text tokens per second; 50 speech units per second is 12.5 to 16.7 times as many. This is the "more computation" of slide 20.
+The Moshi paper notes that English speech corresponds to about 3 to 4 text tokens per second; 50 speech units per second is 12.5 to 16.7 times as many. This is the "more computation" of §12.
 
 ---
 
-## 14. The Speech Encoder (Slides 22–23) 🟡
+## 14. The Speech Encoder 🟡
 
-### 14.1 Slide 22: speech → vectors
+### 14.1 Speech → vectors
 
 - **"Speech to representation / vector space mapping."** A **speech encoder** turns audio into a sequence of vectors (one every 10–20 ms), each a point in a **vector space** where similar sounds land close together. A **representation** is just "the numbers the model uses to describe the input".
 - **"Traditional features vs learned features."**
@@ -551,22 +547,22 @@ The Moshi paper notes that English speech corresponds to about 3 to 4 text token
 - **Supervised:** Whisper's encoder was trained, together with a text decoder, to output transcripts (680,000 hours). Its encoder vectors therefore carry what is needed to recover words. Front end: audio at 16 kHz → 80-channel log mel spectrogram with 25 ms windows every 10 ms → two convolution layers, the second with stride 2 → transformer blocks. So 30 s of audio gives $`30 / 0.010 = 3000`$ mel frames and $`3000 / 2 = 1500`$ encoder vectors (50 per second). Whisper Large's vectors have 1,280 numbers each.
 - **Self-supervised:** wav2vec 2.0 and HuBERT learn from **unlabelled** audio by hiding parts of it and predicting them, the same "fill in the blank" trick as BERT (see [MLP Note 09](../../Machine-Learning-Paradigms/Notes/09-Neural-Networks-and-Self-Supervised-Learning.md)). No transcripts needed.
 
-### 14.2 Slide 23: from speech vectors to the LLM
+### 14.2 From speech vectors to the LLM
 
-Slide 23 lists the ways of connecting a speech encoder to a text LLM. Read each bullet as one design option:
+There are several ways of connecting a speech encoder to a text LLM. Read each row as one design option:
 
-| Bullet | Meaning |
+| Option | Meaning |
 |---|---|
 | **Speech representation to text representation mapping** | Learn a function that moves speech vectors into the same space as the LLM's text embeddings, so the LLM can read them as if they were (unusual) words. This is the adapter of §15. |
 | **Continuous to discrete mapping** / **Discretise speech representation** | Turn encoder vectors into token IDs (§13) and add them to the LLM's vocabulary as new "words". Examples: SpeechGPT; GSLM. |
-| **"Generative flow methods enables of to mapping connectors"** | The sentence on the slide is garbled (§21). The key word is **connectors**: the trainable modules (adapters, projectors) that map one representation into another. |
+| **Generative-flow and other mapping connectors** | The key word is **connectors**: the trainable modules (adapters, projectors) that map one representation into another. |
 | **Fine-tuning the entire pipeline with speech representation** | After the connector works, also update the encoder and/or the LLM on speech data, so all parts adapt to each other. |
 
 ---
 
-## 15. Spoken LLM with an Adapter (Slide 24) 🟡
+## 15. Spoken LLM with an Adapter 🟡
 
-**Slide 24** is the design the lecture calls **"the most common approach for spoken LLMs"**:
+This is the design the lecture calls **"the most common approach for spoken LLMs"**:
 
 ```mermaid
 flowchart BT
@@ -578,7 +574,7 @@ flowchart BT
     L --> O["output text"]
 ```
 
-On the slide the **adapter** has a 🔥 (flame) icon and the **text LLM** a ❄️ (snowflake) icon. These icons are a common convention: 🔥 = **trainable** (its parameters are updated during training), ❄️ = **frozen** (its parameters are kept fixed).
+In diagrams the **adapter** carries a 🔥 (flame) icon and the **text LLM** a ❄️ (snowflake) icon. These icons are a common convention: 🔥 = **trainable** (its parameters are updated during training), ❄️ = **frozen** (its parameters are kept fixed).
 
 **Intuition: an interpreter.** A brilliant professor (the LLM) speaks only "text-embedding language". A sound engineer (the speech encoder) describes audio in "speech-vector language". Instead of re-educating the professor, you hire a small **interpreter** (the adapter) who translates the engineer's descriptions into words the professor understands. Only the interpreter needs training.
 
@@ -611,9 +607,9 @@ When the LLM itself must change a little, a common trick is **LoRA** (Hu et al.,
 
 ---
 
-## 16. Audio Flamingo 3: A Real Adapter-Based Model (Slide 25) 🟡
+## 16. Audio Flamingo 3: A Real Adapter-Based Model 🟡
 
-**Slide 25** (titled "Flamingo 3 Architecture"; the model is **Audio Flamingo 3**, AF3, from NVIDIA, Goel et al. 2025) reproduces the paper's overview figure. AF3 is a **large audio-language model**: it understands speech, non-speech sounds and music, and can answer by voice.
+**Audio Flamingo 3** (AF3, from NVIDIA, Goel et al. 2025) is a real adapter-based model. It is a **large audio-language model**: it understands speech, non-speech sounds and music, and can answer by voice.
 
 **Right side: the model at work.**
 
@@ -630,12 +626,12 @@ flowchart BT
     T --> H
 ```
 
-| Component on the slide | What the paper says it does |
+| Component | What the paper says it does |
 |---|---|
 | **AF-Whisper** | One audio encoder for speech, sound and music, built from Whisper. Audio is processed in non-overlapping 30-second windows; features come out at 50 Hz with 1,280 numbers each, then a pooling layer with stride 2 halves the rate. |
 | **Audio Adaptor** | Maps the encoder's vectors into the LLM's text-embedding space; the results are used as a prompt alongside the text instruction. |
 | **Large Language Model** | Qwen2.5-7B, a 7-billion-parameter decoder-only LLM. |
-| **Chat History** | Earlier turns are fed back, enabling **multi-turn, multi-audio chat** (turn 2 on the slide: *"Can you compare it to this audio?"* with a second recording). |
+| **Chat History** | Earlier turns are fed back, enabling **multi-turn, multi-audio chat** (for example turn 2: *"Can you compare it to this audio?"* with a second recording). |
 | **On-demand thinking** | If the prompt asks *"Please think and reason before you respond"*, the model writes out reasoning before answering. |
 | **Streaming TTS** | A decoder-only transformer that produces audio tokens as the LLM's text tokens arrive, so speech starts before the full answer is written. The paper reports a time to first token of 0.15 s for this TTS. |
 
@@ -645,19 +641,19 @@ flowchart BT
 
 | Stage | Name | What is trained (from the paper) |
 |---|---|---|
-| 1 | Pre-training (alignment) | **Only the adaptor**; encoder and LLM frozen (exactly slide 24) |
+| 1 | Pre-training (alignment) | **Only the adaptor**; encoder and LLM frozen (exactly the design of §15) |
 | 2 | Encoder tuning | Encoder and adaptor; LLM still frozen |
 | 3 | Full fine-tuning | The whole model, on reasoning-focused audio question-answer data |
 | 3.5 | Context extension and thinking | LoRA adapters on the LLM, for long audio and on-demand reasoning |
 | 4 | Chat and voice-to-voice training | The whole model, on multi-turn chat data |
 
-**Why it matters for this lecture.** AF3 is the adapter design of slide 24 scaled up, with a streaming TTS bolted on to make it a talking system. It is not fully end-to-end: the LLM still "thinks" in text tokens, and a separate TTS speaks them.
+**Why it matters for this lecture.** AF3 is the adapter design of §15 scaled up, with a streaming TTS bolted on to make it a talking system. It is not fully end-to-end: the LLM still "thinks" in text tokens, and a separate TTS speaks them.
 
 ---
 
 ## 17. Cascaded vs End-to-End: The Trade-offs 🟡
 
-The lecture moves from the cascade (slides 17–19) to the adapter design (slides 22–25) and points to speech-to-speech models as the future (slide 29). This section compares them side by side. (🔴 The details of end-to-end models go beyond the slides.)
+The lecture moves from the cascade (§10–11) to the adapter design (§14–16) and points to speech-to-speech models as the future (§20). This section compares them side by side. (🔴 The details of end-to-end models are advanced.)
 
 **Three families.**
 
@@ -683,9 +679,9 @@ The lecture moves from the cascade (slides 17–19) to the adapter design (slide
 
 ---
 
-## 18. Challenges at the Input (Slide 26) 🟡
+## 18. Challenges at the Input 🟡
 
-**Slide 26** lists what can go wrong **before** the model even understands anything.
+Several things can go wrong **before** the model even understands anything.
 
 ### 18.1 "How to know when speech starts?": speech activity detection (SAD)
 
@@ -705,7 +701,7 @@ If someone else is talking in the background, or a TV is on, the ASR or the spee
 
 ### 18.3 Speaker detection, language detection, separation
 
-- **Speaker detection / diarisation:** *who* is speaking? The class demo transcribes the "target speaker only" (slide 18). A health assistant should respond to the patient, not to the TV.
+- **Speaker detection / diarisation:** *who* is speaking? The class demo transcribes the "target speaker only" (§10). A health assistant should respond to the patient, not to the TV.
 - **Language detection:** *which language* is being spoken, so the right ASR model or setting is used (the demo hard-codes `language="en"`).
 - **Speaker or language separation:** pull apart overlapping voices into separate streams.
 
@@ -715,9 +711,9 @@ If someone else is talking in the background, or a TV is on, the ASR or the spee
 
 ---
 
-## 19. Challenges in Understanding and Response (Slides 27–28) 🟡
+## 19. Challenges in Understanding and Response 🟡
 
-### 19.1 Understanding (slide 27)
+### 19.1 Understanding
 
 | Challenge | What it means | Example |
 |---|---|---|
@@ -728,81 +724,55 @@ If someone else is talking in the background, or a TV is on, the ASR or the spee
 
 **Real data on code-switching.** The MUCS 2021 challenge (Diwan et al., 2021) provided about 600 hours of transcribed speech in seven Indian languages, including Hindi–English and Bengali–English code-switched data; its baseline code-switching system had a WER of 32.45% on the test set.
 
-### 19.2 Response (slide 28)
+### 19.2 Response
 
 - **Empathy:** the reply should fit the user's state: calm and gentle to a worried patient, brief to someone in a hurry. This needs both understanding emotion (input) and *expressing* it (TTS with controllable tone), which is why text-only cascades struggle (§11.3).
 - **Delay:** see §11.2. A correct answer that arrives 5 seconds late still feels wrong in a conversation.
 
 ---
 
-## 20. The Future of Spoken LLMs (Slides 29–30) 🟢
+## 20. The Future of Spoken LLMs 🟢
 
-**Slide 29** lists four directions:
+Four directions look promising:
 
 1. **Speech-to-speech mapping instead of a text LLM:** the end-to-end family of §17, where speech is never forced through text.
-2. **More computation ("Quantum may be the future"):** speech models need much more compute than text models (§13.4). The slide's mention of quantum computing is the lecturer's speculation about the long term; today's spoken LLMs are trained on ordinary GPU clusters (Audio Flamingo 3 lists 128 A100 GPUs in its training settings).
+2. **More computation ("Quantum may be the future"):** speech models need much more compute than text models (§13.4). The lecturer's mention of quantum computing is speculation about the long term; today's spoken LLMs are trained on ordinary GPU clusters (Audio Flamingo 3 lists 128 A100 GPUs in its training settings).
 3. **Task-specific spoken LLMs:** smaller models specialised for one job (like the health-care demo) rather than one universal model.
 4. **Application areas:** biometric (voice identity), biomedical (voice-based diagnosis), communication (voice bots, translation), EduTech (spoken tutors, language learning).
 
-**Slide 30:** *Thank you.*
-
 ---
 
-## 21. 🔍 Slide Corrections
-
-Each item was checked against the rendered slide.
-
-| Slide | On the slide | Correction / clarification |
-|---|---|---|
-| 1 | "Lecture 2" | The deck file is `Lecture 7.pdf`; "Lecture 2" counts only the speech-part lectures. Not an error, but worth knowing when matching files to lectures. |
-| 2 | "multi tern chat" | **Multi-turn** chat. |
-| 3 | "Only in constraint scenario" | "Only in **constrained** scenarios" (the pipeline works only in narrow, pre-defined domains). |
-| 9, 10 | "Usage are limited for hand free interaction" | "Usage **is** limited for **hands-free** interaction." |
-| 9 | Figure with no source line | It is Fig. 2 of Zhao et al., *A Survey of Large Language Models* (2023). "NPLM" and "NLPS" are the survey's abbreviations for two early neural-LM papers (*A neural probabilistic language model*; *Natural language processing (almost) from scratch*). |
-| 13 | Encoder and decoder each drawn once | In Vaswani et al. (2017) each block is stacked N = 6 times; "MLPs" is the paper's "Feed Forward" layer. |
-| 18 | "TTS: VCTK/VITS" | **VITS** is the TTS model; **VCTK** is the multi-speaker English **dataset** it was trained on (about 44,000 clips from 109 speakers), not a second model. |
-| 18 | "LLM: phi-2.Q4" | Phi-2 (2.7 billion parameters) quantised to 4-bit weights, e.g. the GGUF file `phi-2.Q4_K_M.gguf`. |
-| 20 | "more information then text"; "Text is fix" | "more information **than** text"; "text is **fixed**". |
-| 23 | "Generative flow methods enables of to mapping connectors" | Garbled. The intended point is that **connectors** (adapters / projectors) map speech representations into the LLM's input space (§14.2). |
-| 25 | "Flamingo 3 Architecture" | The model is **Audio Flamingo 3** (NVIDIA, Goel et al., 2025). Plain "Flamingo" is a different model: DeepMind's 2022 **visual** language model (Alayrac et al.). |
-| 26 | "speech activity detection (SAD)" | Correct; the demo code on slide 18 uses the more common name **VAD** (voice activity detection) for the same thing. |
-| 29 | "Quantum may be the future" | An opinion about the future, not an established fact; current spoken LLMs are trained on GPUs. |
-
-The deck has no hyperlink annotations; the only URL printed on a slide (slide 14, `https://poloclub.github.io/transformer-explainer/`) works.
-
----
-
-## 22. Real-World Case Studies 🟢
+## 21. Real-World Case Studies 🟢
 
 ### Case 1: ChatGPT Voice Mode, from cascade to end-to-end (OpenAI, 2024)
 
-OpenAI's announcement of GPT-4o describes the earlier Voice Mode as **"a pipeline of three separate models"**: one transcribes audio to text, GPT-3.5 or GPT-4 writes a text reply, a third converts the text to audio. Average latencies were **2.8 s** (GPT-3.5) and **5.4 s** (GPT-4), and the main model "can't directly observe tone, multiple speakers, or background noises, and it can't output laughter, singing, or express emotion." GPT-4o was trained as **one model end-to-end** across text, vision and audio and responds to audio in **as little as 232 ms, with an average of 320 ms**. This one product shows all three drawbacks of slide 19 and §11.3, and the fix of slide 29.
+OpenAI's announcement of GPT-4o describes the earlier Voice Mode as **"a pipeline of three separate models"**: one transcribes audio to text, GPT-3.5 or GPT-4 writes a text reply, a third converts the text to audio. Average latencies were **2.8 s** (GPT-3.5) and **5.4 s** (GPT-4), and the main model "can't directly observe tone, multiple speakers, or background noises, and it can't output laughter, singing, or express emotion." GPT-4o was trained as **one model end-to-end** across text, vision and audio and responds to audio in **as little as 232 ms, with an average of 320 ms**. This one product shows all three drawbacks of §11 and the fix of §20.
 
 ### Case 2: Moshi, a full-duplex spoken LLM (Kyutai, 2024)
 
-The Moshi paper starts from the same complaint as slide 19: pipelines of VAD, ASR, text dialogue and TTS have "a latency of several seconds", lose non-linguistic information, and need strict speaker turns. Moshi instead generates speech as tokens of a neural audio codec (Mimi: 12.5 frames per second, 8 codebooks of 2,048 entries, 1.1 kbps), models the user's and its own speech as parallel streams, and first predicts time-aligned text tokens as an "inner monologue". Reported latency: **160 ms in theory, 200 ms in practice**, inside the range of human turn-taking gaps. It starts from a text LLM backbone, the "start with a text LLM" idea of slide 20.
+The Moshi paper starts from the same complaint as §11: pipelines of VAD, ASR, text dialogue and TTS have "a latency of several seconds", lose non-linguistic information, and need strict speaker turns. Moshi instead generates speech as tokens of a neural audio codec (Mimi: 12.5 frames per second, 8 codebooks of 2,048 entries, 1.1 kbps), models the user's and its own speech as parallel streams, and first predicts time-aligned text tokens as an "inner monologue". Reported latency: **160 ms in theory, 200 ms in practice**, inside the range of human turn-taking gaps. It starts from a text LLM backbone, the "start with a text LLM" idea of §12.
 
 ### Case 3: Whisper hallucinations (Koenecke et al., FAccT 2024)
 
-"Careless Whisper" evaluated OpenAI's Whisper and found that roughly **1%** of transcriptions contained entire hallucinated phrases or sentences, **38%** of which contained explicit harms (violence, false associations, false authority). Hallucinations were more frequent for speakers with aphasia, who have longer non-vocal pauses. For a cascaded assistant (like the slide-18 demo, which uses Whisper), invented text at stage 1 becomes a confident wrong answer at stage 2: error propagation with real consequences in health care.
+"Careless Whisper" evaluated OpenAI's Whisper and found that roughly **1%** of transcriptions contained entire hallucinated phrases or sentences, **38%** of which contained explicit harms (violence, false associations, false authority). Hallucinations were more frequent for speakers with aphasia, who have longer non-vocal pauses. For a cascaded assistant (like the §10 demo, which uses Whisper), invented text at stage 1 becomes a confident wrong answer at stage 2: error propagation with real consequences in health care.
 
 ### Case 4: Code-switching ASR for Indian languages (MUCS 2021)
 
-The Multilingual and Code-Switching ASR challenge (Diwan et al., 2021) released about **600 hours** of transcribed speech in seven Indian languages: Hindi, Marathi, Odia, Tamil, Telugu and Gujarati for the multilingual task, plus Hindi–English and Bengali–English code-switched sets (Bengali appears only in code-switched form). Baseline WERs were **30.73%** (multilingual) and **32.45%** (code-switching). Feed such a transcript into a cascade and roughly one word in three reaching the LLM is wrong, which is the slide-27 challenge in numbers.
+The Multilingual and Code-Switching ASR challenge (Diwan et al., 2021) released about **600 hours** of transcribed speech in seven Indian languages: Hindi, Marathi, Odia, Tamil, Telugu and Gujarati for the multilingual task, plus Hindi–English and Bengali–English code-switched sets (Bengali appears only in code-switched form). Baseline WERs were **30.73%** (multilingual) and **32.45%** (code-switching). Feed such a transcript into a cascade and roughly one word in three reaching the LLM is wrong, which is the code-switching challenge of §19.1 in numbers.
 
 ### Case 5: Audio Flamingo 3 (NVIDIA, 2025)
 
-The model on slide 25. Trained only on open-source audio data, it reports state-of-the-art results on over 20 audio understanding and reasoning benchmarks, handles audio up to 10 minutes long, multi-turn multi-audio chat and voice-to-voice interaction, and follows the adapter recipe of slide 24 in its first training stage (§16).
+The model of §16. Trained only on open-source audio data, it reports state-of-the-art results on over 20 audio understanding and reasoning benchmarks, handles audio up to 10 minutes long, multi-turn multi-audio chat and voice-to-voice interaction, and follows the adapter recipe of §15 in its first training stage (§16).
 
 ---
 
-## 23. ⚠️ Common Confusions
+## 22. ⚠️ Common Confusions
 
 | Confusion | Clarification |
 |---|---|
 | "A spoken LLM is just ASR + ChatGPT + TTS." | That is one design (the cascade). Adapter-based and end-to-end designs feed speech information to the model without a transcript in the middle. |
-| "VCTK is a TTS model." | VCTK is a **dataset** of English speakers; VITS is the model (slide 18). |
-| "Flamingo 3 on slide 25 is DeepMind's Flamingo." | It is NVIDIA's **Audio** Flamingo 3; DeepMind's Flamingo (2022) is a vision-language model. |
+| "VCTK is a TTS model." | VCTK is a **dataset** of English speakers; VITS is the model. |
+| "Audio Flamingo 3 is DeepMind's Flamingo." | It is NVIDIA's **Audio** Flamingo 3; DeepMind's Flamingo (2022) is a vision-language model. |
 | "Speech tokens are like words." | A speech token covers 10–80 ms of sound; many tokens make one phoneme, and a token may also encode speaker or pitch (the K = 8 result of §13.3). |
 | "More clusters always give better speech tokens." | More clusters keep more detail but split the same sound across speakers (completeness fell from 0.922 at K = 4 to 0.507 at K = 16 in the toy). The right K depends on the task (GSLM found that which of 50, 100 or 200 units works best depends on the task and the encoder). |
 | "Frozen means the model is not used." | A frozen model still runs on every input; only its parameters are not updated during training. |
@@ -814,17 +784,17 @@ The model on slide 25. Trained only on open-source audio data, it reports state-
 
 ---
 
-## 24. 🎯 Exam / Interview Questions
+## 23. 🎯 Exam / Interview Questions
 
 <details>
 <summary><b>Q1.</b> Draw the cascaded spoken LLM and map each block to a human organ.</summary>
 
-Speech → ASR (ear: hears and recognises words) → text LLM (brain: understands and composes a reply) → TTS (mouth: speaks) → speech. Slides 6 and 17.
+Speech → ASR (ear: hears and recognises words) → text LLM (brain: understands and composes a reply) → TTS (mouth: speaks) → speech. (§5 and §10)
 
 </details>
 
 <details>
-<summary><b>Q2.</b> Give the two drawbacks of the cascade named on slide 19, and one more.</summary>
+<summary><b>Q2.</b> Give the two drawbacks of the cascade, and one more.</summary>
 
 (1) **Error propagation:** ASR mistakes are passed to the LLM, which cannot recover them because it never hears the audio. (2) **Added delay:** each stage waits for the previous one, so latencies add. (3) **Information loss:** tone, emotion, speaker identity and background sounds are discarded when speech becomes plain text.
 
@@ -838,7 +808,7 @@ BPE merges frequent neighbouring symbols from a **finite alphabet** (bytes). Spe
 </details>
 
 <details>
-<summary><b>Q4.</b> Explain the roles of the speech encoder, adapter and LLM on slide 24, and which are trained.</summary>
+<summary><b>Q4.</b> Explain the roles of the speech encoder, adapter and LLM in the adapter design, and which are trained.</summary>
 
 The **encoder** turns audio into a sequence of vectors. The **adapter** maps those vectors into the LLM's embedding space (and often shortens the sequence). The **LLM** reads them together with the text instruction and generates text. In the basic recipe only the adapter is trained (🔥); the LLM is frozen (❄️), and usually the encoder too at first.
 
@@ -868,7 +838,7 @@ $`\text{WER} = (S + D + I)/N`$. One substitution (the → a), one deletion (now)
 <details>
 <summary><b>Q8.</b> List the input challenges for a spoken LLM.</summary>
 
-Detecting when speech starts and ends (SAD/VAD); background speech from other speakers or languages, which can make the LLM respond to the wrong content or hallucinate; identifying or separating speakers and languages; enhancing noisy or reverberant speech (slide 26).
+Detecting when speech starts and ends (SAD/VAD); background speech from other speakers or languages, which can make the LLM respond to the wrong content or hallucinate; identifying or separating speakers and languages; enhancing noisy or reverberant speech (§18).
 
 </details>
 
@@ -888,12 +858,12 @@ Speech varies far more than text (speakers, accents, emotions, noise), so more d
 
 ---
 
-## 25. 📝 Practice Problems
+## 24. 📝 Practice Problems
 
-25 problems: 🟢 basic · 🟡 exam-standard · 🔴 beyond the slides. Every number was computed in Python (see the notebook for the toy experiments).
+25 problems: 🟢 basic · 🟡 exam-standard · 🔴 advanced. Every number was computed in Python (see the notebook for the toy experiments).
 
 <details>
-<summary><b>P1 🟢 (MCQ).</b> In the Zue & Glass pipeline (slide 3), which module converts the recognised words into a semantic frame? (a) Dialogue manager (b) Language understanding (c) Language generation (d) Discourse context</summary>
+<summary><b>P1 🟢 (MCQ).</b> In the Zue & Glass pipeline, which module converts the recognised words into a semantic frame? (a) Dialogue manager (b) Language understanding (c) Language generation (d) Discourse context</summary>
 
 **(b) Language understanding.** It turns words into a meaning (the semantic frame with slots). The dialogue manager then decides what to do with it; language generation writes the reply; discourse context remembers previous turns.
 
@@ -902,7 +872,7 @@ Speech varies far more than text (speakers, accents, emotions, noise), so more d
 <details>
 <summary><b>P2 🟢 (MCQ).</b> In the "human analogous" cascade, the brain corresponds to: (a) ASR (b) TTS (c) Text LLM (d) VAD</summary>
 
-**(c) Text LLM.** Ear = ASR, brain = text LLM, mouth = TTS (slides 6 and 17).
+**(c) Text LLM.** Ear = ASR, brain = text LLM, mouth = TTS (§5 and §10).
 
 </details>
 
@@ -935,7 +905,7 @@ Alignment: book ✓, an ✓, appointment → apartment (S), for ✓, tomorrow �
 </details>
 
 <details>
-<summary><b>P7 🟢 (short).</b> Slide 12 turns 7 bytes into the tokens 31, 42, 31. Explain why 31 appears twice, and why the merges depend on "a given dataset".</summary>
+<summary><b>P7 🟢 (short).</b> In §8.1, 7 bytes become the tokens 31, 42, 31 (the pair blue + green is merged into ID 31, used at both ends). Explain why 31 appears twice, and why the merges depend on "a given dataset".</summary>
 
 The byte pair blue + green appears at the start and at the end, and BPE has merged that pair into one vocabulary entry with ID 31, so both occurrences get 31. Pink + grey + yellow were merged into entry 42. BPE learns its merges by counting which pairs are most frequent in a **training dataset**; a different dataset gives different counts, so different merges and a different vocabulary.
 
@@ -1015,7 +985,7 @@ Total stride $`4 \times 5 \times 6 \times 8 \times 2 = 1920`$, so $`24000/1920 =
 </details>
 
 <details>
-<summary><b>P17 🟢 (short).</b> On slide 24, what do the flame and snowflake icons mean, and why freeze the LLM?</summary>
+<summary><b>P17 🟢 (short).</b> In the adapter design of §15, what do the flame and snowflake icons mean, and why freeze the LLM?</summary>
 
 🔥 = trainable (updated during training), ❄️ = frozen (fixed). Freezing the LLM saves compute (millions instead of billions of trainable parameters), protects its text knowledge from being overwritten (catastrophic forgetting), and needs less paired speech-text data.
 
@@ -1058,7 +1028,7 @@ It depends on the task. For understanding *what* was said, splitting a sound by 
 </details>
 
 <details>
-<summary><b>P23 🟢 (short).</b> Name the three parts of the slide-18 demo and correct the TTS entry.</summary>
+<summary><b>P23 🟢 (short).</b> Name the three parts of the §10 health-care demo and correct the TTS entry ("VCTK/VITS").</summary>
 
 ASR: Whisper. LLM: Phi-2 quantised to 4 bits (phi-2.Q4). TTS: VITS, trained on the VCTK multi-speaker dataset; VCTK is the data, not a model.
 
@@ -1074,7 +1044,7 @@ ASR: Whisper. LLM: Phi-2 quantised to 4 bits (phi-2.Q4). TTS: VITS, trained on t
 <details>
 <summary><b>P25 🔴 (long).</b> A hospital wants a Kannada–English voice assistant for patients by phone. Compare a cascade with an adapter-based design and recommend one.</summary>
 
-**Cascade** (Kannada/English ASR → text LLM → TTS): quick to build from existing parts, transcripts can be logged and audited (important for medical safety), and each part can be replaced. But code-switching (slide 27) is hard for ASR, ASR errors on drug names propagate, latency adds up over a phone line, and the LLM cannot hear distress in the voice (slide 28, empathy).
+**Cascade** (Kannada/English ASR → text LLM → TTS): quick to build from existing parts, transcripts can be logged and audited (important for medical safety), and each part can be replaced. But code-switching (§19.1) is hard for ASR, ASR errors on drug names propagate, latency adds up over a phone line, and the LLM cannot hear distress in the voice (§19.2, empathy).
 
 **Adapter-based** (speech encoder → adapter → LLM, plus streaming TTS): the LLM receives acoustic information (emotion, hesitation), there is no single hard transcript decision, and only the adapter needs training first. But it needs paired Kannada–English speech–text data, is harder to audit, and still needs TTS.
 
@@ -1084,7 +1054,7 @@ ASR: Whisper. LLM: Phi-2 quantised to 4 bits (phi-2.Q4). TTS: VITS, trained on t
 
 ---
 
-## 26. 🧾 Cheat Sheet
+## 25. 🧾 Cheat Sheet
 
 **Three designs**
 
@@ -1119,7 +1089,7 @@ ASR: Whisper. LLM: Phi-2 quantised to 4 bits (phi-2.Q4). TTS: VITS, trained on t
 | Mimi | 12.5 Hz × 8 codebooks × 2,048 entries = 1.1 kbps |
 | Text | about 3–4 tokens per second of speech |
 
-**Slide 26–28 challenges in one line:** know when speech starts/ends (VAD), ignore background speakers, detect speaker and language, clean the audio; understand code-switching, emotion, accent and voice characteristics; reply with empathy and without delay.
+**Challenges in one line (§18–19):** know when speech starts/ends (VAD), ignore background speakers, detect speaker and language, clean the audio; understand code-switching, emotion, accent and voice characteristics; reply with empathy and without delay.
 
 ```python
 # minimal speech tokenizer: frames -> log-mel features -> k-means IDs -> collapse repeats
@@ -1133,18 +1103,18 @@ def tokenize(feats, km):                  # feats: (n_frames, n_features)
 
 ---
 
-## 27. 📚 Go Deeper: Curated Links
+## 26. 📚 Go Deeper: Curated Links
 
-**Papers cited on the slides**
+**Papers behind the lecture**
 
-* Zue & Glass, ["Conversational interfaces: advances and challenges"](https://doi.org/10.1109/5.880078), *Proceedings of the IEEE* 88(8), 1166–1180 (2000): slide 3's pipeline.
-* Schöbel, Schmitt, Benner, Saqr, Janson & Leimeister, ["Charting the evolution and future of conversational agents: a research agenda along five waves and new frontiers"](https://doi.org/10.1007/s10796-023-10375-9), *Information Systems Frontiers* 26(2), 729–754 (2024, open access): slide 4's five waves.
-* Zhao et al., ["A Survey of Large Language Models"](https://arxiv.org/abs/2303.18223) (2023): source of slide 9's figure (Fig. 2).
-* Vaswani et al., ["Attention Is All You Need"](https://arxiv.org/abs/1706.03762) (2017): slide 13.
-* [Transformer Explainer](https://poloclub.github.io/transformer-explainer/) (slide 14) and its paper, Cho et al., ["Transformer Explainer: Learning LLM Transformers with Interactive Visual Explanation and Experimentation"](https://arxiv.org/abs/2408.04619) (2024).
-* Goel et al., ["Audio Flamingo 3: Advancing Audio Intelligence with Fully Open Large Audio Language Models"](https://arxiv.org/abs/2507.08128) (2025) and [code](https://github.com/NVIDIA/audio-flamingo): slide 25.
+* Zue & Glass, ["Conversational interfaces: advances and challenges"](https://doi.org/10.1109/5.880078), *Proceedings of the IEEE* 88(8), 1166–1180 (2000): the pipelined system of §3.
+* Schöbel, Schmitt, Benner, Saqr, Janson & Leimeister, ["Charting the evolution and future of conversational agents: a research agenda along five waves and new frontiers"](https://doi.org/10.1007/s10796-023-10375-9), *Information Systems Frontiers* 26(2), 729–754 (2024, open access): the five waves of §4.
+* Zhao et al., ["A Survey of Large Language Models"](https://arxiv.org/abs/2303.18223) (2023): source of the four-generations figure (Fig. 2).
+* Vaswani et al., ["Attention Is All You Need"](https://arxiv.org/abs/1706.03762) (2017): the transformer of §8.2.
+* [Transformer Explainer](https://poloclub.github.io/transformer-explainer/) (§8.3) and its paper, Cho et al., ["Transformer Explainer: Learning LLM Transformers with Interactive Visual Explanation and Experimentation"](https://arxiv.org/abs/2408.04619) (2024).
+* Goel et al., ["Audio Flamingo 3: Advancing Audio Intelligence with Fully Open Large Audio Language Models"](https://arxiv.org/abs/2507.08128) (2025) and [code](https://github.com/NVIDIA/audio-flamingo): the model of §16.
 
-**The class demo's parts (slide 18)**
+**The health-care demo's parts (§10)**
 
 * Radford et al., ["Robust Speech Recognition via Large-Scale Weak Supervision"](https://arxiv.org/abs/2212.04356) (Whisper, 2022) and [openai/whisper](https://github.com/openai/whisper).
 * Kim, Kong & Son, ["Conditional Variational Autoencoder with Adversarial Learning for End-to-End Text-to-Speech"](https://arxiv.org/abs/2106.06103) (VITS, 2021) and [jaywalnut310/vits](https://github.com/jaywalnut310/vits).
@@ -1173,12 +1143,28 @@ def tokenize(feats, km):                  # feats: (n_frames, n_features)
 * Alayrac et al., ["Flamingo: a Visual Language Model for Few-Shot Learning"](https://arxiv.org/abs/2204.14198) (2022): the vision model that Audio Flamingo is named after.
 * Surveys: ["WavChat: A Survey of Spoken Dialogue Models"](https://arxiv.org/abs/2411.13577) (2024); ["Recent Advances in Speech Language Models: A Survey"](https://arxiv.org/abs/2410.03751) (2024); ["On The Landscape of Spoken Language Models: A Comprehensive Survey"](https://arxiv.org/abs/2504.08528) (2025).
 
-**Challenges (slides 26–28)**
+**Challenges (§18–19)**
 
 * Stivers et al., ["Universals and cultural variation in turn-taking in conversation"](https://pmc.ncbi.nlm.nih.gov/articles/PMC2705608/), *PNAS* (2009): human response gaps.
 * Koenecke et al., ["Careless Whisper: Speech-to-Text Hallucination Harms"](https://arxiv.org/abs/2402.08021) (FAccT 2024).
 * Diwan et al., ["Multilingual and code-switching ASR challenges for low resource Indian languages"](https://arxiv.org/abs/2104.00235) (MUCS 2021).
 * [Silero VAD](https://github.com/snakers4/silero-vad): an open-source neural voice activity detector.
+
+---
+
+## Appendix: Errors in the Class Slides
+
+The lecture slides (`Lecture 7.pdf`) contain these errors. The notes above give the correct versions.
+
+- Slide 2: "multi tern chat". Correct: **multi-turn** chat.
+- Slide 3: "Only in constraint scenario". Correct: "only in **constrained** scenarios" (the pipeline works only in narrow, pre-defined domains).
+- Slides 9, 10: "Usage are limited for hand free interaction". Correct: "usage **is** limited for **hands-free** interaction."
+- Slide 13: encoder and decoder are each drawn once. In Vaswani et al. (2017) each is stacked N = 6 times, and "MLPs" is the paper's "Feed Forward" layer.
+- Slide 18: "TTS: VCTK/VITS". Correct: **VITS** is the TTS model; **VCTK** is the multi-speaker English **dataset** it was trained on (about 44,000 clips from 109 speakers), not a second model.
+- Slide 20: "more information then text"; "Text is fix". Correct: "more information **than** text"; "text is **fixed**".
+- Slide 23: "Generative flow methods enables of to mapping connectors" is garbled. The intended point is that **connectors** (adapters, projectors) map speech representations into the LLM's input space.
+- Slide 25: "Flamingo 3 Architecture". Correct: **Audio Flamingo 3** (NVIDIA, Goel et al., 2025). Plain "Flamingo" is DeepMind's 2022 **visual** language model (Alayrac et al.).
+- Slide 29: "Quantum may be the future" is an opinion, not an established fact; current spoken LLMs are trained on GPUs.
 
 ---
 

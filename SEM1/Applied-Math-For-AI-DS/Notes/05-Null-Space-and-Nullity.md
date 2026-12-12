@@ -2,13 +2,11 @@
 
 > **Course:** Applied Mathematics for Data Science & AI · Dr. Arulalan Rajan
 >
-> **Lecture:** 3 October 2026
+> **Topic:** Null space (kernel), nullity, rank–nullity, redundant features, the four fundamental subspaces
 >
-> **Sources:** handwritten notes pp. 50–55 and the 3 Oct class transcript
+> **Difficulty tags:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 >
 > **Notebooks:** [`code/linear_algebra_part1.ipynb`](code/linear_algebra_part1.ipynb), Part E (incl. detecting redundant features in a dataset) · [`code/05_null_space_deep_dive.ipynb`](code/05_null_space_deep_dive.ipynb) (exact vs numerical null spaces, four subspaces, regression, chemical balancing, Hamming codes, network flow, VIF)
->
-> **Next class:** Mon 5 Oct 2026, 8:00–9:30 pm, a **problem-solving session**. The professor will share a problem sheet on WhatsApp beforehand.
 
 ---
 
@@ -28,7 +26,7 @@
 12. [Why Redundancy Breaks Least Squares](#12-why-redundancy-breaks-least-squares-)
 13. [Real-World Case Studies](#13--real-world-case-studies)
 14. [Code Walkthrough](#14--code-walkthrough)
-15. [Professor Emphasised](#15--professor-emphasised)
+15. [Key Takeaways](#15--key-takeaways)
 16. [Common Confusions](#16-️-common-confusions)
 17. [Practice Problems](#17--practice-problems)
 18. [Cheat Sheet](#18--cheat-sheet)
@@ -45,9 +43,9 @@ We've seen two facts that now merge:
 
 So the solutions of $`Ax = 0`$ form a **subspace**. It gets a name, the **null space**, and its dimension, the **nullity**, counts **how much redundancy** the matrix has. For a data matrix, that means how many features are redundant.
 
-**Professor's analogy:** *"I am the transformation $`A`$. You (students) are the vectors. Many of you get 'blanked out' sitting through my lecture: my transformation takes you to **nothing** (zero). You are the null space."* 😄
+**Analogy:** *think of $`A`$ as a transformation and the vectors as inputs. Some inputs get "blanked out": the transformation takes them to **nothing** (zero). Those inputs are the null space.*
 
-In class the professor wrote $`Ax = b`$ as a combination of columns and announced *"four important things"* to look at in a matrix; the first one was the solution set of $`Ax = 0`$. §11 develops all four (the **four fundamental subspaces**). The null space is the one that answers three practical questions at once:
+Writing $`Ax = b`$ as a combination of columns suggests *four important things* to look at in a matrix; the first is the solution set of $`Ax = 0`$. §11 develops all four (the **four fundamental subspaces**). The null space is the one that answers three practical questions at once:
 
 | Question | Answered by |
 |---|---|
@@ -71,11 +69,11 @@ A_{m\times n}\; x_{n\times 1} = b_{m\times 1}, \qquad A \in \mathbb{R}^{m\times 
 
 **Example:** $`A`$ is $`3\times2`$, so $`x \in \mathbb{R}^2`$ and $`b \in \mathbb{R}^3`$. Solutions of $`Ax = 0`$ **always** live in $`\mathbb{R}^n`$ (here $`\mathbb{R}^2`$), whatever $`b`$ is.
 
-> The matrix is **fixed** (constant). What varies are the inputs $`x`$ and outputs $`b`$. (Professor, answering "how do we define the space for $`A`$?")
+> The matrix is **fixed** (constant). What varies are the inputs $`x`$ and outputs $`b`$. (This answers the question "how do we define the space for $`A`$?")
 
-**Class Q (start of lecture):** *"Can the number of components of a vector differ from the dimension of the space it spans?"* Yes. Two independent vectors with five components each span only a **2-dimensional** subspace of $`\mathbb{R}^5`$. Each column of an $`m\times n`$ matrix has $`m`$ components, but how many dimensions the columns span *"really depends on the rank of the matrix."*
+**Question:** *"Can the number of components of a vector differ from the dimension of the space it spans?"* Yes. Two independent vectors with five components each span only a **2-dimensional** subspace of $`\mathbb{R}^5`$. Each column of an $`m\times n`$ matrix has $`m`$ components, but how many dimensions the columns span *"really depends on the rank of the matrix."*
 
-**Column picture of Ax.** The handwritten notes (p.50) rewrite the product as a weighted sum of columns:
+**Column picture of Ax.** Rewrite the product as a weighted sum of columns:
 
 ```math
 Ax = \begin{bmatrix}1&1\\1&-1\\2&1\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix} = x_1\begin{bmatrix}1\\1\\2\end{bmatrix} + x_2\begin{bmatrix}1\\-1\\1\end{bmatrix}
@@ -127,7 +125,7 @@ To test whether a given $`v`$ is in $`\text{Null}(A)`$, **just multiply**: $`v \
 
 ## 4. Worked Examples 🟢→🟡
 
-### Example 1: only the trivial solution (notes p.50–51)
+### Example 1: only the trivial solution
 
 ```math
 A = \begin{bmatrix}1&1\\1&-1\\2&1\end{bmatrix}: \quad x_1 + x_2 = 0,\quad x_1 - x_2 = 0,\quad 2x_1 + x_2 = 0
@@ -141,7 +139,7 @@ The first two equations say $`x_1 = -x_2`$ **and** $`x_1 = x_2`$, so $`x_1 = x_2
 
 → The columns $`(1,1,2)`$ and $`(1,-1,1)`$ are **independent**.
 
-### Example 2: a line (notes p.52)
+### Example 2: a line
 
 ```math
 A = \begin{bmatrix}1&1\\1&1\\1&1\end{bmatrix}: \quad x_1 + x_2 = 0 \text{ (three times)}
@@ -155,9 +153,9 @@ Solutions: $`(0,0), (1,-1), (-1,1), (2,-2), \dots`$, so $`\text{Null}(A) = \{(x_
 
 (This is the "$`y = kx`$ with $`k = -1`$" subspace from Note 03.)
 
-**Class Q:** *"Isn't $`(x_1, -x_1)`$ a 'single entry'?"* No. It's **infinitely many** vectors, $`(23, -23), (47, -47), \dots`$, all lying in **one direction** $`(1, -1)`$. **Dimension counts directions, not vectors.**
+**Question:** *"Isn't $`(x_1, -x_1)`$ a 'single entry'?"* No. It's **infinitely many** vectors, $`(23, -23), (47, -47), \dots`$, all lying in **one direction** $`(1, -1)`$. **Dimension counts directions, not vectors.**
 
-### Example 3: the 2×2 version (notes p.54)
+### Example 3: the 2×2 version
 
 ```math
 \begin{bmatrix}1&1\\1&1\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix} = \begin{bmatrix}0\\0\end{bmatrix} \Rightarrow x_2 = -x_1 \Rightarrow \text{Null}(A) = \{k(1,-1)\}
@@ -169,7 +167,7 @@ Geometrically this is the 135° line ("like the Ramayana snake arrow" ↘):
 
 **Key insight:** *"You don't have to state $`x_2`$ explicitly. The knowledge about $`x_2`$ is contained in $`x_1`$."* The two columns are identical, so one column is redundant.
 
-### Example 4: the zero matrix (notes p.53)
+### Example 4: the zero matrix
 
 ```math
 A = 0_{5\times3}:\quad Ax = 0 \text{ for every } x\in\mathbb{R}^3 \Rightarrow \text{Null}(A) = \mathbb{R}^3,\quad \text{nullity} = 3
@@ -181,7 +179,7 @@ Likewise $`0_{2\times2}`$ gives $`\mathbb{R}^2`$ with nullity 2. A matrix whose 
 
 *Why (proof):* if $`a_{ij} \ne 0`$, then $`Ae_j`$ (column $`j`$) has a non-zero entry $`a_{ij}`$, so the standard basis vector $`e_j \notin \text{Null}(A)`$.
 
-### Example 5: 2×3 by row reduction (notes p.55)
+### Example 5: 2×3 by row reduction
 
 ```math
 \begin{bmatrix}1&1&2\\1&0&3\end{bmatrix}\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix} = \begin{bmatrix}0\\0\end{bmatrix}
@@ -203,9 +201,9 @@ x = \begin{bmatrix}-3t\\t\\t\end{bmatrix} = t\begin{bmatrix}-3\\1\\1\end{bmatrix
 
 **Sanity check:** $`A(-3,1,1)^\top = (-3+1+2,\ -3+0+3) = (0, 0)`$ ✓. Rank 2 + nullity 1 = 3 columns ✓.
 
-### 🔗 Connection to the 3 Oct dependence example
+### 🔗 Connection to linear dependence
 
-The same lecture showed $`3\cdot(1,1) - 1\cdot(1,0) - 1\cdot(2,3) = (0,0)`$, so the columns $`(1,1), (1,0), (2,3)`$ are dependent. Those are exactly the columns of this $`A`$! Equivalently, $`-3\cdot\text{col}_1 + \text{col}_2 + \text{col}_3 = 0`$:
+Recall that $`3\cdot(1,1) - 1\cdot(1,0) - 1\cdot(2,3) = (0,0)`$, so the columns $`(1,1), (1,0), (2,3)`$ are dependent (Note 04). Those are exactly the columns of this $`A`$! Equivalently, $`-3\cdot\text{col}_1 + \text{col}_2 + \text{col}_3 = 0`$:
 
 > **Null-space vectors are the recipes (coefficients) of linear dependencies among the columns.** $`Ax = 0`$ means $`x_1\text{col}_1 + \dots + x_n\text{col}_n = \mathbf{0}`$.
 
@@ -326,37 +324,37 @@ So a **wide** matrix ($`n > m`$, more unknowns than equations) always has nullit
 
 ## 6. Nullity = Number of Redundant Features 🟡
 
-Recall (Lecture 1): a data matrix $`A_{m\times n}`$ has **rows = observations** and **columns = variables/features**.
+Recall (Note 01): a data matrix $`A_{m\times n}`$ has **rows = observations** and **columns = variables/features**.
 
 > **Nullity tells us the number of redundant features.**
 
-**Professor's example:** a $`1000 \times 100`$ data matrix (1000 observations of 100 variables) with **nullity = 37** means that out of 100 variables, **37 are redundant**: those 37 columns can be expressed as combinations of the other 63. They add **no new information**.
+**Example:** a $`1000 \times 100`$ data matrix (1000 observations of 100 variables) with **nullity = 37** means that out of 100 variables, **37 are redundant**: those 37 columns can be expressed as combinations of the other 63. They add **no new information**.
 
-### Important subtleties (from class Q&A)
+### Important subtleties
 
 | Question | Answer |
 |---|---|
 | Are redundant columns all zeros? | **No.** They can contain any values; they're just *combinations* of other columns |
 | Is redundancy = noise / error? | **No.** Noise is random error. Redundancy is exact duplication of information (e.g. measured the same thing twice and called it a new variable) |
 | Can I just set the 37 columns to zero? | **No.** That changes the system. And nullity tells you **how many** are redundant, **not which ones** |
-| Which ones are redundant? | Any choice works: if $`c_2 = c_1`$, you may drop either. (*"First answer how many, then we'll find which."*) |
+| Which ones are redundant? | Any choice works: if $`c_2 = c_1`$, you may drop either. (first answer *how many*, then find *which*.) |
 
 > 🔴 **Precise version:** nullity 37 means there are 37 *independent linear relations* among the columns, i.e. rank = 63. You can choose 63 independent columns (a basis of the column space) and drop the rest. Which 37 get dropped isn't unique.
 
 **How to find *which* columns (one valid choice):** row-reduce; the **pivot columns of the original matrix** form a basis of the column space, and every **free column** is a combination of the pivot columns to its left, with coefficients read off the RREF. In Example 6, RREF column 4 is $`(3, 2, 0)`$, meaning $`c_4 = 3c_1 + 2c_3`$; RREF column 2 is $`(2,0,0)`$, meaning $`c_2 = 2c_1`$. Dropping columns 2 and 4 keeps all the information.
 
-### Real-world examples (from class)
+### Real-world examples
 
 | Redundant feature | Why |
 |---|---|
-| **Age** when **date of birth** is recorded | Age is derivable from DOB (unless you need exact days, as one student noted) |
+| **Age** when **date of birth** is recorded | Age is derivable from DOB (unless you need exact days) |
 | Score on Q9 when the total is 100/100 and all questions carry equal marks | *"The question becomes irrelevant"*: it's determined by the others |
 | Height in cm and height in inches | Scaled copy |
 | A US-admission application with dozens of attributes | Committees ignore many redundant or irrelevant ones |
 
 Notebook Part E demo: a synthetic 1000×6 health dataset with `height_in = height_cm/2.54` and an engineered `0.5·height + 2·weight` column gives **rank 4, nullity 2**, and RREF identifies the dependencies exactly.
 
-**In practice (beyond slides):**
+**In practice:**
 
 - *Exact* redundancy → rank deficiency → $`X^\top X`$ singular → regression weights not unique (proved in §12).
 - *Near* redundancy (multicollinearity) → tiny singular values → unstable models. Tools: **VIF**, correlation matrices, **PCA / SVD**, Ridge/Lasso regularisation (case study 13.4).
@@ -514,7 +512,7 @@ Check: $`x^{+} = \tfrac{1}{17}(1,2,0,3) + \tfrac{9}{17}(0,0,1,2)`$ is a combinat
 
 ## 11. The Four Fundamental Subspaces 🔴
 
-Every $`m\times n`$ matrix $`A`$ of rank $`r`$ carries four subspaces (Strang's "fundamental theorem of linear algebra", beyond the slides but the natural completion of the professor's "four important things"):
+Every $`m\times n`$ matrix $`A`$ of rank $`r`$ carries four subspaces (Strang's "fundamental theorem of linear algebra", the natural completion of the "four important things" above):
 
 | Subspace | Definition | Lives in | Dimension | Basis from RREF |
 |---|---|---|---|---|
@@ -757,7 +755,7 @@ print(np.allclose(np.array(A) @ N, 0))   # True
 
 ---
 
-## 15. 🎓 Professor Emphasised
+## 15. 🎓 Key Takeaways
 
 1. The solution set of $`Ax = 0`$ is a **subspace of** $`\mathbb{R}^n`$: the **null space / kernel**.
 2. **Null space ≠ empty**: it always contains $`\mathbf{0}`$.
@@ -767,8 +765,6 @@ print(np.allclose(np.array(A) @ N, 0))   # True
 6. **Nullity = number of redundant features/variables.** They can be any values, aren't noise, and nullity says *how many*, not *which*.
 7. To find the null space: put RHS = 0, row-reduce, parametrise the free variables.
 8. Redundancy comes from **columns**, not rows ("The column, not the rows").
-9. **Monday 5 Oct, 8–9:30 pm:** problem-solving session; attempt the WhatsApp problem sheet first. Linear algebra is planned to wrap up by Saturday; next is probability & statistics (or calculus).
-10. Participation: *"Teamwork is not 5 people giving moral support while one person works."*
 
 ---
 
@@ -1095,7 +1091,7 @@ Rank $`= 3 - 1 = 2`$. Every row is orthogonal to $`(1,1,1)`$ (§11), i.e. **ever
 | Rank–nullity theorem | Statement and proofs | [Wikipedia — Rank–nullity theorem](https://en.wikipedia.org/wiki/Rank%E2%80%93nullity_theorem) |
 | Hamming codes | Parity checks and syndromes visually | [3Blue1Brown — But what are Hamming codes?](https://www.youtube.com/watch?v=X8jsijhllIA) · [Wikipedia — Hamming(7,4)](https://en.wikipedia.org/wiki/Hamming%287%2C4%29) |
 | Incidence matrices | Graphs, flows and their null spaces | [Wikipedia — Incidence matrix](https://en.wikipedia.org/wiki/Incidence_matrix) |
-| Instructor's NPTEL course | Same instructor's lectures | [NPTEL — Linear Algebra Through Geometry](https://nptel.ac.in/courses/106108482) |
+| Instructor's NPTEL course | Same instructor's video lectures | [NPTEL — Linear Algebra Through Geometry](https://nptel.ac.in/courses/106108482) |
 | SciPy null space | Computing it numerically (uses SVD) | [`scipy.linalg.null_space`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.null_space.html) |
 | VIF in code | Variance inflation factor in statsmodels | [statsmodels — `variance_inflation_factor`](https://www.statsmodels.org/stable/generated/statsmodels.stats.outliers_influence.variance_inflation_factor.html) |
 | Dummy-variable trap | `drop="first"` in one-hot encoding | [scikit-learn — `OneHotEncoder`](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html) |

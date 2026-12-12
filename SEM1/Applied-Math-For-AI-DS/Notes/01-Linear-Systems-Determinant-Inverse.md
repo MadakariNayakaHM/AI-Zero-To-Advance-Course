@@ -2,13 +2,11 @@
 
 > **Course:** Applied Mathematics for Data Science & AI · Dr. Arulalan Rajan
 >
-> **Lectures:** Lecture 1 (16 Sep 2026) and Lecture 2, first half (19 Sep 2026)
+> **Topic:** Linear systems $`Ax = b`$, the three possible outcomes, determinants, inverses, Cramer's rule, least squares and conditioning
 >
-> **Sources:** handwritten lecture notes pp. 1–12 (`Lecture notes till 3rd October.pdf`). No transcript for these dates.
+> **Notebooks:** [`code/linear_algebra_part1.ipynb`](code/linear_algebra_part1.ipynb), Parts A–B (worked examples) · [`code/01_linear_systems_deep_dive.ipynb`](code/01_linear_systems_deep_dive.ipynb), Parts 1–10 (proof checks, worked examples, case studies, practice-problem checks)
 >
-> **Notebooks:** [`code/linear_algebra_part1.ipynb`](code/linear_algebra_part1.ipynb), Parts A–B (class examples) · [`code/01_linear_systems_deep_dive.ipynb`](code/01_linear_systems_deep_dive.ipynb), Parts 1–10 (proof checks, worked examples, case studies, practice-problem checks)
->
-> **Level:** 🟢 Basic → 🟡 Intermediate → 🔴 Advanced. Sections 6, 8, 10 and 11 go beyond what was written on the board in Lectures 1–2; they are the standard theory behind it (3×3 determinants, Cramer's rule, least squares, conditioning) and are tagged accordingly.
+> **Difficulty tags:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus. Sections 6, 8, 10 and 11 are the standard theory built on the basic material (3×3 determinants, Cramer's rule, least squares, conditioning) and are tagged accordingly.
 
 ---
 
@@ -32,6 +30,7 @@
 16. [Practice Problems](#16--practice-problems)
 17. [Cheat Sheet](#17--cheat-sheet)
 18. [Go Deeper](#18--go-deeper-curated-links)
+19. [Appendix: Errors in the Class Notes](#appendix-errors-in-the-class-notes)
 
 ---
 
@@ -69,7 +68,7 @@ A matrix is a **table of $`m`$ rows and $`n`$ columns**.
 
 **Example:** a hospital dataset with 1000 patients × 5 measurements (age, BP, sugar, cholesterol, BMI) is a $`1000 \times 5`$ matrix. Row 17 = everything about patient 17; column 3 = sugar levels of all patients.
 
-> 🔗 This is exactly the `X` matrix in scikit-learn (MLP Note 02: "rows = samples, columns = features"). Keep this picture in mind through the whole course. The professor returns to it when explaining nullity as "redundant features" ([Note 05](05-Null-Space-and-Nullity.md)).
+> 🔗 This is exactly the `X` matrix in scikit-learn (MLP Note 02: "rows = samples, columns = features"). Keep this picture in mind through the whole course. It returns when nullity is explained as "redundant features" ([Note 05](05-Null-Space-and-Nullity.md)).
 
 **Shapes decide what is possible.** With $`m`$ equations (rows) and $`n`$ unknowns (columns):
 
@@ -83,7 +82,7 @@ A matrix is a **table of $`m`$ rows and $`n`$ columns**.
 
 ## 3. Linear Systems Ax = b 🟢
 
-**Ex 1 (Lecture 1):**
+**Ex 1:**
 
 ```math
 \begin{aligned} 2x + y &= 3 \\ x + 2y &= 3 \end{aligned}
@@ -107,7 +106,7 @@ x\begin{bmatrix}2\\1\end{bmatrix} + y\begin{bmatrix}1\\2\end{bmatrix} = \begin{b
 
 With $`x = y = 1`$: $`(2,1) + (1,2) = (3,3)`$ ✓.
 
-**The machine view (from the notes):**
+**The machine view:**
 
 ```mermaid
 flowchart LR
@@ -163,7 +162,7 @@ The same quantity $`2x+y`$ was "measured" as 3 and as 4: a **measurement inconsi
 \hat{x} = \arg\min_x \lVert Ax - b\rVert^2
 ```
 
-In the notes: *"the soln that takes you to a destination closer to the actual one"*, with the squared error (variance) being minimised.
+In words: the best solution is the one that takes you to a destination closest to the actual target, with the squared error (variance) being minimised.
 
 For Ex 3, least squares gives $`Ax = (3.5, 3.5)`$, splitting the difference between 3 and 4 (notebook Part A). The full theory is in [Section 10](#10-least-squares-and-the-normal-equations-).
 
@@ -397,17 +396,17 @@ A^{-1} = \frac13\begin{bmatrix}2&-1\\-1&2\end{bmatrix},\quad
 x = A^{-1}\begin{bmatrix}3\\3\end{bmatrix} = \frac13\begin{bmatrix}6-3\\-3+6\end{bmatrix} = \begin{bmatrix}1\\1\end{bmatrix}\ ✅
 ```
 
-> 📝 *Notes p.5:* the underbrace labelled $`\det(A)`$ is drawn under $`\frac{1}{a_{11}a_{22}-a_{21}a_{12}}`$. Only the **denominator** is $`\det(A)`$; the whole fraction is $`1/\det(A)`$.
+> 📝 Only the **denominator** $`a_{11}a_{22}-a_{21}a_{12}`$ is $`\det(A)`$; the whole fraction in front of the matrix is $`1/\det(A)`$.
 
 **Definition.** A square matrix $`A`$ is **invertible** if there is a matrix $`B`$ with $`AB = BA = I`$; then $`B`$ is written $`A^{-1}`$.
 
-### The professor's three questions (p. 6) — answered
+### Three questions about the inverse
 
 1. **Does $`A^{-1}`$ exist for all matrices?** No. It exists only for **square** matrices with $`\det A \ne 0`$ (called *non-singular* or *invertible*).
 2. **What if $`\det(A) = 0`$?** No inverse. $`Ax = b`$ has either no solution or infinitely many. Geometrically, $`A`$ collapses space, and you can't recover which input produced the output.
 3. **Are there matrices whose inverse is easy?** Yes → [Section 9](#9-matrices-with-easy-inverses-).
 
-**Analogy (side note in the notes: $`y = x^3`$, $`y = -8 \Rightarrow x = ?`$):** $`x^3`$ is invertible ($`x = -2`$, uniquely). But $`y = x^2`$ with $`y = 4`$ gives $`x = \pm 2`$: two inputs give the same output, so there's no unique inverse. A matrix with $`\det = 0`$ is like $`x^2`$: many inputs map to the same output.
+**Analogy ($`y = x^3`$, $`y = -8 \Rightarrow x = ?`$):** $`x^3`$ is invertible ($`x = -2`$, uniquely). But $`y = x^2`$ with $`y = 4`$ gives $`x = \pm 2`$: two inputs give the same output, so there's no unique inverse. A matrix with $`\det = 0`$ is like $`x^2`$: many inputs map to the same output.
 
 ### 7.1 Basic theorems about inverses (with proofs) 🟡
 
@@ -533,7 +532,7 @@ The notebook (Part 3) times cofactor expansion against NumPy's LU-based `det`: t
 
 ## 9. Matrices with Easy Inverses 🟡
 
-Computing $`A^{-1}`$ is expensive in general, so the professor ranked the "easy" cases.
+Computing $`A^{-1}`$ is expensive in general, so it helps to rank the "easy" cases.
 
 ### 9.1 Best case: A⁻¹ = A (self-inverse)
 
@@ -543,7 +542,7 @@ Computing $`A^{-1}`$ is expensive in general, so the professor ranked the "easy"
 I = \begin{bmatrix}1&0\\0&1\end{bmatrix}
 ```
 
-**Q (p.7):** *Are there more 2×2 matrices with $`A^{-1} = A`$?* (Lecture 2)
+**Question:** *Are there more 2×2 matrices with $`A^{-1} = A`$?*
 
 Find $`A`$ that swaps the coordinates, $`A(x, y)^\top = (y, x)^\top`$: $`ax+by=y,\ cx+dy=x`$ for all $`x, y`$ gives $`a=0, b=1, c=1, d=0`$.
 
@@ -585,7 +584,7 @@ D^{-1} = \begin{bmatrix}1/d_1&0\\0&1/d_2\end{bmatrix} \quad (d_1, d_2 \ne 0)
 
 Each variable is scaled independently, so **the equations are decoupled**: $`ax = c \Rightarrow x = c/a`$, $`by = d \Rightarrow y = d/b`$. For $`n \times n`$ the cost is $`n`$ divisions, and $`\det D = d_1d_2\cdots d_n`$ (P4), so $`D`$ is invertible exactly when no diagonal entry is 0.
 
-**Anti-diagonal variant (Ex 2, p.11):**
+**Anti-diagonal variant:**
 
 ```math
 \begin{bmatrix}0&d_1\\d_2&0\end{bmatrix}\begin{bmatrix}x\\y\end{bmatrix} = \begin{bmatrix}c\\d\end{bmatrix}
@@ -664,7 +663,7 @@ R_{60°}\mathbf{v} = \begin{bmatrix} 1.5 - 2\sqrt{3} \\ 1.5\sqrt{3} + 2 \end{bma
 
 ## 10. Least Squares and the Normal Equations 🟡
 
-Lecture 1 met least squares through Ex 3 ("no solution → look for the least squared solution"). This section derives the formula.
+Section 4 met least squares through Ex 3 ("no solution → look for the least squared solution"). This section derives the formula.
 
 **Setting.** $`A`$ is $`m \times n`$ with $`m > n`$ (more equations than unknowns), so $`b`$ is usually **not** in the column space of $`A`$ and $`Ax = b`$ has no solution. We minimise the **sum of squared residuals**
 
@@ -801,7 +800,7 @@ A change of 0.0001 in one entry of $`b`$ (relative change $`\approx 3.5\times10^
 
 ## 12. Why We Avoid Computing Inverses 🟡
 
-The notes (p.13): *"$`A^{-1}`$ is difficult to compute. Do we have a technique that gets $`x`$ without computing the inverse?"* Yes: **Gaussian elimination** ([Note 02](02-Gaussian-Elimination-Row-Operations-Rank.md)).
+$`A^{-1}`$ is difficult to compute. Is there a technique that gets $`x`$ without computing the inverse? Yes: **Gaussian elimination** ([Note 02](02-Gaussian-Elimination-Row-Operations-Rank.md)).
 
 🔴 **Practical rule (numerical linear algebra):** never compute `inv(A) @ b`. Use `np.linalg.solve(A, b)` (LU factorisation). It's ~2–3× faster and more accurate. For $`n = 1000`$: cofactor/adjugate expansion is astronomically slow ($`O(n!)`$), elimination is $`O(n^3/3)`$.
 
@@ -1238,7 +1237,7 @@ Remedies: (1) **reformulate / remove redundancy** — the two equations measure 
 
 | Topic | Why | Link |
 |---|---|---|
-| The professor's own NPTEL course | Same instructor, same geometric style | [NPTEL — Linear Algebra Through Geometry](https://nptel.ac.in/courses/106108482) · [course page](https://onlinecourses.nptel.ac.in/noc25_cs129/preview) |
+| The course instructor's NPTEL course | Same instructor, same geometric style | [NPTEL — Linear Algebra Through Geometry](https://nptel.ac.in/courses/106108482) · [course page](https://onlinecourses.nptel.ac.in/noc25_cs129/preview) |
 | Matrices as transformations | The "box A" picture, visually | [3Blue1Brown — Linear transformations and matrices](https://www.youtube.com/watch?v=kYB8IZa5AuE) |
 | Determinant as area | Geometric meaning of det | [3Blue1Brown — The determinant](https://www.youtube.com/watch?v=Ip3X9LOh2dk) |
 | Inverse, singular matrices | When and why inverses fail | [3Blue1Brown — Inverse matrices, column space and null space](https://www.youtube.com/watch?v=uQhTuRlWMxw) |
@@ -1252,7 +1251,13 @@ Remedies: (1) **reformulate / remove redundancy** — the two equations measure 
 | Hill cipher | History, key condition, known-plaintext attack | [Wikipedia — Hill cipher](https://en.wikipedia.org/wiki/Hill_cipher) |
 | Leontief model | Input–output economics, the Leontief inverse | [Wikipedia — Input–output model](https://en.wikipedia.org/wiki/Input%E2%80%93output_model) |
 
-**Course reference books (from notes p.19):** Farin & Hansford, *Practical Linear Algebra* · Gilbert Strang, *Linear Algebra* (5th ed.) · Stephen Boyd, *Intro to Applied Linear Algebra* · NPTEL *Advanced Matrix Theory* (Prof. Vittal Rao) · NPTEL *Linear Algebra through Geometry* (Ashok Rao & Arulalan Rajan)
+**Course reference books:** Farin & Hansford, *Practical Linear Algebra* · Gilbert Strang, *Linear Algebra* (5th ed.) · Stephen Boyd, *Intro to Applied Linear Algebra* · NPTEL *Advanced Matrix Theory* (Prof. Vittal Rao) · NPTEL *Linear Algebra through Geometry* (Ashok Rao & Arulalan Rajan)
+
+## Appendix: Errors in the Class Notes
+
+The handwritten class notes (transcribed in `00-Handwritten-Notes-Transcribed.md`) contain this slip in the material covered here:
+
+- **p.5, the 2×2 inverse formula:** the underbrace labelled $`\det(A)`$ is drawn under the whole $`\frac{1}{a_{11}a_{22}-a_{21}a_{12}}`$. Correct: only the denominator $`a_{11}a_{22}-a_{21}a_{12}`$ is $`\det(A)`$; the fraction is $`1/\det(A)`$.
 
 ---
 [Applied Math Index](README.md) · ➡️ [02 · Gaussian Elimination, Row Operations & Rank](02-Gaussian-Elimination-Row-Operations-Rank.md)

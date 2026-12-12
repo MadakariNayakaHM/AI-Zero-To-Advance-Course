@@ -2,15 +2,13 @@
 
 > **Course:** Introduction to Speech and Natural Language Processing · speech part by Dr. Jagabandhu Mishra · IIIT Dharwad
 >
-> **Deck:** `4_intro_SNLP.pptx.pdf`, "Intro to SNLP, Lecture 4: Speech acquisition and Nature of Speech Signal" (24 slides). **Slide numbers in this note are PDF page numbers** (one slide per page; the deck has no printed slide numbers).
->
-> **Status:** Based on the slides (no class transcript). Sections 2, 4–9, 12–13, 17–18 and 20 follow the deck in order (slide 24 is "Thank You"). Sections 3, 10, 11, 14, 15, 16 and 19 add what the deck shows in pictures but never explains (what sound is, the Nyquist theorem, aliasing, the 6.02·b + 1.76 dB rule, bit rates, short-time stationarity, short-time energy and zero-crossing rate); these parts are tagged 🟡 or 🔴. Slide 23's exam question is solved in §20.
+> **Topic:** how a voice becomes numbers (microphone, sampling, Nyquist, aliasing, quantisation, bit rate) and what those numbers look like (voiced, unvoiced, silence; source–filter model; short-time energy and zero-crossing rate).
 >
 > **Written for beginners.** No signal processing is assumed, only school maths. Each idea starts with an everyday picture, then the definition (every symbol explained where it appears), then a small example worked by hand, then where it is used in practice.
 >
 > **Figures and numbers:** figures by [`code/figures_08.py`](code/figures_08.py); every number is printed by the notebook [`code/08_speech_acquisition_deep_dive.ipynb`](code/08_speech_acquisition_deep_dive.ipynb) (numpy 2.4.6, scipy 1.18.0; all signals are synthesised, nothing is downloaded).
 >
-> **Difficulty tags:** 🟢 core / on the slides · 🟡 needs practice / exam-standard · 🔴 beyond the slides
+> **Difficulty tags:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 >
 > **Builds on:** [Note 01 §6](01-Information-Layers-of-SNLP.md#6-layer-1-phonetics-) (phonetics, formants, the source–filter model), [Note 06](06-Speech-Processing-Motivation-and-Production.md) (speech production: vowels and consonants) and [Note 07](07-Designing-Spoken-LLMs.md) (spoken LLMs, speech tokens, speech encoders).
 
@@ -19,7 +17,7 @@
 ## 📌 Table of Contents
 
 1. [Big Picture](#1-big-picture)
-2. [Where This Lecture Fits: The Recap Slide](#2-where-this-lecture-fits-the-recap-slide-)
+2. [Where This Lecture Fits](#2-where-this-lecture-fits-)
 3. [Sound from Zero: Pressure Waves, Frequency, Amplitude, Decibels](#3-sound-from-zero-pressure-waves-frequency-amplitude-decibels-)
 4. [The Acquisition Chain: From Air to Bits](#4-the-acquisition-chain-from-air-to-bits-)
 5. [The Ear and the Microphone](#5-the-ear-and-the-microphone-)
@@ -37,14 +35,14 @@
 17. [Broad Segmentation: Voiced, Unvoiced and Silence](#17-broad-segmentation-voiced-unvoiced-and-silence-)
 18. [Speech as Signal and System: The Source–Filter Model](#18-speech-as-signal-and-system-the-sourcefilter-model-)
 19. [Telling the Three Apart: Short-Time Energy and Zero-Crossing Rate](#19-telling-the-three-apart-short-time-energy-and-zero-crossing-rate-)
-20. [The Slide-23 Questions, Solved](#20-the-slide-23-questions-solved-)
-21. [Slide Corrections](#21--slide-corrections)
-22. [Real-World Case Studies](#22-real-world-case-studies-)
-23. [Common Confusions](#23-️-common-confusions)
-24. [Exam / Interview Questions](#24--exam--interview-questions)
-25. [Practice Problems](#25--practice-problems)
-26. [Cheat Sheet](#26--cheat-sheet)
-27. [Go Deeper: Curated Links](#27--go-deeper-curated-links)
+20. [Worked Exam Question: Sampling a 2 Hz Signal](#20-worked-exam-question-sampling-a-2-hz-signal-)
+21. [Real-World Case Studies](#21-real-world-case-studies-)
+22. [⚠️ Common Confusions](#22-️-common-confusions)
+23. [📝 Exam / Interview Questions](#23--exam--interview-questions)
+24. [📝 Practice Problems](#24--practice-problems)
+25. [🧾 Cheat Sheet](#25--cheat-sheet)
+26. [📚 Go Deeper: Curated Links](#26--go-deeper-curated-links)
+27. [Appendix: Errors in the Class Slides](#appendix-errors-in-the-class-slides)
 
 ---
 
@@ -75,20 +73,18 @@ The second half of the lecture looks at the resulting list of numbers and finds 
 
 ---
 
-## 2. Where This Lecture Fits: The Recap Slide 🟢
+## 2. Where This Lecture Fits 🟢
 
-**Slide 1** is the title page: *Intro to SNLP, Lecture 4, Speech acquisition and Nature of Speech Signal*, by Jagabandhu Mishra.
+This is the fourth lecture of the speech part of the course. The previous speech lectures covered the following; the running picture is a **voice AI calling agent**.
 
-**Slide 2 (Recap)** lists what the previous speech lectures covered, next to a picture of a **voice AI calling agent** (source printed on the slide: [majazisoft.com, "What is a Voice AI Calling Agent"](https://majazisoft.com/what-is-a-voice-ai-calling-agent-vapi-ai-full-beginner-friendly-guide/)).
-
-| Recap bullet | Where it is explained |
+| Earlier topic | Where it is explained |
 |---|---|
 | LLM (token, transformer) | [Note 07](07-Designing-Spoken-LLMs.md). A **token** is the small unit (a word piece) an LLM reads and writes; a **transformer** is the neural network architecture behind LLMs. |
 | End-to-end spoken LLM; speech token; speech encoder; tasks of spoken LLMs | [Note 07](07-Designing-Spoken-LLMs.md) |
 | Speech production; units of speech: vowels and consonants | [Note 06](06-Speech-Processing-Motivation-and-Production.md) |
-| **Speech acquisition and processing?** | **This note** |
+| **Speech acquisition and processing** | **This note** |
 
-The picture shows the five steps of a phone-based voice agent:
+A phone-based voice agent works in five steps:
 
 1. **Caller dials and speaks.** The telephony layer (the gateway to the phone network) routes the call to the agent.
 2. **Speech-to-Text (STT), "the ears":** the caller's audio is transcribed in real time.
@@ -96,22 +92,22 @@ The picture shows the five steps of a phone-based voice agent:
 4. **Text-to-Speech (TTS), "the voice":** the reply is turned into audio.
 5. **Caller hears the AI**, and the cycle repeats.
 
-The question mark on the last recap bullet is the point of this lecture: step 2 assumes the voice has already become numbers. How does that happen, and what do those numbers look like? Note that this agent works over the **telephone network**, which samples at 8 kHz; §12 and §22 show why that matters.
+The last topic is the point of this lecture: step 2 assumes the voice has already become numbers. How does that happen, and what do those numbers look like? Note that this agent works over the **telephone network**, which samples at 8 kHz; §12 and §21 show why that matters.
 
 ---
 
 ## 3. Sound from Zero: Pressure Waves, Frequency, Amplitude, Decibels 🟡
 
-The deck assumes this background; here it is from zero.
+This background is often assumed; here it is from zero.
 
 ### 3.1 What sound is
 
 **Analogy.** Push a slinky spring at one end. Each coil pushes the next, a region of squeezed coils travels along, and then a region of stretched coils follows. No coil travels the whole length; only the **squeeze** travels.
 
-Sound is the same thing in air. When you speak, your vocal folds and mouth push air molecules, which push their neighbours, so regions of slightly **higher pressure** (compression) and slightly **lower pressure** (rarefaction) travel outward at the **speed of sound**, c ≈ 343 metres per second in air at 20 °C. Slide 3 calls this **acoustic energy (air particle movement)**.
+Sound is the same thing in air. When you speak, your vocal folds and mouth push air molecules, which push their neighbours, so regions of slightly **higher pressure** (compression) and slightly **lower pressure** (rarefaction) travel outward at the **speed of sound**, c ≈ 343 metres per second in air at 20 °C. This moving pressure is **acoustic energy** (air particle movement).
 
 - The changes are tiny. Normal air pressure is 101,325 pascals (Pa). Conversational speech is commonly quoted at about 60 dB SPL (defined in §3.3), which is a pressure wiggle of only 0.02 Pa, about 2 parts in 10 million of the air pressure (0.02 / 101,325 = 1.97 × 10⁻⁷).
-- A plot of "pressure at one point against time" is a **waveform**. Every waveform in the deck (slides 8, 10, 12, 15, 18, 19, 21, 22) is such a plot, after the microphone has turned pressure into voltage and the computer has turned voltage into numbers.
+- A plot of "pressure at one point against time" is a **waveform**. Every waveform in this note is such a plot, after the microphone has turned pressure into voltage and the computer has turned voltage into numbers.
 
 ### 3.2 Frequency, period, wavelength, amplitude
 
@@ -137,7 +133,7 @@ For 100 Hz (close to a male voice's pitch): T = 10 ms, λ = 3.43 m. For 8000 Hz 
 x(t) = A \sin(2\pi f t + \phi)
 ```
 
-Here t is time in seconds, A the amplitude, f the frequency in Hz and φ (phi) the **phase**, the starting point of the cycle. Real sounds are **sums** of many such sine waves. Listing how strong each frequency is gives the **spectrum** (plural spectra). The tool that computes it is the **Fourier transform** (FT); a computer uses a fast version called the FFT. Every "Magnitude Spectrum" plot on the slides is the output of an FFT: frequency on the x-axis, strength on the y-axis.
+Here t is time in seconds, A the amplitude, f the frequency in Hz and φ (phi) the **phase**, the starting point of the cycle. Real sounds are **sums** of many such sine waves. Listing how strong each frequency is gives the **spectrum** (plural spectra). The tool that computes it is the **Fourier transform** (FT); a computer uses a fast version called the FFT. Every "Magnitude Spectrum" plot in this note is the output of an FFT: frequency on the x-axis, strength on the y-axis.
 
 ### 3.3 Decibels
 
@@ -155,20 +151,20 @@ P₁, P₂ are **powers** (energy per second); A₁, A₂ are **amplitudes**. Po
 - Amplitude ratio 2 → 20 log₁₀ 2 = 20 × 0.30103 = **6.02 dB**. Remember this one: it is the "6 dB per bit" of §14.
 - **dB SPL** (sound pressure level) uses the reference pressure 20 µPa (micropascals), roughly the quietest sound a young ear hears. 60 dB SPL → amplitude ratio 10^(60/20) = 1000 → 1000 × 20 µPa = **0.02 Pa**, the number used in §3.1.
 
-The y-axes "Spectral amplitude (dB)" on slides 10, 11, 13, 19 and 21 use this scale: every 20 dB up means 10 times larger amplitude.
+The y-axes "Spectral amplitude (dB)" of the spectrum plots in this note use this scale: every 20 dB up means 10 times larger amplitude.
 
 ---
 
 ## 4. The Acquisition Chain: From Air to Bits 🟢
 
-**Slide 3** gives the whole lecture in four bullets:
+The whole lecture is four steps:
 
 1. **Acoustic → analog electrical:** a **transducer**, the **microphone**. (A transducer is any device that converts one form of energy into another.)
 2. **Electrical → acoustic:** a transducer, the **speaker**.
 3. **Analog → discrete-time signal:** **sampling**, controlled by the **sampling frequency**.
 4. **Discrete-time → digital:** **quantisation**, controlled by the **bit resolution**.
 
-The slide's picture is the chain: *sound source* (a person talking) → *acoustic propagation* (the curved lines: pressure waves spreading through air) → *microphone* (acoustic → electric) → *ADC hardware* (analog-to-digital converter: continuous waveform → samples) → *digital audio* "001010010…". A second panel shows **acoustic energy (air particle movement)** → microphone → **electrical energy (electron movement)**.
+The chain is: *sound source* (a person talking) → *acoustic propagation* (the curved lines: pressure waves spreading through air) → *microphone* (acoustic → electric) → *ADC hardware* (analog-to-digital converter: continuous waveform → samples) → *digital audio* "001010010…".
 
 | Stage | Input | Output | Defined by |
 |---|---|---|---|
@@ -182,39 +178,39 @@ In a real sound card, sampling and quantisation happen inside one chip, the ADC.
 
 ## 5. The Ear and the Microphone 🟢
 
-**Slide 4** compares two receivers of the same acoustic sound.
+Two receivers can pick up the same acoustic sound: the ear and the microphone.
 
 **Top: the ear.** The sound wave enters the outer ear (pinna and auditory canal) and vibrates the **eardrum** (tympanic membrane). Three tiny bones (malleus, incus, stapes) pass the vibration to the inner ear (cochlea; the semicircular canals next to it handle balance), where hair cells turn it into nerve signals. The ear is nature's transducer: pressure in, electrical nerve signals out.
 
 **Bottom: the moving-coil (dynamic) microphone.**
 
 1. The acoustic sound **vibrates a diaphragm**, a thin, light membrane, exactly like an eardrum.
-2. The diaphragm is attached to a **coil** of wire sitting in the field of a **magnet** (the S and N poles in the picture). "Diaphragm moves coils."
+2. The diaphragm is attached to a **coil** of wire sitting in the field of a **magnet** (the S and N poles). "Diaphragm moves coils."
 3. A wire moving in a magnetic field has a voltage induced in it (**Faraday's law of induction**). So the coil's motion becomes a voltage on the **electrical output leads**.
 4. Result: an **electrical signal** whose shape follows the pressure wave. It is **analog**: smooth and continuous, with infinitely many possible values.
 
 **Analogy.** The diaphragm is a sail and the coil is a bicycle dynamo: the more the wind (sound) pushes, the more voltage comes out.
 
-🔴 **Other microphone types** (beyond the slides): **condenser** microphones use the diaphragm as one plate of a capacitor, so motion changes the capacitance and hence a voltage (studio microphones). **MEMS** microphones are tiny silicon condenser microphones; they are the ones in phones, laptops and smart speakers. All of them do the same job: pressure in, voltage out.
+🔴 **Other microphone types** (advanced): **condenser** microphones use the diaphragm as one plate of a capacitor, so motion changes the capacitance and hence a voltage (studio microphones). **MEMS** microphones are tiny silicon condenser microphones; they are the ones in phones, laptops and smart speakers. All of them do the same job: pressure in, voltage out.
 
 ---
 
 ## 6. Playback: The Loudspeaker 🟢
 
-**Slide 5** runs the chain backwards: **electrical energy (electron movement)** → speaker → **acoustic energy (air particle movement)**. The right-hand diagram of a **moving-coil speaker**:
+Playback runs the chain backwards: **electrical energy (electron movement)** → speaker → **acoustic energy (air particle movement)**. A **moving-coil speaker** works like this:
 
 1. The audio voltage arrives on the **electrical input leads** and flows through a **coil** sitting in a **magnet**'s field.
 2. A current in a magnetic field feels a force (the motor effect), so "electrical input moves coils within magnetic field".
 3. The coil is glued to the **diaphragm (speaker cone)**: "coils vibrate diaphragm".
 4. The cone pushes the air, sending out the acoustic sound.
 
-It is the microphone run in reverse; in fact a small dynamic speaker can work as a crude microphone. Before the speaker, the computer's numbers must be turned back into a smooth voltage by a **DAC** (digital-to-analog converter). For a voice agent (slide 2), step 4 (TTS) produces numbers and the DAC plus speaker produce the sound the caller hears.
+It is the microphone run in reverse; in fact a small dynamic speaker can work as a crude microphone. Before the speaker, the computer's numbers must be turned back into a smooth voltage by a **DAC** (digital-to-analog converter). For a voice agent (§2), step 4 (TTS) produces numbers and the DAC plus speaker produce the sound the caller hears.
 
 ---
 
 ## 7. Analog, Discrete-Time and Digital Signals 🟢
 
-**Slide 9** shows the most useful diagram in the deck: one analog signal turned into a digital one by two different routes.
+The most useful diagram here shows one analog signal turned into a digital one by two different routes.
 
 ```mermaid
 flowchart TB
@@ -224,7 +220,7 @@ flowchart TB
     C -->|"sampling"| D
 ```
 
-| Signal | Time axis | Value axis | Picture on slide 9 | Example |
+| Signal | Time axis | Value axis | Picture | Example |
 |---|---|---|---|---|
 | **Analog** x(t) | continuous (any instant) | continuous (any value) | smooth curve | voltage from a microphone |
 | **Discrete-time** x[k] | only at instants k·Ts | any value | stems (lollipops) of any height | samples before rounding |
@@ -241,13 +237,13 @@ The order does not matter for the final result (both routes meet at the bottom o
 
 ## 8. Sampling: Taking Snapshots 🟢
 
-**Slide 6 (Analog to Discrete)** shows a microphone feeding a waveform drawn on a grid with binary codes (0000 … 1011) down the side, and a yellow-filled curve S(t) with blue dots S_i at instants t = 0, 1, …, 13. The dots are the **samples**: the only values the computer will keep.
+Picture a smooth curve S(t) drawn on a grid, with dots S_i marked on it at instants t = 0, 1, …, 13. The dots are the **samples**: the only values the computer will keep.
 
 **Analogy.** Measuring the temperature of a room once every hour. Between the readings, you do not know what happened; you only have the list of readings.
 
 **Definitions.**
 
-- **Sampling period** (sampling interval) **Ts**: time between two samples, in seconds (slide 7: "Sampling Interval Ts").
+- **Sampling period** (sampling interval) **Ts**: time between two samples, in seconds.
 - **Sampling rate** (sampling frequency) **fs = 1/Ts**: samples per second, in Hz.
 - The n-th sample is x[n] = x(n·Ts), for n = 0, 1, 2, …
 
@@ -261,11 +257,11 @@ The order does not matter for the final result (both routes meet at the bottom o
 
 ## 9. The Sampling Process: Impulse Train and Sample-and-Hold 🟢
 
-**Slide 7** gives two views of the same operation.
+There are two views of the same operation.
 
 ### 9.1 The mathematical view: multiplying by an impulse train
 
-The left diagram has three panels:
+The mathematical view has three parts:
 
 - **Modulating signal** x(t): the analog input, a smooth wave over 0–2 s (also labelled X(s), its Laplace transform, a frequency-domain description you can ignore here).
 - **Carrier signal** δ(t): a row of equally spaced, very tall, very thin spikes, one every Ts. Each spike is an **impulse** (the Dirac delta, δ). A row of them is an **impulse train**.
@@ -281,7 +277,7 @@ Here $`\delta(t - nT_s)`$ is a spike at time $`nT_s`$, and the sum $`\sum_n`$ ad
 
 ### 9.2 The hardware view: the sample-and-hold circuit
 
-The right diagram is a **sample-and-hold circuit**: analog input (AI) → buffer amplifier → a **switch** driven by a **control signal** (C) → a **holding capacitor** → output buffer → analog output (AO).
+The hardware is a **sample-and-hold circuit**: analog input (AI) → buffer amplifier → a **switch** driven by a **control signal** (C) → a **holding capacitor** → output buffer → analog output (AO).
 
 - When the switch closes, the capacitor charges to the input voltage (**sample**).
 - When the switch opens, the capacitor keeps that voltage steady (**hold**) for the converter to measure it calmly.
@@ -293,7 +289,7 @@ The right diagram is a **sample-and-hold circuit**: analog input (AI) → buffer
 
 ## 10. The Nyquist Theorem 🟡
 
-The slides use the result (slide 10: "After sampling we can only see the signal frequency from −fs/2 to fs/2"; slide 23's questions) without naming it. Here it is.
+After sampling we can only see signal frequencies from −fs/2 to fs/2. The reason is the Nyquist theorem. Here it is.
 
 **Intuition.** To know that a wave goes up and down, you must catch it at least once going up and once going down in every cycle: **at least two samples per cycle**. Fewer than that and a fast wave can look like a slow one.
 
@@ -317,13 +313,13 @@ Do not mix the two up: the Nyquist **rate** is a property of the signal; the Nyq
 | telephone speech (band-limited to 3400 Hz) | 3400 Hz | 6800 Hz | fs = 8000 Hz > 6800 Hz ✓ |
 | wideband speech (up to 7000 Hz) | 7000 Hz | 14,000 Hz | fs = 16,000 Hz ✓ |
 | full human hearing | 20,000 Hz | 40,000 Hz | fs = 44,100 Hz ✓ |
-| slide 23's signal | 2 Hz | 4 Hz | fs = 10 Hz ✓; fs = 3 Hz ✗ |
+| the 2 Hz signal of §20 | 2 Hz | 4 Hz | fs = 10 Hz ✓; fs = 3 Hz ✗ |
 
 **Why "strictly greater".** At exactly fs = 2f, a sine could be sampled exactly at its zero crossings, giving all zeros. That is why the condition is ">" and why practical systems leave a margin (CD audio: 44.1 kHz for a 20 kHz band).
 
-🔴 **How reconstruction works.** The perfect rebuild draws a **sinc** pulse (sin(πx)/(πx)) centred on each sample, scaled by the sample's value, and adds them all up (Whittaker–Shannon interpolation). A DAC approximates this with a "hold" plus a smoothing low-pass filter. The video by Xiph in §27 shows this on real lab equipment.
+🔴 **How reconstruction works.** The perfect rebuild draws a **sinc** pulse (sin(πx)/(πx)) centred on each sample, scaled by the sample's value, and adds them all up (Whittaker–Shannon interpolation). A DAC approximates this with a "hold" plus a smoothing low-pass filter. The video by Xiph in §26 shows this on real lab equipment.
 
-**Real-world.** Every audio standard is a Nyquist decision: telephone 8 kHz for a 300–3400 Hz band (§22), ASR 16 kHz for speech up to about 8 kHz, CDs 44.1 kHz for hearing up to 20 kHz.
+**Real-world.** Every audio standard is a Nyquist decision: telephone 8 kHz for a 300–3400 Hz band (§21), ASR 16 kHz for speech up to about 8 kHz, CDs 44.1 kHz for hearing up to 20 kHz.
 
 ---
 
@@ -335,7 +331,7 @@ Do not mix the two up: the Nyquist **rate** is a property of the signal; the Nyq
 
 ![A 2 Hz cosine sampled at 10 Hz and at 3 Hz](images/08_aliasing_sine.png)
 
-*Top: sampled at 10 Hz (5 samples per cycle), the dots clearly trace the 2 Hz wave. Bottom: sampled at 3 Hz (1.5 samples per cycle), the dots 1, −0.5, −0.5, 1, … fit a 1 Hz wave (orange) exactly. From the samples alone, nobody can tell which wave was recorded. This is the signal of the slide-23 question.*
+*Top: sampled at 10 Hz (5 samples per cycle), the dots clearly trace the 2 Hz wave. Bottom: sampled at 3 Hz (1.5 samples per cycle), the dots 1, −0.5, −0.5, 1, … fit a 1 Hz wave (orange) exactly. From the samples alone, nobody can tell which wave was recorded. This is the signal of the worked question in §20.*
 
 **Definition.** **Aliasing** is the appearance, after sampling, of a frequency component at a wrong, lower frequency (its **alias**) because the original frequency was above fs/2. The alias is indistinguishable from a real tone at that frequency, so it cannot be removed afterwards.
 
@@ -392,19 +388,19 @@ Since an alias cannot be removed after sampling, it must be prevented **before**
 
 ## 12. Choosing the Sampling Rate: Vowels, Fricatives, Music 🟢
 
-**Slide 8 (Significance of Sampling)** states the rule of thumb:
+A rule of thumb for the sampling rate:
 
 > **8 kHz for vowel-like sounds, 16 kHz for fricative-like sounds and 44 kHz for music.**
 
-The slide's pictures explain why:
+The reasons:
 
-- **Left, top:** a 32 ms voiced segment (it repeats about every 4.5 ms: seven big downward dips in 32 ms, so the pitch is roughly 1 / 0.0045 ≈ 220 Hz, read from the axes) and its spectrum from 0 to 4 kHz. The spectrum shows evenly spaced peaks (harmonics of the **fundamental frequency**, the repetition rate) under a smooth envelope with bumps (the **formants**, resonances of the mouth; Note 01 §6). Most of the energy is below 4 kHz, so 8 kHz sampling (Nyquist frequency 4 kHz) keeps it.
-- **Left, bottom:** a 32 ms unvoiced segment: noise with no repetition. Its spectrum rises towards 3 kHz and is cut off near 4 kHz, so this sound's energy continues above what this plot can show.
-- **Right:** power spectra of a **trumpet**, a **piano** and their **mixture** up to 18,000 Hz. The trumpet has strong harmonics spread all the way up; the piano is concentrated in the lowest few kHz. Music needs the whole hearing range, hence 44.1 kHz.
+- **Vowel-like (voiced) sounds:** take a 32 ms voiced segment that repeats about every 4.5 ms (seven big dips in 32 ms, so the pitch is roughly 1 / 0.0045 ≈ 220 Hz) and look at its spectrum from 0 to 4 kHz. The spectrum has evenly spaced peaks (harmonics of the **fundamental frequency**, the repetition rate) under a smooth envelope with bumps (the **formants**, resonances of the mouth; Note 01 §6). Most of the energy is below 4 kHz, so 8 kHz sampling (Nyquist frequency 4 kHz) keeps it.
+- **Fricative-like (unvoiced) sounds:** a 32 ms unvoiced segment is noise with no repetition. Its spectrum rises towards 3 kHz and is still strong near 4 kHz, so its energy continues above what 8 kHz sampling can show.
+- **Music:** the power spectra of a **trumpet** and a **piano** extend up to 18,000 Hz and beyond. The trumpet has strong harmonics spread all the way up; the piano is concentrated in the lowest few kHz. Music needs the whole hearing range, hence 44.1 kHz.
 
 A **fricative** is a consonant made by forcing air through a narrow gap, producing turbulent hiss: /s/, /sh/, /f/, /h/. Their energy sits mostly between about 3 and 8 kHz, so 16 kHz sampling (Nyquist frequency 8 kHz) is needed to keep them.
 
-**Slide 10 (Speech Signal Sampled at 44.1 kHz)** shows the waveform of the Hindi word **SAKSHAAT** (साक्षात्; the plot spans 800 ms and the bursts of energy are the syllables) and magnitude spectra of four of its sounds, all plotted from 0 to 22,050 Hz (= 44,100 / 2):
+**Example: the Hindi word SAKSHAAT** (साक्षात्; about 800 ms, with a burst of energy for each syllable), recorded at 44.1 kHz. The magnitude spectra of four of its sounds, plotted from 0 to 22,050 Hz (= 44,100 / 2), show:
 
 | Sound | What the spectrum shows |
 |---|---|
@@ -412,9 +408,9 @@ A **fricative** is a consonant made by forcing air through a narrow gap, produci
 | /sh/ | similar, peak a little lower (near 3.5 kHz) |
 | /a/, /aa/ | energy concentrated below about 1 kHz, falling steadily; small bumps (formants) below 4 kHz |
 
-The red line says: *after sampling we can only see the signal frequency from −fs/2 to fs/2, and the FT of a real signal is even.* The first half is the Nyquist frequency again. The second half means the spectrum for negative frequencies is a mirror image of the positive side, so plots show only 0 to fs/2. (Strictly, the **magnitude** is even; see §21.)
+After sampling we can only see the signal frequency from −fs/2 to fs/2 (the Nyquist frequency again). Because the signal is real, the spectrum for negative frequencies is a mirror image of the positive side, so plots show only 0 to fs/2. (Strictly, it is the **magnitude** that is even. The Fourier transform of a real signal is **conjugate-symmetric**, $`X(-f) = X^{*}(f)`$: the magnitude is even and the phase is odd. The FT itself is even only if the signal is also even in time.)
 
-**Slide 11** compares the **same four sounds** at 44.1 kHz, **16 kHz** (x-axis 0–8000 Hz) and **8 kHz** (x-axis 0–4000 Hz):
+Now compare the **same four sounds** at 44.1 kHz, **16 kHz** (spectrum shown from 0 to 8000 Hz) and **8 kHz** (0 to 4000 Hz):
 
 - **Vowels /a/ and /aa/** look much the same at all three rates: their important structure lies below 4 kHz.
 - **Fricatives /s/ and /sh/** change a lot. At 16 kHz the main peak (about 3.5–4 kHz) is still inside the plot. At 8 kHz the plot ends at 4 kHz, right where their main energy starts, so the spectrum just climbs towards the right edge: the defining part of the sound is outside the window.
@@ -429,11 +425,11 @@ This is exactly what the notebook's synthetic /s/ shows in §11.4, and it is why
 
 **Analogy.** A ruler marked only in whole centimetres. Every length must be written as the nearest mark; the leftover (up to half a centimetre) is lost. A ruler with millimetre marks loses less.
 
-After sampling, each sample is still a real number with infinitely many digits. A computer stores a fixed number of **bits** per sample, so it must round each value to the nearest of a finite set of **quantisation levels**. That rounding is **quantisation** (slide 9).
+After sampling, each sample is still a real number with infinitely many digits. A computer stores a fixed number of **bits** per sample, so it must round each value to the nearest of a finite set of **quantisation levels**. That rounding is **quantisation**.
 
 ### 13.2 Levels and step size
 
-**Slide 9:** "No. of quantisation levels q = 2ⁿ, n = number of bits in the binary word (bit resolution)", and "n = 8 ⇒ q = 2⁸ = 256". (This note writes the number of bits as b; the slides use n, which is also used for the sample index, so b avoids a clash.)
+The **number of quantisation levels** is q = 2ᵇ, where b is the number of bits in the binary word (the **bit resolution**); for example b = 8 ⇒ q = 2⁸ = 256. (This note writes the number of bits as b, not n, because n is also the sample index, x[n].)
 
 ```math
 q = 2^{b}, \qquad \Delta = \frac{x_{\max} - x_{\min}}{q} = \frac{2 X_m}{2^{b}}
@@ -467,21 +463,21 @@ Range −1 to 1, b = 3, so q = 8 levels and Δ = 2 / 8 = 0.25. The quantiser use
 
 *Top: a sine (grey) and its quantised version (blue staircase); dotted lines are the allowed levels. Bottom: the error. More bits → more levels → a smaller, more noise-like error.*
 
-### 13.4 What the slides show: SAKSHAAT at 8, 4 and 1 bit
+### 13.4 What too few bits does: the Hindi word SAKSHAAT at 8, 4 and 1 bit
 
-**Slide 12 (Bit Resolution)** plots the SAKSHAAT waveform at 16 bits (top of each pair) and at **n = 8, 4 and 1** bits (bottom):
+Compare the SAKSHAAT waveform at 16 bits with versions at **b = 8, 4 and 1** bits:
 
-- **n = 8:** visually identical to 16 bits.
-- **n = 4:** only 16 levels. Quiet parts are crushed onto a few levels, and around the silences there is a thick band of **steps** where small values flip between the two levels nearest zero.
-- **n = 1:** only 2 levels (plotted as 0 and 1). Every sample is just "above or below the middle". Even the silent parts, where tiny background noise flips its sign, become full-size jumps, so the plot is a solid block: the word is unrecognisable.
+- **b = 8:** visually identical to 16 bits.
+- **b = 4:** only 16 levels. Quiet parts are crushed onto a few levels, and around the silences there is a thick band of **steps** where small values flip between the two levels nearest zero.
+- **b = 1:** only 2 levels (plotted as 0 and 1). Every sample is just "above or below the middle". Even the silent parts, where tiny background noise flips its sign, become full-size jumps, so the plot is a solid block: the word is unrecognisable.
 
-**Slide 13 (Spectra with Bit Resolution)** shows the /s/ and /a/ spectra (0–8000 Hz) at 16 bits against 8, 4 and 1 bits. At 8 bits they match closely; at 4 bits the dips are filled in by a raised noise floor (the high-frequency end of /a/ rises from about −25 dB to about −5 dB); at 1 bit the floor rises further, so the /s/ hump near 4 kHz stands only about 10–15 dB above it and the /a/ envelope is barely visible. Quantisation error behaves like **added noise spread across all frequencies**, which raises the "floor" of the spectrum. §14 measures how much.
+The /s/ and /a/ spectra (0–8000 Hz) at 16 bits against 8, 4 and 1 bits tell the same story. At 8 bits they match closely; at 4 bits the dips are filled in by a raised noise floor (the high-frequency end of /a/ rises from about −25 dB to about −5 dB); at 1 bit the floor rises further, so the /s/ hump near 4 kHz stands only about 10–15 dB above it and the /a/ envelope is barely visible. Quantisation error behaves like **added noise spread across all frequencies**, which raises the "floor" of the spectrum. §14 measures how much.
 
 ---
 
 ## 14. Quantisation Noise and the 6 dB-per-Bit Rule 🟡
 
-The deck shows the damage done by too few bits; this section puts a number on it.
+Too few bits does visible damage; this section puts a number on it.
 
 ### 14.1 The model
 
@@ -555,7 +551,7 @@ From about 6 bits upward the formula is within 0.22 dB; from 11 bits it matches 
 - 16 bits: 6.02 × 16 + 1.76 = 96.32 + 1.76 = **98.08 dB** (CD audio).
 - 24 bits: 6.02 × 24 + 1.76 = 144.48 + 1.76 = **146.24 dB** (studio recording).
 
-**Caveat for speech.** Speech is not a full-scale sine: it is mostly much quieter than its loudest peaks. A signal 20 dB below full scale gets 20 dB less SNR from the same quantiser. This is why the telephone network uses **companding** (µ-law and A-law, in G.711, §22): a logarithmic curve gives small values finer steps than large ones, so quiet talkers do not lose as much SNR as they would with 8 uniform bits. 🔴
+**Caveat for speech.** Speech is not a full-scale sine: it is mostly much quieter than its loudest peaks. A signal 20 dB below full scale gets 20 dB less SNR from the same quantiser. This is why the telephone network uses **companding** (µ-law and A-law, in G.711, §21): a logarithmic curve gives small values finer steps than large ones, so quiet talkers do not lose as much SNR as they would with 8 uniform bits. 🔴
 
 ---
 
@@ -590,7 +586,7 @@ This is uncompressed **PCM** (pulse-code modulation: one quantised number per sa
 
 ## 16. The Nature of the Speech Signal: Non-Stationary but Short-Time Stationary 🟡
 
-The deck's title promises "the nature of the speech signal". Slides 14–22 show it in pictures; this section names the two properties behind all of them.
+The "nature of the speech signal" comes down to two properties, named in this section; §17–19 show what they look like.
 
 **Intuition.** Listen to a sentence: the sound changes all the time, from vowel to hiss to pause. But listen to any 20 ms of it and the sound is roughly steady, because the tongue, lips and vocal folds cannot move far in 20 ms.
 
@@ -616,9 +612,9 @@ Feature extraction ([Note 09](09-Speech-Feature-Extraction.md)) computes one fea
 
 ## 17. Broad Segmentation: Voiced, Unvoiced and Silence 🟢
 
-**Slide 14** defines three kinds of region:
+Speech divides into three kinds of region:
 
-| Region | Slide definition | Plain meaning | Examples |
+| Region | Definition | Plain meaning | Examples |
 |---|---|---|---|
 | **Voiced** | produced by voiced excitation (**vibration of the vocal folds**) | the vocal folds buzz, giving a repeating (periodic) waveform | vowels /a/, /i/; nasals /m/, /n/; voiced consonants like /z/, /v/ |
 | **Unvoiced** | produced by unvoiced excitation (**burst, frication, aspiration**) | the vocal folds are apart; air noise makes the sound | /s/, /sh/, /f/, /h/; the burst of /p/, /t/, /k/ |
@@ -630,30 +626,30 @@ The three unvoiced mechanisms:
 - **Frication:** air forced through a narrow gap becomes turbulent and hisses: /s/, /sh/, /f/.
 - **Aspiration:** a puff of breathy air after a stop release, as in the /h/-like puff of English "pin" (and in Hindi aspirated stops such as /pʰ/).
 
-**Slide 15** shows a real waveform split by red dashed lines into **Silence** (0 to about 450 on the x-axis: almost flat), **Voiced** (about 450 to 1290: large, slow, clearly repeating swings) and **Unvoiced** (about 1290 to 2000: dense, fast, random-looking swings whose biggest peaks are about as tall as the voiced ones, but which die down towards the end, so their average energy is lower). (The x-axis has no unit label; see §21.) The three regions look different to the eye, and §19 turns that difference into two numbers.
+**What the three regions look like.** Take a real 2,000-sample waveform. **Silence** (the first 450 samples) is almost flat. **Voiced** (samples about 450 to 1290) has large, slow, clearly repeating swings. **Unvoiced** (about 1290 to 2000) has dense, fast, random-looking swings whose biggest peaks may be about as tall as the voiced ones, but which die down, so their average energy is lower. The three regions look different to the eye, and §19 turns that difference into two numbers.
 
-**Slides 18–19 (voiced).** Slide 18 shows a smooth, periodic input entering the "speech production system" and a more complex but still periodic output. Below it, a textbook figure: the **glottal volume velocity** (air flow through the vocal folds, in cc/s) is a train of rounded pulses (one per opening of the vocal folds, about every 7 ms in the figure, read from its 0–30 ms axis), and the **mouth sound pressure** that results is a ringing waveform that repeats with the same period.
+**Voiced sounds.** A smooth, periodic input entering the "speech production system" comes out as a more complex but still periodic output. In a textbook figure, the **glottal volume velocity** (air flow through the vocal folds, in cc/s) is a train of rounded pulses (one per opening of the vocal folds, about every 7 ms in that figure), and the **mouth sound pressure** that results is a ringing waveform that repeats with the same period.
 
-Slide 19 shows a voiced segment of 400 samples and its spectrum (0–8000 Hz, so the recording was at 16 kHz):
+Take a voiced segment of 400 samples recorded at 16 kHz, with its spectrum from 0 to 8000 Hz:
 
-- The big peaks are at about samples 75, 178, 283 and 388: a period of (388 − 75) / 3 = **104.3 samples** = 104.3 / 16,000 s = **6.52 ms**, so the **fundamental frequency** (pitch) is about 16,000 / 104.3 = **153 Hz** (read from the plot).
+- The big peaks are at about samples 75, 178, 283 and 388: a period of (388 − 75) / 3 = **104.3 samples** = 104.3 / 16,000 s = **6.52 ms**, so the **fundamental frequency** (pitch) is about 16,000 / 104.3 = **153 Hz** .
 - Between peaks, the waveform rings with smaller wiggles: these are the vocal-tract resonances (formants).
 - The spectrum is strong (+20 to +30 dB) below 1 kHz and falls to about −30 dB above 4.5 kHz: voiced energy is concentrated at **low frequencies**.
 
-**Slides 20–21 (unvoiced).** Slide 20: a noise-like input passes through the speech production system and comes out as noise with a different "colour". Slide 21: 25 ms of the sound /sh/. The waveform never repeats; its spectrum is low below 1.5 kHz and has its main hump between about 2.5 and 5 kHz (peak near 3.5 kHz): unvoiced energy is concentrated at **high frequencies**.
+**Unvoiced sounds.** A noise-like input passes through the speech production system and comes out as noise with a different "colour". Take 25 ms of the sound /sh/: The waveform never repeats; its spectrum is low below 1.5 kHz and has its main hump between about 2.5 and 5 kHz (peak near 3.5 kHz): unvoiced energy is concentrated at **high frequencies**.
 
-**Slide 22 (silence).** Left: the waveforms of **/apa/**, **/aTa/** (with the retroflex /ʈ/ of Hindi ट) and **/ata/** (dental /t/ of त). Each shows a short first vowel, then a flat stretch (about 2,200–2,400 samples in /apa/ and /aTa/, read from the axes), then the stop release and the second vowel. The flat stretch is the **stop closure**: the lips or tongue block the air completely, so there is no excitation. Silence is therefore not only "pauses between words"; it is part of the sound /p/ or /t/ itself, and its duration helps listeners identify the stop. Right: the sentence "Do not ask me to walk like that" before and after **removing silent regions**: the plotted signal shrinks from about 38,500 samples to about 28,200 samples (read from the axes), because the pauses between the words are cut out and the speech bursts are packed together. The short silences at the very start (about 3,700 samples) and end are kept in both plots. This is what a **voice activity detector** (VAD) does in practice (§22).
+**Silence.** Look at the waveforms of **/apa/**, **/aTa/** (with the retroflex /ʈ/ of Hindi ट) and **/ata/** (dental /t/ of त). Each has a short first vowel, then a flat stretch (about 2,200–2,400 samples in /apa/ and /aTa/), then the stop release and the second vowel. The flat stretch is the **stop closure**: the lips or tongue block the air completely, so there is no excitation. Silence is therefore not only "pauses between words"; it is part of the sound /p/ or /t/ itself, and its duration helps listeners identify the stop. Removing the silent regions of a sentence such as "Do not ask me to walk like that" shrinks it, here from about 38,500 samples to about 28,200, because the pauses between the words are cut out and the speech bursts are packed together (a short silence at the very start and end can be kept). This is what a **voice activity detector** (VAD) does in practice (§21).
 
 ---
 
 ## 18. Speech as Signal and System: The Source–Filter Model 🟢
 
-**Slide 16** shows two drawings of the vocal apparatus.
+The vocal apparatus can be drawn in two ways.
 
-- **Left, anatomy:** nasal cavity; hard palate and **velum** (soft palate) with the uvula; **buccal (oral) cavity**; lips, teeth and tongue; epiglottis; ventricular folds; **vocal folds**; trachea (windpipe) and oesophagus (food pipe).
-- **Right, an engineering model:** **muscle force** squeezes the **lungs** (an air supply), air rises through the **trachea**, passes the **vocal cords** (folds), enters the **pharyngeal cavity** (throat), and then either the **oral cavity** (shaped by the **tongue hump**) to the **mouth output**, or, when the **velum** is lowered, also the **nasal cavity** to the **nose output** (for /m/, /n/).
+- **Anatomy:** nasal cavity; hard palate and **velum** (soft palate) with the uvula; **buccal (oral) cavity**; lips, teeth and tongue; epiglottis; ventricular folds; **vocal folds**; trachea (windpipe) and oesophagus (food pipe).
+- **An engineering model:** **muscle force** squeezes the **lungs** (an air supply), air rises through the **trachea**, passes the **vocal cords** (folds), enters the **pharyngeal cavity** (throat), and then either the **oral cavity** (shaped by the **tongue hump**) to the **mouth output**, or, when the **velum** is lowered, also the **nasal cavity** to the **nose output** (for /m/, /n/).
 
-**Slide 17** turns this into a **signal-and-system** view:
+The engineering model gives a **signal-and-system** view:
 
 - A **system** takes an input (**excitation**) and produces an output (**response**). The **speech production system** takes an excitation and produces speech.
 - The block diagram: **Excitation (source)** on the left, **signal shaping (filter)** on the right.
@@ -668,7 +664,7 @@ This model was introduced in [Note 01 §6.2](01-Information-Layers-of-SNLP.md#62
 
 ![Source-filter synthesis of a vowel](images/08_source_filter.png)
 
-*Top: the source repeats every 8 ms (125 Hz); the output repeats with the same period but rings in between, just like slides 18–19. Bottom: the spectrum is a comb of harmonics every 125 Hz (the source) whose heights follow an envelope with peaks at the formants (the filter).*
+*Top: the source repeats every 8 ms (125 Hz); the output repeats with the same period but rings in between, just like the voiced waveforms of §17. Bottom: the spectrum is a comb of harmonics every 125 Hz (the source) whose heights follow an envelope with peaks at the formants (the filter).*
 
 The notebook recovers the pitch from the waveform by **autocorrelation** (comparing the signal with shifted copies of itself; the best match is one period later): the peak is at lag **128 samples** → 128 / 16,000 = 8.00 ms → **125.0 Hz**, exactly the source's rate.
 
@@ -678,7 +674,7 @@ The notebook recovers the pitch from the waveform by **autocorrelation** (compar
 
 ## 19. Telling the Three Apart: Short-Time Energy and Zero-Crossing Rate 🟡
 
-Slides 15–22 show that the three regions **look** different. Two classical per-frame measurements turn the look into numbers. Both are computed on short frames (§16).
+The three regions **look** different (§17). Two classical per-frame measurements turn the look into numbers. Both are computed on short frames (§16).
 
 ### 19.1 Short-time energy (STE)
 
@@ -740,9 +736,9 @@ Reading the table:
 
 ---
 
-## 20. The Slide-23 Questions, Solved 🟢
+## 20. Worked Exam Question: Sampling a 2 Hz Signal 🟢
 
-**Slide 23:** *A signal has a maximum frequency component of 2 Hz and is sampled at 10 Hz.*
+**Question.** *A signal has a maximum frequency component of 2 Hz and is sampled at 10 Hz.*
 
 **(a) If a linear 16-bit quantiser is used, what is the bit rate?**
 
@@ -758,50 +754,35 @@ fs = 3 Hz < 4 Hz, so **no**: the 2 Hz component aliases. Its alias: 2 mod 3 = 2 
 
 ---
 
-## 21. 🔧 Slide Corrections
-
-Checked against the slide images.
-
-1. **Slide 10, red line: "FT of Real Signal is even."** Only the **magnitude** is even. For a real signal the Fourier transform is **conjugate-symmetric**, $`X(-f) = X^{*}(f)`$: the magnitude is even, $`\lvert X(-f)\rvert = \lvert X(f)\rvert`$, and the phase is odd. The FT itself is even (and then also real) only if the signal is both real and even in time. The conclusion the slide draws, that plotting 0 to fs/2 is enough, is correct.
-2. **Slide 11, title "Speech Signal Sampled at 44.1 kHz".** The slide compares 44.1 kHz, **16 kHz and 8 kHz** (its own captions say so). A fitting title is "The same sounds at different sampling rates".
-3. **Slide 8: "44 kHz for music".** The standard rates are **44.1 kHz** (audio CD) and 48 kHz (video and professional audio). The reason is the Nyquist theorem: hearing extends to about 20 kHz, so fs must exceed 40 kHz.
-4. **Slide 22, right-hand plots: axes mislabelled.** Both are time waveforms of the sentence "Do not ask me to walk like that", but the x-axis says "Frequency(Hz)" and the y-axis "Spectral amplitude (dB)". The x-axis is the **sample index (time)** and the y-axis is **amplitude**: the curves swing symmetrically above and below zero, word by word, exactly like the time waveforms on the left of the same slide, and the bottom plot is the top one with the pauses cut out.
-5. **Slide 15: the x-axis (0 to 2000) has no unit**, so the durations of the silence, voiced and unvoiced regions cannot be read. It is most likely the sample index.
-6. **Slide 7: carrier labelled δ(t).** A single δ(t) is one spike at t = 0. The carrier drawn is an **impulse train**, $`\sum_n \delta(t - nT_s)`$ (often written $`\delta_{T}(t)`$), as in §9.1.
-7. **Slide 9: "q = 2ⁿ, n no. of bits" (notation note, not an error).** The formula is correct, but n is also the usual name of the sample index (x[n]). Writing b for the bit count, as this note does, avoids confusing "n bits" with "sample n".
-8. **Typos:** "Hard palade" and "Soft palade" → **palate** (slide 16).
-
----
-
-## 22. Real-World Case Studies 🟢
+## 21. Real-World Case Studies 🟢
 
 ### 22.1 The telephone network: 8 kHz, 8 bits, 64 kbit/s
 
 ITU-T Recommendation **G.711**, "Pulse code modulation (PCM) of voice frequencies", is the digital telephone standard. It passes the band **300–3400 Hz**, samples at **8000 Hz** and stores **8 bits** per sample, giving **64 kbit/s** (8000 × 8). The 8 bits use **µ-law** (primarily North America and Japan) or **A-law** (most other countries) companding, so quiet speech gets finer steps (§14). Consequences for this lecture:
 
 - Nyquist: 3400 Hz < 4000 Hz = fs/2 ✓.
-- Fricatives: much of the energy of /s/ lies at and above 4 kHz (slides 10–11, §12), so on a phone line /s/ and /f/ lose the part of the spectrum that tells them apart.
-- The voice agent of slide 2 receives exactly this audio: its STT model must work on 8 kHz input.
+- Fricatives: much of the energy of /s/ lies at and above 4 kHz (§12), so on a phone line /s/ and /f/ lose the part of the spectrum that tells them apart.
+- The voice agent of §2 receives exactly this audio: its STT model must work on 8 kHz input.
 
 ### 22.2 HD voice: G.722 at 16 kHz
 
-ITU-T **G.722**, "7 kHz audio-coding within 64 kbit/s", samples at **16 kHz** and passes **50–7000 Hz** in the same 64 kbit/s as G.711, thanks to compression. It is the codec behind "HD voice" on VoIP and many mobile networks. Doubling the sampling rate brings the fricatives back (§12): it is the 16 kHz row of slide 11 put into practice.
+ITU-T **G.722**, "7 kHz audio-coding within 64 kbit/s", samples at **16 kHz** and passes **50–7000 Hz** in the same 64 kbit/s as G.711, thanks to compression. It is the codec behind "HD voice" on VoIP and many mobile networks. Doubling the sampling rate brings the fricatives back (§12): it is the 16 kHz comparison of §12 put into practice.
 
 ### 22.3 Audio CD: 44.1 kHz, 16 bits, stereo
 
-The **Compact Disc Digital Audio** (Red Book) standard uses PCM at **44,100 Hz** and **16 bits**, stereo, originally up to 74 minutes per disc. That is the music row of slide 8: fs/2 = 22,050 Hz covers human hearing (20 kHz) with room for the anti-alias filter to roll off; 16 bits give 6.02 × 16 + 1.76 = 98.08 dB of SNR for a full-scale sine; the bit rate is 1,411,200 bit/s (§15).
+The **Compact Disc Digital Audio** (Red Book) standard uses PCM at **44,100 Hz** and **16 bits**, stereo, originally up to 74 minutes per disc. That is the music case of §12: fs/2 = 22,050 Hz covers human hearing (20 kHz) with room for the anti-alias filter to roll off; 16 bits give 6.02 × 16 + 1.76 = 98.08 dB of SNR for a full-scale sine; the bit rate is 1,411,200 bit/s (§15).
 
 ### 22.4 Modern ASR: Whisper resamples everything to 16 kHz
 
-OpenAI's open-source Whisper speech recogniser fixes, in its source file `whisper/audio.py`, `SAMPLE_RATE = 16000`, `N_FFT = 400`, `HOP_LENGTH = 160` and `CHUNK_LENGTH = 30`. In this note's language: all input is **resampled to 16 kHz** (with an anti-alias filter, §11.4); frames are **400 samples = 25 ms** with a **160-sample = 10 ms hop** (§16); and audio is processed in 30 s chunks = 30 × 16,000 = **480,000 samples**. The 16 kHz choice is the fricative argument of slides 8 and 11, and training corpora such as **LibriSpeech** (about 1000 hours of 16 kHz read English speech) use the same rate (§15).
+OpenAI's open-source Whisper speech recogniser fixes, in its source file `whisper/audio.py`, `SAMPLE_RATE = 16000`, `N_FFT = 400`, `HOP_LENGTH = 160` and `CHUNK_LENGTH = 30`. In this note's language: all input is **resampled to 16 kHz** (with an anti-alias filter, §11.4); frames are **400 samples = 25 ms** with a **160-sample = 10 ms hop** (§16); and audio is processed in 30 s chunks = 30 × 16,000 = **480,000 samples**. The 16 kHz choice is the fricative argument of §12, and training corpora such as **LibriSpeech** (about 1000 hours of 16 kHz read English speech) use the same rate (§15).
 
 ### 22.5 Voice activity detection: the WebRTC VAD
 
-The voice activity detector of the WebRTC project (the real-time audio/video stack used for calls in web browsers; Python wrapper `py-webrtcvad`) accepts **16-bit mono PCM** at **8000, 16000, 32000 or 48000 Hz**, and judges frames of **10, 20 or 30 ms**, one decision per frame. That is the short-time, frame-by-frame idea of §16–§19 turned into a product: drop the silent frames (slide 22) before sending audio over the network or to an ASR engine, saving bandwidth and compute.
+The voice activity detector of the WebRTC project (the real-time audio/video stack used for calls in web browsers; Python wrapper `py-webrtcvad`) accepts **16-bit mono PCM** at **8000, 16000, 32000 or 48000 Hz**, and judges frames of **10, 20 or 30 ms**, one decision per frame. That is the short-time, frame-by-frame idea of §16–§19 turned into a product: drop the silent frames (§17) before sending audio over the network or to an ASR engine, saving bandwidth and compute.
 
 ---
 
-## 23. ⚠️ Common Confusions
+## 22. ⚠️ Common Confusions
 
 | Confusion | Reality |
 |---|---|
@@ -820,10 +801,10 @@ The voice activity detector of the WebRTC project (the real-time audio/video sta
 
 ---
 
-## 24. 📝 Exam / Interview Questions
+## 23. 📝 Exam / Interview Questions
 
 <details>
-<summary><b>Q1.</b> Name the four stages of speech acquisition and playback listed on slide 3.</summary>
+<summary><b>Q1.</b> Name the four stages of speech acquisition and playback of the acquisition chain.</summary>
 
 (1) Acoustic → analog electrical, by a transducer (microphone). (2) Electrical → acoustic, by a transducer (speaker). (3) Analog → discrete-time, by sampling (set by the sampling frequency). (4) Discrete-time → digital, by quantisation (set by the bit resolution).
 
@@ -846,7 +827,7 @@ When a component above fs/2 is sampled, its samples are identical to those of a 
 <details>
 <summary><b>Q4.</b> Why is 16 kHz preferred to 8 kHz for speech recognition?</summary>
 
-8 kHz keeps only 0–4 kHz. Vowels survive (their key structure is below 4 kHz), but fricatives like /s/ and /sh/ have their main peak at about 3.5–4 kHz and energy up to about 7 kHz (slides 10–11), so at 8 kHz everything from the peak upwards is lost and they become hard to distinguish. 16 kHz keeps 0–8 kHz, which contains almost all speech information, at modest cost (256 kbit/s at 16 bits).
+8 kHz keeps only 0–4 kHz. Vowels survive (their key structure is below 4 kHz), but fricatives like /s/ and /sh/ have their main peak at about 3.5–4 kHz and energy up to about 7 kHz (§12), so at 8 kHz everything from the peak upwards is lost and they become hard to distinguish. 16 kHz keeps 0–8 kHz, which contains almost all speech information, at modest cost (256 kbit/s at 16 bits).
 
 </details>
 
@@ -865,7 +846,7 @@ Voiced: excited by vocal-fold vibration; periodic, high energy, low ZCR, energy 
 </details>
 
 <details>
-<summary><b>Q7.</b> Explain the source–filter model of slide 17.</summary>
+<summary><b>Q7.</b> Explain the source–filter model.</summary>
 
 Speech = excitation passed through a filter. The source is either a pulse train (impulse generator + pulse shaping, for voiced sounds) or a noise generator (unvoiced), chosen by a voiced/unvoiced switch and scaled by a gain. The filter is the vocal tract H(z), time-varying because the articulators move, followed by lip radiation, which acts as a high-pass filter. Pitch comes from the source; vowel identity from the filter.
 
@@ -879,7 +860,7 @@ Speech is non-stationary (its spectrum changes from sound to sound) but short-ti
 </details>
 
 <details>
-<summary><b>Q9.</b> What do slides 12–13 show about bit resolution?</summary>
+<summary><b>Q9.</b> What happens to a waveform and its spectrum as the bit resolution drops to 8, 4 and 1 bits?</summary>
 
 At 8 bits the SAKSHAAT waveform and the /s/, /a/ spectra look like the 16-bit versions. At 4 bits quiet parts are crushed onto a few levels and the spectral noise floor rises, filling in the dips. At 1 bit (2 levels) only the sign survives: the waveform becomes a solid block, even silence becomes full-scale noise, and the spectra are nearly flat. Quantisation error acts as added broadband noise, about 6 dB more per bit removed.
 
@@ -888,13 +869,13 @@ At 8 bits the SAKSHAAT waveform and the /s/, /a/ spectra look like the 16-bit ve
 <details>
 <summary><b>Q10.</b> Explain sampling as multiplication by an impulse train, and the sample-and-hold circuit.</summary>
 
-x*(t) = x(t) · Σ δ(t − nTs) keeps only the values x(nTs), as weighted spikes (slide 7, left). In the frequency domain this copies the spectrum every fs, which is why components above fs/2 overlap the copies (aliasing). In hardware, a switch driven by a control signal briefly connects the input to a capacitor (sample), then opens so the capacitor holds the voltage steady for the converter (hold).
+x*(t) = x(t) · Σ δ(t − nTs) keeps only the values x(nTs), as weighted spikes (§9.1). In the frequency domain this copies the spectrum every fs, which is why components above fs/2 overlap the copies (aliasing). In hardware, a switch driven by a control signal briefly connects the input to a capacitor (sample), then opens so the capacitor holds the voltage steady for the converter (hold).
 
 </details>
 
 ---
 
-## 25. 📝 Practice Problems
+## 24. 📝 Practice Problems
 
 <details>
 <summary><b>P1 🟢 (MCQ).</b> A signal has components up to 5 kHz. Which is the lowest of these sampling rates that avoids aliasing? (a) 5 kHz (b) 8 kHz (c) 10 kHz (d) 11.025 kHz</summary>
@@ -939,9 +920,9 @@ They are k·fs ± 2 kHz: **2, 8, 12, 18, 22, 28 kHz**. Check 18 kHz: 18,000 mod 
 </details>
 
 <details>
-<summary><b>P7 🟢 (short).</b> Explain why slide 11's /s/ spectrum at 8 kHz rises towards the right-hand edge, while /a/ looks similar at all three rates.</summary>
+<summary><b>P7 🟢 (short).</b> Explain why the /s/ spectrum at 8 kHz rises towards the right-hand edge, while /a/ looks similar at all three rates.</summary>
 
-At 8 kHz the spectrum can only show 0–4 kHz. /s/ has its main energy from about 4 kHz upwards (slide 10: peak near 4 kHz, energy to about 7 kHz), so the plot ends just as the sound's energy begins: it only shows the rising lower edge. /a/ has its harmonics and formants below 4 kHz, which all three rates capture.
+At 8 kHz the spectrum can only show 0–4 kHz. /s/ has its main energy from about 4 kHz upwards (§12: peak near 4 kHz, energy to about 7 kHz), so the plot ends just as the sound's energy begins: it only shows the rising lower edge. /a/ has its harmonics and formants below 4 kHz, which all three rates capture.
 
 </details>
 
@@ -988,21 +969,21 @@ Samples = 48,000; frame = 400; hop = 160. Frames = 1 + floor((48,000 − 400) / 
 </details>
 
 <details>
-<summary><b>P14 🟡 (numerical).</b> On slide 19, peaks repeat every 104.3 samples at 16 kHz. What is F0? What would the period in samples be at 8 kHz?</summary>
+<summary><b>P14 🟡 (numerical).</b> In the voiced segment of §17, peaks repeat every 104.3 samples at 16 kHz. What is F0? What would the period in samples be at 8 kHz?</summary>
 
 Period = 104.3 / 16,000 = 6.52 ms → F0 = 1 / 0.00652 = **153 Hz**. The period in time does not change; at 8 kHz it spans 0.00652 × 8000 = **52.2 samples**.
 
 </details>
 
 <details>
-<summary><b>P15 🟢 (MCQ).</b> Which is an unvoiced excitation according to slide 14? (a) vocal-fold vibration (b) frication (c) nasal resonance (d) silence</summary>
+<summary><b>P15 🟢 (MCQ).</b> Which is an unvoiced excitation (§17)? (a) vocal-fold vibration (b) frication (c) nasal resonance (d) silence</summary>
 
 **(b) frication.** The unvoiced excitations are burst, frication and aspiration. (a) is voiced; (c) is a filter effect, not an excitation; (d) is the absence of excitation.
 
 </details>
 
 <details>
-<summary><b>P16 🟡 (short).</b> In /apa/ (slide 22), why is there silence in the middle of a word?</summary>
+<summary><b>P16 🟡 (short).</b> In /apa/, why is there silence in the middle of a word?</summary>
 
 /p/ is a stop: the lips close completely and air pressure builds up behind them. During the closure no air escapes and the vocal folds usually stop vibrating, so there is no excitation: silence. The closure ends with a burst (unvoiced) and the second /a/ (voiced). So a single word contains all three regions.
 
@@ -1059,7 +1040,7 @@ Frame the signal (25 ms, 10 ms hop). For each frame compute energy E and ZCR Z. 
 
 ---
 
-## 26. 🧾 Cheat Sheet
+## 25. 🧾 Cheat Sheet
 
 | Quantity | Formula | Speech example |
 |---|---|---|
@@ -1111,7 +1092,7 @@ print(alias_freq(7000, 10000), len(frames(x16)), len(x8))  # 3000 98 8000
 
 ---
 
-## 27. 📚 Go Deeper: Curated Links
+## 26. 📚 Go Deeper: Curated Links
 
 | What | Why | Link |
 |---|---|---|
@@ -1128,6 +1109,20 @@ print(alias_freq(7000, 10000), len(frames(x16)), len(x8))  # 3000 98 8000
 | Books | L. R. Rabiner and R. W. Schafer, *Digital Processing of Speech Signals* (1978) and *Theory and Applications of Digital Speech Processing* (2010): the standard texts for sampling, short-time energy, ZCR and the source–filter model | (library) |
 | Paper | L. R. Rabiner and M. R. Sambur, "An Algorithm for Determining the Endpoints of Isolated Utterances", *Bell System Technical Journal* 54(2), 1975: energy + ZCR endpoint detection | (library) |
 
+---
+
+## Appendix: Errors in the Class Slides
+
+The lecture slides (`4_intro_SNLP.pptx.pdf`, 24 slides) contain these errors. The notes above give the correct versions.
+
+- Slide 10: "FT of Real Signal is even." Correct: only the **magnitude** is even; the FT of a real signal is conjugate-symmetric, $`X(-f) = X^{*}(f)`$, and its phase is odd. The slide's conclusion, that plotting 0 to fs/2 is enough, is right.
+- Slide 11: the title "Speech Signal Sampled at 44.1 kHz" is wrong, because the slide compares 44.1 kHz, **16 kHz and 8 kHz**. A fitting title is "The same sounds at different sampling rates".
+- Slide 8: "44 kHz for music". Correct: the standard rates are **44.1 kHz** (audio CD) and 48 kHz (video and professional audio); hearing extends to about 20 kHz, so fs must exceed 40 kHz.
+- Slide 22, right-hand plots: the x-axis is labelled "Frequency(Hz)" and the y-axis "Spectral amplitude (dB)". Correct: both plots are time waveforms of the sentence "Do not ask me to walk like that", with the **sample index (time)** on the x-axis and **amplitude** on the y-axis; the bottom plot is the top one with the pauses cut out.
+- Slide 15: the x-axis (0 to 2000) has no unit; it is most likely the sample index.
+- Slide 7: the carrier is labelled δ(t). Correct: it is an **impulse train**, $`\sum_n \delta(t - nT_s)`$ (often written $`\delta_{T}(t)`$); a single δ(t) is one spike at t = 0.
+- Slide 9: "q = 2ⁿ, n no. of bits" is correct but uses n, which is also the sample index in x[n]; this note writes b for the bit count.
+- Slide 16: "Hard palade" and "Soft palade". Correct: **palate**.
 ---
 
 ⬅️ [07 · Designing Spoken LLMs](07-Designing-Spoken-LLMs.md) · [SNLP Index](README.md) · ➡️ [09 · Speech Feature Extraction](09-Speech-Feature-Extraction.md)

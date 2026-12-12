@@ -2,13 +2,11 @@
 
 > **Course:** Applied Mathematics for Data Science & AI · Dr. Arulalan Rajan
 >
-> **Lectures:** 26 Sep 2026 (vectors, vector spaces) and 30 Sep 2026, first part (subspaces & their geometry)
+> **Topic:** Vectors, the vector-space axioms, subspaces and their geometry, subspaces built from matrices, affine sets
 >
-> **Sources:** handwritten notes pp. 30–41 and the 30 Sep class transcript
+> **Notebooks:** [`code/linear_algebra_part1.ipynb`](code/linear_algebra_part1.ipynb), Part D (worked examples) · [`code/03_vector_spaces_deep_dive.ipynb`](code/03_vector_spaces_deep_dive.ipynb), Parts 1–10 (randomised and symbolic subspace checks, axioms of P₂, intersection/union/sum, null and column space, affine planes, embeddings, images, audio, practice-problem checks)
 >
-> **Notebooks:** [`code/linear_algebra_part1.ipynb`](code/linear_algebra_part1.ipynb), Part D (class examples) · [`code/03_vector_spaces_deep_dive.ipynb`](code/03_vector_spaces_deep_dive.ipynb), Parts 1–10 (randomised and symbolic subspace checks, axioms of P₂, intersection/union/sum, null and column space, affine planes, embeddings, images, audio, practice-problem checks)
->
-> **Level:** 🟢 Basic → 🟡 Intermediate → 🔴 Advanced. Sections 5, 8, 10, 11 and 12 go beyond what was written on the board on 26/30 Sep; they are the standard theory behind it (proofs from the axioms, the subspace theorem, intersections/sums, null and column spaces, affine sets) and are tagged accordingly.
+> **Difficulty tags:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus. Sections 5, 8, 10, 11 and 12 are the standard theory behind the basics (proofs from the axioms, the subspace theorem, intersections/sums, null and column spaces, affine sets) and are tagged accordingly.
 
 ---
 
@@ -28,11 +26,12 @@
 12. [Affine Sets: Shifted Subspaces](#12-affine-sets-shifted-subspaces-)
 13. [Vector Spaces in ML](#13-vector-spaces-in-ml-)
 14. [Real-World Case Studies](#14-real-world-case-studies-)
-15. [Professor Emphasised](#15--professor-emphasised)
+15. [Key Takeaways](#15--key-takeaways)
 16. [Common Confusions](#16-️-common-confusions)
 17. [Practice Problems](#17--practice-problems)
 18. [Cheat Sheet](#18--cheat-sheet)
 19. [Go Deeper](#19--go-deeper-curated-links)
+20. [Appendix: Errors in the Class Notes](#appendix-errors-in-the-class-notes)
 
 ---
 
@@ -81,7 +80,7 @@ and drawn as an arrow from the origin to the point $`(x, y)`$. In running text t
 - An ordered $`n`$-tuple $`(x_1, \dots, x_n)`$ is a vector in $`\mathbb{R}^n`$.
 - Two vectors are **equal** exactly when all their components are equal. This is what makes "solve for the components" work in every proof below.
 
-**Zero vector** $`\mathbf{0} = (0, 0)`$: all components zero. It has **no direction** (asked in class: *"why call it a vector if it has no magnitude or direction?"* Professor: it's simply the vector whose components are all 0, and it gets a special name because it plays a special role).
+**Zero vector** $`\mathbf{0} = (0, 0)`$: all components zero. It has **no direction** (a common question: *"why call it a vector if it has no magnitude or direction?"* It is simply the vector whose components are all 0, and it gets a special name because it plays a special role).
 
 ---
 
@@ -95,7 +94,7 @@ Think of a "basket" $`\mathcal{V}`$ of elements.
 \vec{u} + \vec{v} = \begin{pmatrix}u_1\\u_2\end{pmatrix} + \begin{pmatrix}v_1\\v_2\end{pmatrix} = \begin{pmatrix}u_1+v_1\\u_2+v_2\end{pmatrix}
 ```
 
-Example (notes p.34):
+Example:
 
 ```math
 \begin{pmatrix}4\\2\end{pmatrix} + \begin{pmatrix}2\\3\end{pmatrix} = \begin{pmatrix}6\\5\end{pmatrix}
@@ -144,7 +143,7 @@ A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix},\quad B = \begin{bmatrix} 0 & 1
 
 ## 4. Definition of a Vector Space 🟢→🟡
 
-**Course definition (notes p.33, p.39):** $`\mathcal{V}(+,\cdot)`$ over the real numbers is a **vector space** if
+**Course definition:** $`\mathcal{V}(+,\cdot)`$ over the real numbers is a **vector space** if
 
 - **(a)** it is closed under vector addition,
 - **(b)** it is closed under scalar multiplication, and
@@ -264,7 +263,7 @@ So $`(-1)\vec{v}`$ is *a* negative of $`\vec{v}`$; by uniqueness (Theorem 5.2) i
 \vec{v} \overset{(10)}{=} 1\vec{v} = (k^{-1}k)\vec{v} \overset{(9)}{=} k^{-1}(k\vec{v}) = k^{-1}\mathbf{0} \overset{\text{Thm 5.4}}{=} \mathbf{0}. \qquad \blacksquare
 ```
 
-**Corollary (why a non-zero subspace is infinite).** If $`\vec{v} \ne \mathbf{0}`$ and $`a \ne b`$, then $`a\vec{v} - b\vec{v} = (a - b)\vec{v} \ne \mathbf{0}`$ by Theorem 5.6, so the multiples $`a\vec{v}`$ are all **different**. A subspace containing one non-zero vector contains infinitely many. This is the professor's observation on 30 Sep ("every line through the origin has infinitely many points"), now with a proof.
+**Corollary (why a non-zero subspace is infinite).** If $`\vec{v} \ne \mathbf{0}`$ and $`a \ne b`$, then $`a\vec{v} - b\vec{v} = (a - b)\vec{v} \ne \mathbf{0}`$ by Theorem 5.6, so the multiples $`a\vec{v}`$ are all **different**. A subspace containing one non-zero vector contains infinitely many. This is the familiar observation that every line through the origin has infinitely many points, now with a proof.
 
 All of these are illustrated numerically for vectors, matrices and functions in notebook Part 3.
 
@@ -294,7 +293,7 @@ Let $`\vec{u} = (u_1, u_1)`$, $`\vec{v} = (v_1, v_1) \in S_1`$, and $`k\in\mathb
 
 Hence $`S_1`$ is a vector space. ∎
 
-> 📝 Small fixes to the handwritten notes. (p.35) The second vector is labelled $`\vec{u}`$ but should be $`\vec{v} = (v_1, v_1)`$. (p.36) Ex 6 is written with "$`x_1\in\mathbb{R},\ k\in\mathbb{R}`$". It must be read as **one fixed $`k`$**. If $`k`$ also varies, the set becomes the union of all lines through the origin, which is **not** closed under addition: $`(1,1) + (-1,1) = (0,2)`$ lies on neither line. (Notebook Part D shows this.)
+> 📝 In Ex 6 the line is $`\{(x_1, kx_1) : x_1\in\mathbb{R}\}`$ for **one fixed $`k`$**. If $`k`$ also varies, the set becomes the union of all lines through the origin, which is **not** closed under addition: $`(1,1) + (-1,1) = (0,2)`$ lies on neither line. (Notebook Part D shows this.)
 
 ### Proof for Ex 9: matrices are vectors too
 
@@ -335,17 +334,17 @@ and $`y = 0`$ is a solution, so $`S`$ is a vector space. Its members are exactly
 
 ## 7. Vector Subspaces 🟢
 
-**Q (30 Sep):** *Does $`S_1`$ (line $`y=x`$) contain all points of $`\mathbb{R}^2`$?* **No.** But it is a **subset** of $`\mathbb{R}^2`$ that is closed under +, ·, and contains $`\mathbf{0}`$.
+**Question:** *Does $`S_1`$ (line $`y=x`$) contain all points of $`\mathbb{R}^2`$?* **No.** But it is a **subset** of $`\mathbb{R}^2`$ that is closed under +, ·, and contains $`\mathbf{0}`$.
 
 > **Definition:** Any **subset** of a vector space which **by itself is a vector space** is called a **vector subspace**.
 
-So Ex 3, 4, 5, 6 and 8 are subspaces of $`\mathbb{R}^2`$. (The notes say "all sets from Ex 3 to Ex 8", but **Ex 7 is excluded**: it's not a vector space.)
+So Ex 3, 4, 5, 6 and 8 are subspaces of $`\mathbb{R}^2`$. (**Ex 7 is excluded**: it is not a vector space.)
 
-### Is ℝ² a subspace of itself? (class discussion)
+### Is ℝ² a subspace of itself?
 
-**Yes.** Set-theoretic reason (professor): **every set is a subset of itself**. Since $`\mathbb{R}^2`$ is a vector space and $`\mathbb{R}^2 \subseteq \mathbb{R}^2`$, it is a subspace of itself. "Sub" does **not** mean "strictly smaller".
+**Yes.** Set-theoretic reason: **every set is a subset of itself**. Since $`\mathbb{R}^2`$ is a vector space and $`\mathbb{R}^2 \subseteq \mathbb{R}^2`$, it is a subspace of itself. "Sub" does **not** mean "strictly smaller".
 
-> ⚠️ A student suggested "put all subspaces together → you get $`\mathbb{R}^2`$". The professor rejected this reasoning: *"you can't just put everything from the supermarket in a bag and call it a subspace."* **A union of subspaces is generally NOT a subspace** (see the Ex 6 fix above, and the proof in Section 10.2). The **intersection** of subspaces always is (Section 10.1).
+> ⚠️ A tempting but wrong idea is "put all subspaces together → you get $`\mathbb{R}^2`$". You can't just put everything from the supermarket in a bag and call it a subspace. **A union of subspaces is generally NOT a subspace** (see the Ex 6 remark above, and the proof in Section 10.2). The **intersection** of subspaces always is (Section 10.1).
 
 **Terminology.** $`\{\mathbf{0}\}`$ and $`V`$ itself are the **trivial** subspaces of $`V`$; any other subspace is **proper and non-trivial**.
 
@@ -476,7 +475,7 @@ The determinant is $`ad - bc \ne 0`$, so by Note 01 a solution exists. By closur
 
 **Worked Example 6.** With $`\vec{v} = (1, 2)`$, $`\vec{w} = (1, -1)`$ ($`\det = 1\cdot(-1) - 2\cdot1 = -3 \ne 0`$), the target $`(4, 5)`$ is $`3(1,2) + 1(1,-1)`$. *Check:* $`(3 + 1,\ 6 - 1) = (4, 5)`$ ✓. So any subspace containing these two vectors is all of ℝ².
 
-### 9.2 Generalisation to ℝⁿ (professor)
+### 9.2 Generalisation to ℝⁿ
 
 - Any line through the origin in $`\mathbb{R}^n`$ is a subspace.
 - Any plane through the origin is a subspace of a larger vector space (e.g. of $`\mathbb{R}^3`$).
@@ -486,9 +485,9 @@ For $`\mathbb{R}^3`$ the complete list is: the origin, lines through the origin,
 
 **Why must subspaces pass through the origin?** Closure under scalar multiplication with $`\alpha = 0`$ forces $`0\cdot\vec{u} = \mathbf{0}`$ to be inside (Theorem 5.3). A line **not** through the origin (like $`y = 3`$) has no zero vector (*"additive identity is not there"*), so it is never a subspace. (It's an *affine* set: a shifted subspace, Section 12.)
 
-**A single non-zero vector is never a vector space** (professor): $`\{(1,1)\}`$ fails, since $`2(1,1) = (2,2)\notin`$ the set. Only $`\{\mathbf{0}\}`$ works as a one-element vector space.
+**A single non-zero vector is never a vector space:** $`\{(1,1)\}`$ fails, since $`2(1,1) = (2,2)\notin`$ the set. Only $`\{\mathbf{0}\}`$ works as a one-element vector space.
 
-**Infinitely many points:** every subspace except $`\{\mathbf{0}\}`$ contains **infinitely many** vectors (Corollary in Section 5). That sets up the next question: *how do we describe an infinite set with finitely many vectors?* The professor's analogies on 30 Sep: a vaccine trial does not inject everyone, it picks **representatives** from each group; and the 26 letters of the alphabet **generate** every English text ever written. The vector-space version is **span and basis** ([Note 04](04-Span-Independence-Basis-Dimension.md)).
+**Infinitely many points:** every subspace except $`\{\mathbf{0}\}`$ contains **infinitely many** vectors (Corollary in Section 5). That sets up the next question: *how do we describe an infinite set with finitely many vectors?* Two analogies: a vaccine trial does not inject everyone, it picks **representatives** from each group; and the 26 letters of the alphabet **generate** every English text ever written. The vector-space version is **span and basis** ([Note 04](04-Span-Independence-Basis-Dimension.md)).
 
 ---
 
@@ -511,7 +510,7 @@ The same argument works for the intersection of **any number** (even infinitely 
 
 *Proof.* If $`U \subseteq W`$ then $`U \cup W = W`$, a subspace (and symmetrically). Conversely, suppose neither contains the other: pick $`\vec{u} \in U \setminus W`$ and $`\vec{w} \in W \setminus U`$. If $`\vec{u} + \vec{w}`$ were in $`U`$, then $`\vec{w} = (\vec{u} + \vec{w}) - \vec{u} \in U`$, a contradiction. If it were in $`W`$, then $`\vec{u} = (\vec{u} + \vec{w}) - \vec{w} \in W`$, a contradiction. So $`\vec{u} + \vec{w} \notin U \cup W`$, and the union is not closed under addition. ∎
 
-**Worked Example 8.** $`U`$ = line $`y = x`$, $`W`$ = line $`y = -x`$. $`(1,1) \in U`$, $`(1,-1) \in W`$, but $`(1,1) + (1,-1) = (2, 0)`$ lies on neither line. This is exactly the professor's "supermarket bag" point.
+**Worked Example 8.** $`U`$ = line $`y = x`$, $`W`$ = line $`y = -x`$. $`(1,1) \in U`$, $`(1,-1) \in W`$, but $`(1,1) + (1,-1) = (2, 0)`$ lies on neither line. This is exactly the "supermarket bag" point: collecting vectors from two subspaces does not give a subspace.
 
 ### 10.3 Theorem: the sum U + W is a subspace
 
@@ -646,7 +645,7 @@ a plane parallel to $`N(A)`$ that misses the origin. *Sanity check:* $`y = 1, z 
 
 ## 13. Vector Spaces in ML 🟡
 
-The professor tied it together on 30 Sep: **"Vector space corresponds to feature space."**
+The central link: **"vector space corresponds to feature space."**
 
 | Linear-algebra concept | ML meaning |
 |---|---|
@@ -704,7 +703,7 @@ The professor tied it together on 30 Sep: **"Vector space corresponds to feature
 
 ---
 
-## 15. 🎓 Professor Emphasised
+## 15. 🎓 Key Takeaways
 
 1. Vector space = closed under **addition** and **scalar multiplication**, and **contains the zero vector**.
 2. **Subspace** = a subset that is itself a vector space.
@@ -715,7 +714,6 @@ The professor tied it together on 30 Sep: **"Vector space corresponds to feature
 7. Geometry helps in higher dimensions; build the picture in 2-D first.
 8. **Vector space ↔ feature space** in ML.
 9. A subspace has infinitely many vectors, so we need a few "generators" to describe it (vaccine-trial sampling and the 26 letters of the alphabet as analogies), leading to span and basis.
-10. Class participation: the professor strongly wants **everyone** to answer, not just a few. Unmute and respond!
 
 ---
 
@@ -1043,14 +1041,22 @@ Note that Theorem 5.3 holds here too: $`0 \odot x = x^0 = 1`$, which is this spa
 | Abstract vector spaces | Functions as vectors | [3Blue1Brown — Abstract vector spaces, Ch. 16](https://www.youtube.com/watch?v=TgKwz5Ikpc8) |
 | Subspaces & column space | Strang's treatment | [MIT 18.06 — L6: Column Space and Nullspace](https://www.youtube.com/watch?v=8o5Cmfpeo6g) |
 | Full linear algebra course | Lectures, problem sets, exams | [MIT OCW 18.06SC Linear Algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/) |
-| The professor's NPTEL course | Vector spaces via geometry | [NPTEL — Linear Algebra Through Geometry](https://nptel.ac.in/courses/106108482) |
+| The course instructor's NPTEL course | Vector spaces via geometry | [NPTEL — Linear Algebra Through Geometry](https://nptel.ac.in/courses/106108482) |
 | Subspaces, interactively | Free online textbook with demos | [Interactive Linear Algebra, §2.6 Subspaces](https://textbooks.math.gatech.edu/ila/subspaces.html) |
-| Visual tool used in class | Plot vectors/lines yourself | [GeoGebra Calculator](https://www.geogebra.org/calculator) |
+| Visual tool | Plot vectors/lines yourself | [GeoGebra Calculator](https://www.geogebra.org/calculator) |
 | Embeddings as vectors | Why "vector space = feature space" matters in NLP | [Jay Alammar — The Illustrated Word2vec](https://jalammar.github.io/illustrated-word2vec/) |
 | Word2vec paper | Original "vector space" of words | [Mikolov et al. 2013 (arXiv)](https://arxiv.org/abs/1301.3781) |
 | Debiasing embeddings | Removing a direction = projecting onto a subspace | [Bolukbasi et al. 2016 (arXiv)](https://arxiv.org/abs/1607.06520) |
 | PCA | Finding the best subspace, step by step | [StatQuest — PCA, Step-by-Step](https://www.youtube.com/watch?v=FgakZw6K1QQ) |
 | Rigorous treatment | Ch. 2.4 Vector Spaces | [Mathematics for Machine Learning (free)](https://mml-book.github.io/) |
+
+## Appendix: Errors in the Class Notes
+
+The handwritten class notes (transcribed in `00-Handwritten-Notes-Transcribed.md`) contain these slips in the material covered here:
+
+- **p.35:** the second vector is labelled $`\vec{u}`$; it should be $`\vec{v} = (v_1, v_1)`$.
+- **p.36, Ex 6:** written with "$`x_1\in\mathbb{R},\ k\in\mathbb{R}`$". Correct: $`k`$ is one fixed number. If $`k`$ also varies, the set is the union of all lines through the origin, which is not closed under addition: $`(1,1) + (-1,1) = (0,2)`$ lies on neither line.
+- **"All sets from Ex 3 to Ex 8 are subspaces":** Ex 7 is not a vector space, so it is excluded.
 
 ---
 ⬅️ [02 · Gaussian Elimination & Rank](02-Gaussian-Elimination-Row-Operations-Rank.md) · [Index](README.md) · ➡️ [04 · Span, Independence, Basis, Dimension](04-Span-Independence-Basis-Dimension.md)

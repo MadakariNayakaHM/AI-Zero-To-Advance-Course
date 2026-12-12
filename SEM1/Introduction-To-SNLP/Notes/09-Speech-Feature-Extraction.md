@@ -2,13 +2,11 @@
 
 > **Course:** Introduction to Speech and Natural Language Processing · speech part by Dr. Jagabandhu Mishra · IIIT Dharwad
 >
-> **Deck:** `5_intro_SNLP.pptx.pdf` ("Intro to SNLP, Lecture 5: Speech Feature Extraction", 24 slides). **Slide numbers in this note are PDF page numbers** (one slide per page; the deck has no printed slide numbers).
->
-> **Status:** Based on the slides (no class transcript yet). Sections 2–16 follow the deck in order. Most slides are pictures or equations, so every slide was rendered and read as an image. Where the deck assumes something it never explains (the DFT, decibels, pre-emphasis, the DCT, deltas), this note fills it in and tags it 🟡 or 🔴. [Note 08](08-Speech-Acquisition-and-Signal-Nature.md) covers the recap topics on slide 2 (acquisition, sampling, quantization, voiced/unvoiced/silence); this note only gives one-line refreshers.
+> **Topic:** how to turn a waveform into features a recogniser can use: frames, the DFT, spectrograms, the cepstrum, the mel scale and MFCCs. [Note 08](08-Speech-Acquisition-and-Signal-Nature.md) covers the prerequisites (acquisition, sampling, quantisation, voiced/unvoiced/silence); this note gives one-line refreshers. Where something is usually assumed (the DFT, decibels, pre-emphasis, the DCT, deltas), it is explained here and tagged 🟡 or 🔴.
 >
 > **Code:** notebook [`code/09_feature_extraction_deep_dive.ipynb`](code/09_feature_extraction_deep_dive.ipynb) (Parts A–N; a full MFCC pipeline written from scratch in numpy/scipy, with a plot at every stage). Figures: [`code/figures_09.py`](code/figures_09.py). Every number in this note is printed by one of the two. The pipeline was cross-checked against librosa 1.0.1 (§17).
 >
-> **Difficulty tags:** 🟢 core / on the slides · 🟡 needs practice / exam-standard · 🔴 beyond the slides
+> **Difficulty tags:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 
 ---
 
@@ -31,14 +29,14 @@
 15. [The MFCC Pipeline, Block by Block](#15-the-mfcc-pipeline-block-by-block-)
 16. [Mel Spectrogram vs Linear vs MFCC, and Deep Learning](#16-mel-spectrogram-vs-linear-vs-mfcc-and-deep-learning-)
 17. [From-Scratch Implementation and the librosa Cross-Check](#17-from-scratch-implementation-and-the-librosa-cross-check-)
-18. [Beyond the Slides: LPC, Pitch Tracking, Normalisation](#18-beyond-the-slides-lpc-pitch-tracking-normalisation-)
-19. [Slide Corrections](#19--slide-corrections)
-20. [Real-World Case Studies](#20-real-world-case-studies-)
-21. [Common Confusions](#21-️-common-confusions)
-22. [Exam / Interview Questions](#22--exam--interview-questions)
-23. [Practice Problems](#23--practice-problems)
-24. [Cheat Sheet](#24--cheat-sheet)
-25. [Go Deeper: Curated Links](#25--go-deeper-curated-links)
+18. [Beyond MFCCs: LPC, Pitch Tracking, Normalisation](#18-beyond-mfccs-lpc-pitch-tracking-normalisation-)
+19. [Real-World Case Studies](#19-real-world-case-studies-)
+20. [⚠️ Common Confusions](#20-️-common-confusions)
+21. [📝 Exam / Interview Questions](#21--exam--interview-questions)
+22. [📝 Practice Problems](#22--practice-problems)
+23. [🧾 Cheat Sheet](#23--cheat-sheet)
+24. [📚 Go Deeper: Curated Links](#24--go-deeper-curated-links)
+25. [Appendix: Errors in the Class Slides](#appendix-errors-in-the-class-slides)
 
 ---
 
@@ -63,18 +61,18 @@ flowchart LR
     G -. "stop here" .-> J["Log-mel spectrogram<br/>(deep learning input)"]
 ```
 
-The deck's route to that diagram (slide 20) is a chain of "why" questions, and this note follows it:
+The route to that diagram is a chain of "why" questions, and this note follows it:
 
-| Question | Answer | Slides |
+| Question | Answer | Section |
 |---|---|---|
-| Why not use the waveform directly? | The useful information is in the **frequencies**, which you cannot see in the waveform | 4 |
-| Why not one Fourier transform of the whole recording? | Speech changes every few tens of ms, so analyse **short frames** (the STFT) | 3, 4, 7, 8 |
-| Why log? | Loud components hide quiet ones on a linear scale | 5, 6 |
-| How long should a frame be, and what shape? | A trade-off between time and frequency detail; a tapered window (Hamming) | 9–12 |
-| How do we look at all frames at once? | The **spectrogram** | 13–15 |
-| How do we separate the voice source from the vocal tract? | The **cepstrum** (log turns multiplication into addition) | 16–18 |
-| How do we mimic the ear? | The **mel scale** and a mel filterbank | 19 |
-| Put it all together | The **MFCC** pipeline; mel spectrograms for deep learning | 20–23 |
+| Why not use the waveform directly? | The useful information is in the **frequencies**, which you cannot see in the waveform | §4 |
+| Why not one Fourier transform of the whole recording? | Speech changes every few tens of ms, so analyse **short frames** (the STFT) | §3–5 |
+| Why log? | Loud components hide quiet ones on a linear scale | §6–7 |
+| How long should a frame be, and what shape? | A trade-off between time and frequency detail; a tapered window (Hamming) | §8–9 |
+| How do we look at all frames at once? | The **spectrogram** | §10–11 |
+| How do we separate the voice source from the vocal tract? | The **cepstrum** (log turns multiplication into addition) | §12–13 |
+| How do we mimic the ear? | The **mel scale** and a mel filterbank | §14 |
+| Put it all together | The **MFCC** pipeline; mel spectrograms for deep learning | §15–16 |
 
 > 💡 **The single most important idea:** the *vocal tract shape* (which decides the sound /a/, /i/, /s/…) shows up as the **smooth outline (envelope)** of a short-time spectrum. Every step of MFCC extraction is designed to keep that smooth outline, on an ear-like frequency scale, in as few numbers as possible.
 
@@ -82,7 +80,7 @@ The deck's route to that diagram (slide 20) is a chain of "why" questions, and t
 
 ## 2. Recap and the Vocabulary You Need 🟢
 
-**Slide 1** is the title ("Intro to SNLP, Lecture 5, Speech Feature Extraction", Dr. Jagabandhu Mishra). **Slide 2** recaps the previous lecture: speech acquisition, sampling, quantization, speech production, and voiced, unvoiced and silence regions. [Note 08](08-Speech-Acquisition-and-Signal-Nature.md) covers them in full; here are the terms this note uses, each in one line.
+The previous lecture covered speech acquisition, sampling, quantisation, speech production, and voiced, unvoiced and silence regions. [Note 08](08-Speech-Acquisition-and-Signal-Nature.md) covers them in full; here are the terms this note uses, each in one line.
 
 | Term | Meaning | Example |
 |---|---|---|
@@ -111,7 +109,7 @@ The deck's route to that diagram (slide 20) is a chain of "why" questions, and t
 
 ## 3. Speech Is Quasi-Stationary 🟢
 
-**Slide 3** introduces the key property that the whole lecture rests on.
+The key property that this whole note rests on is quasi-stationarity.
 
 **Intuition.** Watch a film of someone speaking, one frame at a time. Within a single 1/40-second frame the mouth barely moves. Across a whole second it moves a lot. The sound behaves the same way.
 
@@ -121,7 +119,7 @@ The deck's route to that diagram (slide 20) is a chain of "why" questions, and t
 - Speech is **not** stationary: every new sound (/k/, /æ/, /t/ in "cat") has a different frequency content.
 - Speech is **quasi-stationary** ("almost stationary"): over a short stretch of about **10–30 ms** the vocal tract barely moves, so the frequency content is roughly constant.
 
-The slide shows a 0.5 s utterance, two 40 ms segments from it, and their spectra. Both segments look alike in time (the same repeating pattern) and in frequency (the same strong peak near 450 Hz). The figure below repeats the experiment on the synthetic signal: two 40 ms pieces of /ɑ/ have the same spectrum, while a piece of /i/ does not.
+Take a 0.5 s utterance, cut two 40 ms segments from it and compute their spectra. Both segments look alike in time (the same repeating pattern) and in frequency (the same strong peak near 450 Hz). The figure below repeats the experiment on the synthetic signal: two 40 ms pieces of /ɑ/ have the same spectrum, while a piece of /i/ does not.
 
 ![Two 40 ms pieces of the same vowel have the same spectrum; a different vowel has a different spectrum](images/09_quasi_stationary.png)
 
@@ -133,13 +131,13 @@ The slide shows a 0.5 s utterance, two 40 ms segments from it, and their spectra
 
 This is why almost every speech system uses frames of **20–30 ms**.
 
-> **Reading the slide-3 spectra.** Their frequency axis runs from 0 to 8000 Hz and the peak near 450 Hz has a mirror image near 7550 Hz. That mirror image is not real content. The recording was sampled at 8 kHz, so only 0–4000 Hz is meaningful; a DFT's upper half is always a mirror image of its lower half (§4.4).
+> **Mirror images in spectra.** If such spectra are plotted from 0 to 8000 Hz, a peak near 450 Hz has a mirror image near 7550 Hz. That mirror image is not real content. If the recording was sampled at 8 kHz, only 0–4000 Hz is meaningful; a DFT's upper half is always a mirror image of its lower half (§4.4).
 
 ---
 
 ## 4. From Time to Frequency: the DFT and the FFT 🟢
 
-**Slide 4** says: frequency components are not directly visible in the time domain, so we need a frequency-domain (Fourier) representation. The deck then uses the DFT and FFT without defining them. Here they are from zero.
+Frequency components are not directly visible in the time domain, so we need a frequency-domain (Fourier) representation. Here the DFT and FFT are built from zero.
 
 ### 4.1 The idea: every signal is a sum of sine waves 🟢
 
@@ -190,19 +188,19 @@ FFTs are fastest when N is a power of 2, which is why a 400-sample frame is usua
 
 ### 4.4 Why only half the bins are kept 🟢
 
-For a real signal, $`X[N-k]`$ is the complex conjugate of $`X[k]`$, so $`\lvert X[N-k] \rvert = \lvert X[k] \rvert`$: the upper half of the spectrum mirrors the lower half around $`f_s/2`$. Only bins $`0 \dots N/2`$ carry information: for N = 512 that is **257 bins**, covering 0 to 8000 Hz. This is the mirror image visible on slide 3.
+For a real signal, $`X[N-k]`$ is the complex conjugate of $`X[k]`$, so $`\lvert X[N-k] \rvert = \lvert X[k] \rvert`$: the upper half of the spectrum mirrors the lower half around $`f_s/2`$. Only bins $`0 \dots N/2`$ carry information: for N = 512 that is **257 bins**, covering 0 to 8000 Hz. This is the mirror image described in §3.
 
 ---
 
 ## 5. Short-Term Processing: Frames, Hop and Overlap 🟢
 
-**Slide 4** (continued): an ordinary Fourier transform of a whole recording mixes every sound together and says nothing about *when* each frequency occurred. The fix is the **Short-Time (or Short-Term) Fourier Transform (STFT)**: cut the signal into short overlapping pieces and take a DFT of each.
+An ordinary Fourier transform of a whole recording mixes every sound together and says nothing about *when* each frequency occurred. The fix is the **Short-Time (or Short-Term) Fourier Transform (STFT)**: cut the signal into short overlapping pieces and take a DFT of each.
 
-**Slide 7** is the standard STFT diagram: input signal → overlapping windows → windowed segments → FFT of each segment → a sequence of spectra ("FFT output 1, 2, 3, …").
+The standard STFT recipe is: input signal → overlapping windows → windowed segments → FFT of each segment → a sequence of spectra ("FFT output 1, 2, 3, …").
 
 ![Framing: four 25 ms frames starting every 10 ms, each with its own Hamming window](images/09_framing.png)
 
-**Definitions** (the slide-7 labels).
+**Definitions.**
 
 | Term | Symbol | Meaning | Typical value |
 |---|---|---|---|
@@ -232,13 +230,13 @@ For a real signal, $`X[N-k]`$ is the complex conjugate of $`X[k]`$, so $`\lvert 
 
 **Worked example 5.2 (10 seconds).** $`1 + \lfloor (160\,000 - 400)/160 \rfloor = 1 + 997 =`$ **998 frames**.
 
-**Slide 8** shows the result for a whole 3.3 s sentence: the waveform, and below it a **3-D plot** of the short-time magnitude spectrum, with time shift on one axis, frequency (0–4 kHz) on another, and magnitude as height. Each slice along the frequency axis is the spectrum of one frame. Section 10 flattens this 3-D picture into the spectrogram.
+For a whole 3.3 s sentence, the result can be drawn as a **3-D plot** of the short-time magnitude spectrum, with time shift on one axis, frequency (0–4 kHz) on another, and magnitude as height. Each slice along the frequency axis is the spectrum of one frame. Section 10 flattens this 3-D picture into the spectrogram.
 
 ---
 
 ## 6. Linear vs Log Magnitude 🟢
 
-**Slide 5:** in speech, large-magnitude frequency components dominate a linear magnitude plot and hide the small ones. Taking the **logarithm** of the magnitude compresses the range so both large and small components are visible.
+In speech, large-magnitude frequency components dominate a linear magnitude plot and hide the small ones. Taking the **logarithm** of the magnitude compresses the range so both large and small components are visible.
 
 **Analogy.** Plot the heights of a mouse (5 cm) and a giraffe (500 cm) on one linear axis: the mouse is a dot on the floor. On a log axis both are clearly visible, 2 "decades" apart. Speech spectra are like this: vowel harmonics below 1 kHz can be a thousand times stronger in amplitude than the components at 3–4 kHz, which still matter for recognising the sound.
 
@@ -262,7 +260,7 @@ On a linear plot, a component 60 dB below the peak is 1/1000 of the peak's heigh
 
 ## 7. Voiced, Unvoiced and Silence in the Spectrum 🟢
 
-**Slide 6** shows 35 ms of voiced speech, unvoiced speech and silence, each with its linear and log magnitude spectrum. The same experiment on the synthetic signal:
+Take 35 ms of voiced speech, unvoiced speech and silence, and plot each one's linear and log magnitude spectrum. Here is the experiment on the synthetic signal:
 
 ![Waveforms, linear spectra and log spectra of voiced, unvoiced and silence segments](images/09_vus_spectra.png)
 
@@ -274,22 +272,22 @@ On a linear plot, a component 60 dB below the peak is 1/1000 of the peak's heigh
 | Energy of 30 ms (notebook Part D) | **44.93** | **2.361** | **0.0017** |
 | Zero-crossing rate | **0.094** | **0.701** | 0.491 |
 
-🟡 **Two simple measurements** (not on the slide, but they explain the slide's pictures and are the classic voiced/unvoiced/silence detector):
+🟡 **Two simple measurements** (these explain the spectra above and are the classic voiced/unvoiced/silence detector):
 
 - **Short-time energy** $`E = \sum_n x[n]^2`$ over the frame: large for voiced, medium for unvoiced, tiny for silence.
 - **Zero-crossing rate (ZCR):** the fraction of neighbouring sample pairs whose signs differ. High-frequency noise (/s/) crosses zero very often; a low-pitched vowel rarely does. Silence also has a high ZCR (it is noise), but its energy is tiny, so the pair (energy, ZCR) separates all three.
 
-The slide's linear spectra show exactly the problem of §6: the unvoiced and silence spectra look almost empty on a linear scale, but their log spectra clearly show where their energy is.
+Linear spectra show exactly the problem of §6: the unvoiced and silence spectra look almost empty on a linear scale, but their log spectra clearly show where their energy is.
 
 ---
 
 ## 8. Window Length: the Time-Frequency Trade-off 🟡
 
-Slides 9–11 answer "how long should a frame be?". The answer depends on a basic fact of Fourier analysis.
+How long should a frame be? The answer depends on a basic fact of Fourier analysis.
 
-### 8.1 A short piece of a signal smears its spectrum (slide 9) 🟡
+### 8.1 A short piece of a signal smears its spectrum 🟡
 
-Cutting a frame out of a signal is the same as multiplying the signal by a **rectangular window**: 1 inside the frame, 0 outside. Slide 9 shows the rectangle of length T and its Fourier transform:
+Cutting a frame out of a signal is the same as multiplying the signal by a **rectangular window**: 1 inside the frame, 0 outside. Here is the rectangle of length T and its Fourier transform:
 
 ```math
 \text{rect}\!\left(\frac{t}{T}\right) \;\longleftrightarrow\; T\, \frac{\sin(\pi f T)}{\pi f T}
@@ -301,11 +299,11 @@ Cutting a frame out of a signal is the same as multiplying the signal by a **rec
 
 ![A 10 ms and a 30 ms rectangle and their sinc-shaped transforms](images/09_rect_sinc.png)
 
-> **Spread out in one domain ⇔ localised in the other.** This is the same rule slide 17 states, and it is the heart of every trade-off in this note.
+> **Spread out in one domain ⇔ localised in the other.** This is the same rule that §13 uses, and it is the heart of every trade-off in this note.
 
-### 8.2 True vs convolved spectra (slide 10) 🟡
+### 8.2 True vs convolved spectra 🟡
 
-**Multiplying in time = convolving (smearing) in frequency.** So the spectrum we compute is the true spectrum **convolved with the window's transform**. (**Convolution** of a spectrum with a shape means: replace every spectral line by a copy of that shape, scaled by the line's height, and add the copies up. A single thin line therefore turns into one copy of the sinc.) Slide 10 demonstrates it with a 200 Hz sine:
+**Multiplying in time = convolving (smearing) in frequency.** So the spectrum we compute is the true spectrum **convolved with the window's transform**. (**Convolution** of a spectrum with a shape means: replace every spectral line by a copy of that shape, scaled by the line's height, and add the copies up. A single thin line therefore turns into one copy of the sinc.) Here is a demonstration with a 200 Hz sine:
 
 - The **true** spectrum of an endless 200 Hz sine is a single infinitely thin line at 200 Hz.
 - 30 ms of it gives a wide sinc-shaped peak with many sidelobes.
@@ -313,16 +311,16 @@ Cutting a frame out of a signal is the same as multiplying the signal by a **rec
 
 ![30 ms vs 250 ms of a 200 Hz sine: wide vs narrow peak](images/09_true_vs_convolved.png)
 
-**Worked example 8.1** (the slide does not state its sampling rate; its axis ends at 2 kHz, which suggests 4 kHz, and the peak heights below confirm it; notebook Part F reproduces it):
+**Worked example 8.1** (sampling rate 4 kHz; notebook Part F reproduces it):
 
 - 30 ms × 4000 Hz = 120 samples. The peak height of the DFT of a unit sine is about N/2 = **60** (computed: 60.1). The main lobe's zeros are at 200 ± 1/0.030 = 200 ± **33.3 Hz**.
 - 250 ms = 1000 samples. Peak about N/2 = **500** (computed: 500.0). Zeros at 200 ± 1/0.25 = 200 ± **4 Hz**.
 
-The slide's two linear plots peak near 60 and near 500, matching these numbers. The longer window does not change the sine; it changes how sharply we can *see* it.
+The two linear spectra peak near 60 and near 500, matching these numbers. The longer window does not change the sine; it changes how sharply we can *see* it.
 
-### 8.3 Effect of window size on speech (slide 11) 🟡
+### 8.3 Effect of window size on speech 🟡
 
-Slide 11 takes a voiced segment with windows of **5 ms, 30 ms and 300 ms** and plots the log spectrum of each:
+Take a voiced segment, use windows of **5 ms, 30 ms and 300 ms**, and plot the log spectrum of each:
 
 ![The same vowel analysed with 5, 30 and 300 ms windows](images/09_window_size.png)
 
@@ -338,7 +336,7 @@ Slide 11 takes a voiced segment with windows of **5 ms, 30 ms and 300 ms** and p
 
 ## 9. Window Shape: Rectangular, Hamming and Hann 🟡
 
-**Slide 12** compares three window shapes of the same length: rectangular ("rs"), Hamming ("hm") and Hanning ("hn"), with their linear and log spectra.
+Compare three window shapes of the same length: rectangular, Hamming and Hann (also spelt Hanning), with their linear and log spectra.
 
 **Intuition.** A rectangular window cuts the signal abruptly. Those sudden jumps at the frame edges are themselves "frequencies" that were never in the speech, and they appear as large sidelobes that leak energy all over the spectrum (**spectral leakage**). A **tapered** window fades the frame in and out smoothly, which removes the jumps and shrinks the sidelobes. The price is a slightly wider main lobe.
 
@@ -366,7 +364,7 @@ So Hamming never quite reaches zero (its ends are 0.08); Hann does.
 
 ![Rectangular, Hamming and Hann windows of 240 samples and their log spectra](images/09_window_functions.png)
 
-**Numbers for N = 240** (30 ms at 8 kHz, the slide's length; notebook Part E):
+**Numbers for N = 240** (30 ms at 8 kHz; notebook Part E):
 
 | Window | Peak $`\lvert W(0) \rvert`$ = sum of the window | First zero of main lobe | Highest sidelobe | 3-dB main-lobe width |
 |---|--:|--:|--:|--:|
@@ -374,13 +372,13 @@ So Hamming never quite reaches zero (its ends are 0.08); Hann does.
 | Hamming | 129.14 | 2.018/N | **−42.66 dB** | 1.307/N |
 | Hann | 119.50 | 2.009/N | −31.47 dB | 1.448/N |
 
-(Widths are in cycles per sample; multiply by $`f_s`$ for Hz.) The slide's linear plots peak at about 240, 130 and 120, matching the first column.
+(Widths are in cycles per sample; multiply by $`f_s`$ for Hz.) The linear spectra peak at about 240, 130 and 120, matching the first column.
 
 **How to read the table.**
 
-- Hamming's sidelobes are **about 30 dB lower** than the rectangle's: leakage drops by a factor of about 30 in amplitude. This is why the slide-20 MFCC diagram, and almost every speech toolkit, uses Hamming.
+- Hamming's sidelobes are **about 30 dB lower** than the rectangle's: leakage drops by a factor of about 30 in amplitude. This is why the MFCC pipeline of §15, and almost every speech toolkit, uses Hamming.
 - The main lobe is **about twice as wide** as the rectangle's (first zero at 2/N instead of 1/N): frequency detail is slightly blurrier. That is the price of the taper.
-- Hann's sidelobes start higher than Hamming's (−31.5 dB) but **fall away much faster** with frequency, which is why the slide's Hann log spectrum slopes steeply downward. Either is fine for speech.
+- Hann's sidelobes start higher than Hamming's (−31.5 dB) but **fall away much faster** with frequency, which is why the Hann log spectrum slopes steeply downward. Either is fine for speech.
 
 **Real-world use.** Kaldi, HTK and the Whisper front end all apply a tapered window to every frame (Hamming, Hann or the similar "Povey" window).
 
@@ -388,11 +386,11 @@ So Hamming never quite reaches zero (its ends are 0.08); Hann does.
 
 ## 10. The Spectrogram 🟢
 
-### 10.1 STFT formulas (slide 13) 🟡
+### 10.1 STFT formulas 🟡
 
-Slide 13 writes the STFT and then says: convert the 3-D plot of slide 8 into a 2-D picture with amplitude shown as **intensity** (darkness or colour). That 2-D picture is the **spectrogram**, "a visual or image representation of speech".
+Writing the STFT down, we can convert the 3-D plot of §5 into a 2-D picture with amplitude shown as **intensity** (darkness or colour). That 2-D picture is the **spectrogram**, "a visual or image representation of speech".
 
-The slide's formulas have a missing window and a sign error (§19). The standard forms are:
+The standard forms, with the window and a negative exponent, are:
 
 ```math
 X(n, \omega) = \sum_{m=-\infty}^{\infty} x[m]\, w[n - m]\, e^{-j\omega m}
@@ -406,11 +404,11 @@ X(n, k) = \sum_{m=0}^{L-1} x[nH + m]\, w[m]\, e^{-j 2\pi k m / N_{\text{FFT}}}, 
 - $`w`$ = the window (Hamming); H = hop; L = frame length.
 - The **spectrogram** is $`S(n, k) = \lvert X(n, k) \rvert^2`$, usually shown in dB: $`10 \log_{10} S`$.
 
-### 10.2 Building one (slide 14) 🟢
+### 10.2 Building a spectrogram 🟢
 
-Slide 14 builds a spectrogram from a grid of **time-frequency (tf) bins**.
+A spectrogram is built from a grid of **time-frequency (tf) bins**.
 
-**Worked example 10.1 (the slide's numbers).** Speech band 0–4 kHz (so $`f_s`$ = 8 kHz), 20 frequency bins, frame size = frame shift = 20 ms.
+**Worked example 10.1.** Speech band 0–4 kHz (so $`f_s`$ = 8 kHz), 20 frequency bins, frame size = frame shift = 20 ms.
 
 1. Frequency bin width: 4000/20 = **200 Hz**.
 2. Time bin width: the frame shift, **20 ms**. So each tf bin is 200 Hz × 20 ms.
@@ -426,7 +424,7 @@ Real spectrograms use overlapping frames (shift < size) and many more, narrower 
 
 ## 11. Wideband vs Narrowband Spectrograms 🟡
 
-**Slide 15** shows one utterance as (a) a waveform, (b) a spectrogram with fine vertical stripes, (c) a spectrogram with fine horizontal lines, and defines:
+The same utterance can be shown as a spectrogram with fine vertical stripes or one with fine horizontal lines. They are defined as:
 
 - **Wideband:** the analysis filter's frequency band is wide and the time window is short (about **5 ms**).
 - **Narrowband:** the frequency band is narrow and the time window is long (about **50 ms**).
@@ -455,7 +453,7 @@ The traditional name for the wideband spectrogram comes from analogue spectrogra
 
 ## 12. Why Cepstral Analysis? Source and Filter 🟡
 
-**Slide 16** sets up the problem that the cepstrum solves.
+This section sets up the problem that the cepstrum solves.
 
 **The source–filter model** ([Note 01 §6.2](01-Information-Layers-of-SNLP.md#62-acoustic-phonetics-the-sourcefilter-model-); [Note 06](06-Speech-Processing-Motivation-and-Production.md)). Speech is produced in two stages:
 
@@ -472,18 +470,18 @@ x(t) = e(t) * h(t)
 
 **Analogy.** The source is a trumpet player's buzzing lips; the system is the trumpet. The same buzz through a trumpet and through a trombone sounds different. To recognise *which instrument*, you want the instrument's response, not the buzz.
 
-**Why that is hard** (the slide's argument):
+**Why that is hard:**
 
 - To recognise *what* is said, we want $`h`$ (the vocal-tract shape, i.e. the phoneme); for *who* or *what pitch*, we also want $`e`$. So we need to **separate** them.
 - Ordinary **deconvolution** ("divide out" the known system) is impossible: we know neither $`e`$ nor $`h`$, only their mixture $`x`$.
-- The slide says **blind deconvolution** is also not possible, "as there is no provision for applying different excitation signals": we cannot ask the speaker to repeat the sound with a known test excitation. (This is stated too strongly; see §19.)
+- Simple **blind deconvolution** is hard too: there is no provision for applying different excitation signals, because we cannot ask the speaker to repeat the sound with a known test excitation. (Blind deconvolution is possible under assumptions; the cepstrum is the classic example, called **homomorphic deconvolution**. The real point is that there is no *direct* inverse filter, because neither the source nor the system is known.)
 - So we need "a different approach": that is the cepstrum.
 
 ---
 
 ## 13. The Cepstrum 🟡
 
-### 13.1 The idea (slide 17) 🟡
+### 13.1 The idea 🟡
 
 Two facts combine:
 
@@ -501,23 +499,23 @@ They do. Look at a log spectrum of a vowel (the blue curve below):
 - $`\log \lvert H(f) \rvert`$, the vocal tract, is a **slowly varying** curve: a few broad formant bumps across 4 kHz.
 - $`\log \lvert E(f) \rvert`$, the pitch harmonics, is a **fast ripple**: a peak every F0 Hz.
 
-Slide 17's last bullets give the tool: "spread out in one domain leads to localisation in the other", "a sine wave in the time domain is one point in the frequency domain", "an impulse in one domain maps to a constant line in the other". Treat the log spectrum as if it were a signal and take *its* Fourier transform: the slow envelope lands near zero, and the fast, regular ripple lands at one specific place.
+Three facts give the tool: spread out in one domain means localised in the other; a sine wave in the time domain is one point in the frequency domain; an impulse in one domain maps to a constant line in the other. Treat the log spectrum as if it were a signal and take *its* Fourier transform: the slow envelope lands near zero, and the fast, regular ripple lands at one specific place.
 
-### 13.2 The equations (slide 18) 🟡
+### 13.2 The equations 🟡
 
-Slide 18 goes from the Fourier pair to the cepstrum. Written cleanly (the slide's versions drop several j's, see §19):
+From the Fourier pair we reach the cepstrum. Written out (with the j in every exponent):
 
 ```math
 X(f) = \int_{-\infty}^{\infty} x(t)\, e^{-j 2\pi f t}\, dt, \qquad x(t) = \int_{-\infty}^{\infty} X(f)\, e^{j 2\pi f t}\, df
 ```
 
-The slide then rewrites the speech signal step by step. In words (symbols: $`E`$ and $`H`$ are the spectra of the source and the vocal tract, $`\lvert\cdot\rvert`$ is the magnitude, $`\angle`$ the phase angle):
+The speech signal is then rewritten step by step. In words (symbols: $`E`$ and $`H`$ are the spectra of the source and the vocal tract, $`\lvert\cdot\rvert`$ is the magnitude, $`\angle`$ the phase angle):
 
 1. **Inverse transform:** $`x(t)`$ is rebuilt from its spectrum $`X`$.
 2. **Split into magnitude and phase:** every complex number can be written as size × direction, $`X = \lvert X \rvert\, e^{j \angle X}`$.
 3. **Insert the source–filter model:** $`X = E\,H`$, so the magnitude is $`\lvert E H \rvert`$.
-4. **Drop the phase:** the slide's $`x_m(t)`$ is the signal rebuilt from the magnitude $`\lvert E H \rvert`$ alone.
-5. **Take the log before transforming back:** the slide's $`x_c(t)`$ is rebuilt from $`\log \lvert E H \rvert = \log\lvert E\rvert + \log\lvert H\rvert`$. This $`x_c`$ is the **cepstrum**.
+4. **Drop the phase:** $`x_m(t)`$ is the signal rebuilt from the magnitude $`\lvert E H \rvert`$ alone.
+5. **Take the log before transforming back:** $`x_c(t)`$ is rebuilt from $`\log \lvert E H \rvert = \log\lvert E\rvert + \log\lvert H\rvert`$. This $`x_c`$ is the **cepstrum**.
 
 In clean notation, write $`X(f) = \lvert X(f) \rvert\, e^{j \angle X(f)}`$ (magnitude times phase). Dropping the phase and replacing the magnitude by its log gives the **real cepstrum**:
 
@@ -548,7 +546,7 @@ c(\tau) = \int_{-\infty}^{\infty} \log \lvert X(f) \rvert\, e^{j 2\pi f \tau}\, 
 
 ## 14. The Mel Scale 🟢
 
-**Slide 19:** the mel scale maps physical frequency to **perceived pitch**. It is (roughly) linear below 1 kHz and logarithmic above, and the conversion is
+The mel scale maps physical frequency to **perceived pitch**. It is approximately linear at low frequencies and approximately logarithmic above about 1 kHz, and the conversion is
 
 ```math
 \text{Mel}(f) = 2595 \log_{10}\!\left(1 + \frac{f}{700}\right)
@@ -585,15 +583,15 @@ So 1000 Hz ≈ 1000 mel: the constants 2595 and 700 were chosen to make 1000 Hz 
 
 - **Low end is stretched:** 100 → 200 Hz is 132.7 mel apart. **High end is squashed:** 4000 → 4100 Hz is only 23.7 mel apart, about 5.6 times less for the same 100 Hz.
 - Doubling the frequency from 4000 to 8000 Hz adds only 694 mel; the top half of the spectrum (4–8 kHz) is only about a quarter of the mel range (2146 → 2840 out of 2840).
-- The slope (mel per Hz) is 1.610 at 0 Hz, 0.663 at 1 kHz, 0.240 at 4 kHz and 0.130 at 8 kHz. So the curve is not exactly linear below 1 kHz (§19); it is *close to* linear there and close to logarithmic above.
+- The slope (mel per Hz) is 1.610 at 0 Hz, 0.663 at 1 kHz, 0.240 at 4 kHz and 0.130 at 8 kHz. So the curve is not exactly linear below 1 kHz (for example Mel(500) = 607.45, not 500); it is *close to* linear there and close to logarithmic above.
 
-**Same formula, different look.** Since $`\log_{10} a = \ln a / \ln 10`$ and 2595/ln 10 = 1126.99, the formula is also written $`\text{Mel}(f) = 1127 \ln(1 + f/700)`$, as in Jurafsky & Martin. Both give 999.99 mel at 1000 Hz. (Other mel variants exist, such as the Slaney formula used by default in librosa, which is exactly linear below 1 kHz. This note uses the slide's formula, called the "HTK" mel.)
+**Same formula, different look.** Since $`\log_{10} a = \ln a / \ln 10`$ and 2595/ln 10 = 1126.99, the formula is also written $`\text{Mel}(f) = 1127 \ln(1 + f/700)`$, as in Jurafsky & Martin. Both give 999.99 mel at 1000 Hz. (Other mel variants exist, such as the Slaney formula used by default in librosa, which is exactly linear below 1 kHz. This note uses the formula above, called the "HTK" mel.)
 
 ---
 
 ## 15. The MFCC Pipeline, Block by Block 🟢
 
-**Slide 20** gives the block diagram: Speech sample → **Pre-emphasis → Frame blocking → Windowing → DFT → Power spectrum → Mel-filter warping → Log(.) → Inverse DCT** → Feature vectors. It adds: "Output from Log(.) energy values used to construct Mel-Spectrogram." MFCC extraction "replicates human perception using a nonlinear filter bank (mel scale)".
+The block diagram is: Speech sample → **Pre-emphasis → Frame blocking → Windowing → DFT → Power spectrum → Mel-filter warping → Log(.) → Inverse DCT** → Feature vectors. It adds: "Output from Log(.) energy values used to construct Mel-Spectrogram." MFCC extraction "replicates human perception using a nonlinear filter bank (mel scale)".
 
 This section walks one frame of the synthetic /ɑ/ (frame 20, 200–225 ms) through every block with the standard settings:
 
@@ -711,7 +709,7 @@ The two weights add to 1: neighbouring triangles always share each frequency bet
 
 A tiny floor (here $`10^{-10}`$) is applied before the log so that an empty band never gives $`\log 0 = -\infty`$. Natural log is also common (Kaldi and HTK use it); it only scales every value by the same factor, since $`10 \log_{10} E = 4.343 \ln E`$.
 
-**The 26 log energies of all frames, stacked side by side, are the log-mel spectrogram** (slide 20's last line).
+**The 26 log energies of all frames, stacked side by side, are the log-mel spectrogram.**
 
 ### 15.8 DCT → MFCCs 🟢
 
@@ -737,7 +735,7 @@ a_0 = \sqrt{\frac{1}{M}},\quad a_{k \ge 1} = \sqrt{\frac{2}{M}}, \qquad k = 0, 1
 
 **Frame 20's MFCCs** (notebook Part K): c0 … c12 = −42.80, 60.98, −27.40, −34.67, −15.27, −3.63, 9.36, 8.05, −5.21, −4.02, 2.89, −3.17, −6.40. The large positive c1 says "much more energy in the low mel bands than in the high ones", which is true of /ɑ/.
 
-> **Why "Inverse DCT" on slide 20?** The cepstrum is an *inverse* Fourier transform of a log spectrum (§13), so the block plays the role of an inverse transform. But the operation that every toolkit applies is the ordinary **DCT-II**, which is what slide 22 calls it ("MFCC applies DCT"). For real, even-symmetric data the DCT and its inverse are both cosine sums, so the naming is a convention, not a different computation.
+> **Why is the DCT block sometimes drawn as "Inverse DCT"?** The cepstrum is an *inverse* Fourier transform of a log spectrum (§13), so the block plays the role of an inverse transform. But the operation that every toolkit applies is the ordinary **DCT-II** ("MFCC applies DCT"). For real, even-symmetric data the DCT and its inverse are both cosine sums, so the naming is a convention, not a different computation.
 
 **Why the DCT and not just keep the 26 log energies?** Neighbouring mel bands overlap, so their log energies are strongly **correlated**. The DCT approximately **decorrelates** them, which suited the Gaussian mixture models (with diagonal covariance matrices) used in classic recognisers; it also **compresses** them (13 numbers instead of 26).
 
@@ -765,7 +763,7 @@ Small enough for an exam: $`f_s`$ = 8 kHz, NFFT = 16 (bins every 8000/16 = 500 H
 
 ### 15.10 Deltas: adding how the features change 🟡
 
-The slides stop at the static MFCCs. Real recognisers add their **rate of change** over time, because how a sound moves (a formant gliding in a diphthong, a burst after a stop) is very informative.
+Static MFCCs describe one frame. Real recognisers add their **rate of change** over time, because how a sound moves (a formant gliding in a diphthong, a burst after a stop) is very informative.
 
 ```math
 d_t = \frac{\sum_{n=1}^{N} n\, (c_{t+n} - c_{t-n})}{2 \sum_{n=1}^{N} n^2}
@@ -796,7 +794,7 @@ Applying the same formula to the deltas gives **delta-deltas** (acceleration). *
 
 *Figure (notebook Part K): the four representations of the same second of speech. 257 linear bins become 26 mel bands become 13 cepstral coefficients.*
 
-### 16.1 Mel spectrogram vs linear spectrogram (slide 21)
+### 16.1 Mel spectrogram vs linear spectrogram
 
 | Linear spectrogram | Mel spectrogram |
 |---|---|
@@ -804,9 +802,9 @@ Applying the same formula to the deltas gives **delta-deltas** (acceleration). *
 | 257 values per frame | 26–128 values per frame |
 | Spends most of its numbers on 4–8 kHz, where little phonetic information lies | Spends its numbers where the ear (and phoneme identity) is most sensitive |
 
-The slide's claims: the mel spectrogram gives **better speech discrimination** and a **more compact representation** for learning algorithms. Both follow from the table: fewer, better-placed numbers.
+The mel spectrogram gives **better speech discrimination** and a **more compact representation** for learning algorithms. Both follow from the table: fewer, better-placed numbers.
 
-### 16.2 Mel spectrogram vs MFCC (slide 22)
+### 16.2 Mel spectrogram vs MFCC
 
 | Log-mel spectrogram | MFCC |
 |---|---|
@@ -815,14 +813,12 @@ The slide's claims: the mel spectrogram gives **better speech discrimination** a
 | Keeps fine spectral detail (within the mel resolution) | **Discards fine spectral detail** (keeps 13 of 26) |
 | A 2-D image (bands × frames) | One short vector per frame (stacked over time, also a matrix) |
 
-### 16.3 Mel spectrograms in deep learning (slide 23)
+### 16.3 Mel spectrograms in deep learning
 
 - **Compatible with CNNs:** a log-mel spectrogram is an image (frequency × time), so convolutional networks designed for images apply directly.
 - **Preserves local time-frequency patterns:** a formant transition is a local diagonal stroke; a CNN filter can learn to detect it. The DCT of MFCCs spreads that local pattern over all coefficients, which breaks this locality.
-- **Works well with data augmentation:** you can hide random frequency bands or time stretches of the image (SpecAugment, §20.2).
+- **Works well with data augmentation:** you can hide random frequency bands or time stretches of the image (SpecAugment, §19.2).
 - **Enables end-to-end learning:** the network learns everything after the log-mel stage itself, instead of relying on the hand-designed DCT step.
-
-Slide 24, the last, is a closing "Thank you" slide with no content.
 
 **Rule of thumb today:** classic GMM-HMM systems and small models use **MFCC + Δ + ΔΔ**; neural ASR (Whisper and most others) uses **log-mel spectrograms** (80 or 128 bands); some models go further and learn directly from the waveform (wav2vec 2.0 and similar self-supervised models).
 
@@ -843,7 +839,7 @@ mfcc   = logE @ dct_matrix(26, 13).T                # 8   -> (98, 13)
 feats  = np.hstack([mfcc, deltas(mfcc), deltas(deltas(mfcc))])   # (98, 39)
 ```
 
-**Cross-check.** The same signal was run through librosa 1.0.1 (installed separately; the notebook itself does not need it and skips Part N if librosa is missing) with matching settings: `htk=True` (the slide's mel formula), `norm=None` (triangles of height 1), `fmin=0`, `fmax=8000`, `n_fft=512`, `win_length=400`, `hop_length=160`, the same Hamming array, `center=False`, `power=2.0`, `power_to_db(…, ref=1.0, amin=1e-10, top_db=None)` and `mfcc(…, dct_type=2, norm="ortho")`. One subtlety: librosa's frames are `n_fft` = 512 samples long with the 400-sample window centred inside them, so 56 zeros were prepended to the signal to line its frames up with these.
+**Cross-check.** The same signal was run through librosa 1.0.1 (installed separately; the notebook itself does not need it and skips Part N if librosa is missing) with matching settings: `htk=True` (the mel formula of §14), `norm=None` (triangles of height 1), `fmin=0`, `fmax=8000`, `n_fft=512`, `win_length=400`, `hop_length=160`, the same Hamming array, `center=False`, `power=2.0`, `power_to_db(…, ref=1.0, amin=1e-10, top_db=None)` and `mfcc(…, dct_type=2, norm="ortho")`. One subtlety: librosa's frames are `n_fft` = 512 samples long with the 400-sample window centred inside them, so 56 zeros were prepended to the signal to line its frames up with these.
 
 | Compared | Maximum difference (float64) | With librosa's default float32 filterbank |
 |---|--:|--:|
@@ -858,9 +854,9 @@ In other words, the from-scratch pipeline and librosa agree to floating-point ro
 
 ---
 
-## 18. Beyond the Slides: LPC, Pitch Tracking, Normalisation 🔴
+## 18. Beyond MFCCs: LPC, Pitch Tracking, Normalisation 🔴
 
-These topics often appear alongside MFCCs in speech courses and textbooks; they are not on the slides.
+These topics often appear alongside MFCCs in speech courses and textbooks.
 
 - **Linear Predictive Coding (LPC).** Predict each sample from the previous p samples, $`\hat{x}[n] = \sum_{i=1}^{p} a_i\, x[n-i]`$, choosing the $`a_i`$ to minimise the prediction error. The resulting all-pole filter $`1/(1 - \sum a_i z^{-i})`$ is a model of the vocal tract, so its peaks are the formants. A rule of thumb is p ≈ $`f_s`$/1000 + 2 (18 at 16 kHz). LPC was the basis of speech coding in mobile phones and of formant trackers. The **LPC cepstrum** and **PLP** (perceptual linear prediction) are LPC-based alternatives to MFCCs.
 - **Pitch tracking.** Besides the cepstral method (§13), the **autocorrelation** method finds the lag at which a frame best matches a shifted copy of itself; modern trackers (YIN, pYIN, RAPT) refine this idea. Pitch matters for tonal languages, emotion, speaker recognition and text-to-speech.
@@ -870,45 +866,27 @@ These topics often appear alongside MFCCs in speech courses and textbooks; they 
 
 ---
 
-## 19. 📝 Slide Corrections
+## 19. Real-World Case Studies 🟢
 
-Each was checked against the rendered slide image. Slide numbers are PDF page numbers.
+### 19.1 OpenAI Whisper: a log-mel spectrogram front end
 
-1. **Slide 13, both STFT formulas.** The slide writes $`X(\omega, n) = \sum_n x(n) e^{j\omega n}`$ and $`X(k, n) = \sum_{n=0}^{N-1} x(n) e^{j 2\pi kn/N}`$. Three problems: (a) the **window is missing**, so as written they are just the ordinary Fourier transform/DFT of the whole signal and nothing is "short-time"; (b) the same letter n is used as the **summation variable and as the time-shift argument**, so the result cannot depend on n; (c) the exponent should be **negative**, $`e^{-j\omega n}`$ (the positive sign is the inverse transform). Correct forms are in §10.1: $`X(n, \omega) = \sum_m x[m]\, w[n-m]\, e^{-j\omega m}`$.
-2. **Slide 18, Fourier pair.** $`X(j\omega) = \int x(t)\, e^{-2\pi f t}\, dt`$ is missing the **j** in the exponent (as written it is a growing/decaying exponential, not a Fourier kernel); it should be $`e^{-j 2\pi f t}`$. The inverse $`x(t) = \frac{1}{2\pi}\int X(j\omega)\, e^{2\pi f t}\, dt`$ integrates over **dt instead of dω** (it must integrate over frequency), again lacks j, and mixes ω with f: correct is $`\frac{1}{2\pi}\int X(j\omega)\, e^{j\omega t}\, d\omega`$, or equivalently $`\int X(f)\, e^{j2\pi ft}\, df`$ with no 1/2π. The phase factor $`e^{\angle X(j\omega)}`$ should be $`e^{j\angle X(j\omega)}`$. The same three slips repeat in the lines for $`x_m(t)`$ and $`x_c(t)`$; the correct real cepstrum is $`c(\tau) = \int \log\lvert X(f)\rvert\, e^{j2\pi f\tau}\, df`$ (§13.2).
-3. **Slide 19, "linear below 1 kHz and logarithmic above".** The formula $`2595\log_{10}(1 + f/700)`$ is one smooth curve, not linear-then-log. It is only *approximately* linear below 1 kHz: Mel(500) = 607.45, not 500, and the slope falls from 1.61 mel/Hz at 0 Hz to 0.66 at 1 kHz. Say "approximately linear at low frequencies and approximately logarithmic at high frequencies". (The Slaney mel variant *is* exactly linear below 1 kHz, but it is a different formula.)
-4. **Slide 20, "Inverse DCT".** Every toolkit applies the ordinary DCT-II to the log mel energies, and slide 22 itself says "MFCC applies DCT". The word "inverse" reflects the cepstrum's definition as an inverse transform of a log spectrum (§15.8); it does not mean a different computation.
-5. **Slide 22, "Mel spectrogram is 2D; MFCCs are 1D vectors".** This compares an utterance-level object with a frame-level one. Per frame, both are 1-D vectors (26–128 log-mel values vs 13 MFCCs); per utterance, both are 2-D matrices (bands × frames vs coefficients × frames). The real differences are that MFCCs are decorrelated and truncated (and lose the local band structure). Likewise "Mel spectrogram preserves **full** time-frequency structure" is too strong: the mel spectrogram has already discarded the phase and merged 257 bins into 26–128 bands.
-6. **Slide 16, "Blind deconvolution is also not possible".** Blind deconvolution means separating two convolved signals when *both* are unknown, which is exactly the speech situation, and it is possible under assumptions. Cepstral analysis itself is the classic example: it is called **homomorphic deconvolution** in the literature (Oppenheim and Schafer), which also qualifies slide 17's "decomposition without deconvolution". The slide's real point is that there is no *direct* inverse filter, because neither the source nor the system is known.
-7. **Slide 3, spectra plotted to 8000 Hz.** The 40 ms segments' spectra show 0–8000 Hz with a mirror peak near 7550 Hz for the real peak near 450 Hz. With an 8 kHz sampling rate, everything above 4000 Hz is the mirror image of the lower half (§4.4); only 0–4 kHz should be read. The bullet "Stationarity: Frequency characteristics not changes with time" defines stationarity correctly, but speech itself is only **quasi-stationary** (as the figure's label says).
-8. **Slide 9, sinc convention.** $`T\,\text{sinc}(\pi T f)`$ is right if sinc means $`\sin(x)/x`$ (unnormalised). With the normalised sinc used by numpy and many textbooks, $`\text{sinc}(x) = \sin(\pi x)/(\pi x)`$, the same transform is written $`T\,\text{sinc}(fT)`$. Both have zeros at ±1/T, as the slide's figure shows.
-9. **Typos and wording.** "Voice, unvoiced and Silence" → **Voiced**, unvoiced and silence (slide 2); "not changes" → does not change (slide 3); "freameshift" → frame shift and "4 kHz message frequency" → 4 kHz signal bandwidth (slide 14); "Spreadout" → spread out (slide 17).
+Whisper, OpenAI's multilingual speech recogniser (Radford et al., 2022), uses exactly the front end of §15 up to the log, then lets a Transformer do the rest. In the paper's words: "All audio is re-sampled to 16,000 Hz, and an 80-channel log-magnitude Mel spectrogram representation is computed on 25-millisecond windows with a stride of 10 milliseconds." Its released code sets `N_FFT = 400` and `HOP_LENGTH = 160` (exactly the 400/160 samples of §5), works on 30-second chunks, i.e. **3000 frames** per input, and builds its mel filters with librosa. The later large-v3 model uses **128** mel bins instead of 80. There is no DCT: this is the "mel spectrogram in deep learning" route.
 
-No hyperlinks appear on the slides apart from the instructor's e-mail address on slide 1, so there are no slide links to check.
+### 19.2 SpecAugment: augmenting the mel spectrogram like an image
 
----
+Google's SpecAugment (Park et al., Interspeech 2019) augments training data by editing the **filter-bank (log-mel) features directly**: warping them in time, **masking blocks of frequency channels** and masking blocks of time steps. Applied to Listen, Attend and Spell models it reached 6.8% word error rate on LibriSpeech test-other without a language model, state of the art at the time. This is the "works well with data augmentation" point of §16.3: hiding a band of a mel spectrogram is natural, while hiding "MFCC c5" has no physical meaning.
 
-## 20. Real-World Case Studies 🟢
+### 19.3 Kaldi: MFCCs in a classic ASR toolkit
 
-### 20.1 OpenAI Whisper: a log-mel spectrogram front end
+The Kaldi toolkit's documentation describes its `compute-mfcc-feats` program step by step: typically 25 ms frames shifted by 10 ms; optional dithering, pre-emphasis and DC-offset removal; a window such as Hamming; FFT and power spectrum; energies in, for example, **23** triangular bins equally spaced on the mel scale; log; cosine transform keeping, for example, **13** coefficients; optional liftering. Deltas are added by a separate program (`add-deltas`), and cepstral mean and variance normalisation (CMVN, §18) is applied in the recipes. Every block of §15 appears in that list.
 
-Whisper, OpenAI's multilingual speech recogniser (Radford et al., 2022), uses exactly the front end of §15 up to the log, then lets a Transformer do the rest. In the paper's words: "All audio is re-sampled to 16,000 Hz, and an 80-channel log-magnitude Mel spectrogram representation is computed on 25-millisecond windows with a stride of 10 milliseconds." Its released code sets `N_FFT = 400` and `HOP_LENGTH = 160` (exactly the 400/160 samples of §5), works on 30-second chunks, i.e. **3000 frames** per input, and builds its mel filters with librosa. The later large-v3 model uses **128** mel bins instead of 80. There is no DCT: this is the slide-23 "mel spectrogram in deep learning" route.
-
-### 20.2 SpecAugment: augmenting the mel spectrogram like an image
-
-Google's SpecAugment (Park et al., Interspeech 2019) augments training data by editing the **filter-bank (log-mel) features directly**: warping them in time, **masking blocks of frequency channels** and masking blocks of time steps. Applied to Listen, Attend and Spell models it reached 6.8% word error rate on LibriSpeech test-other without a language model, state of the art at the time. This is slide 23's "works well with data augmentation": hiding a band of a mel spectrogram is natural, while hiding "MFCC c5" has no physical meaning.
-
-### 20.3 Kaldi: MFCCs in a classic ASR toolkit
-
-The Kaldi toolkit's documentation describes its `compute-mfcc-feats` program step by step: typically 25 ms frames shifted by 10 ms; optional dithering, pre-emphasis and DC-offset removal; a window such as Hamming; FFT and power spectrum; energies in, for example, **23** triangular bins equally spaced on the mel scale; log; cosine transform keeping, for example, **13** coefficients; optional liftering. Deltas are added by a separate program (`add-deltas`), and cepstral mean and variance normalisation (CMVN, §18) is applied in the recipes. Every block of slide 20 appears in that list.
-
-### 20.4 The original MFCC paper
+### 19.4 The original MFCC paper
 
 Davis and Mermelstein ("Comparison of parametric representations for monosyllabic word recognition in continuously spoken sentences", *IEEE Trans. ASSP* 28(4), 1980, DOI 10.1109/TASSP.1980.1163420) compared mel-frequency cepstrum coefficients with linear-frequency cepstra, LPC-based features and reflection coefficients for word recognition, and found the mel-frequency cepstrum best. That result is why MFCCs became the default speech feature for the next three decades.
 
 ---
 
-## 21. ⚠️ Common Confusions
+## 20. ⚠️ Common Confusions
 
 | Confusion | Reality |
 |---|---|
@@ -919,7 +897,7 @@ Davis and Mermelstein ("Comparison of parametric representations for monosyllabi
 | "Vertical stripes in a wideband spectrogram are noise." | Each stripe is one glottal pulse; their spacing is the pitch period. |
 | "Hamming and Hann are the same window." | Hamming: 0.54 − 0.46 cos, ends at 0.08, highest sidelobe −42.7 dB. Hann: 0.5 − 0.5 cos, ends at 0, sidelobe −31.5 dB but falling faster. |
 | "Pre-emphasis removes noise." | It is a fixed high-pass tilt (+5.9 dB at 8 kHz, −30.5 dB at DC for α = 0.97) that balances the spectrum. It does nothing special to noise. |
-| "The mel scale is linear below 1 kHz, exactly." | Not with the HTK formula on the slide: Mel(500) = 607.45. It is approximately linear there. |
+| "The mel scale is linear below 1 kHz, exactly." | Not with the HTK formula: Mel(500) = 607.45. It is approximately linear there. |
 | "Mel filters are equally wide." | Equally spaced **in mel**; in Hz they grow from 143.7 Hz (first) to 1481.4 Hz (last). |
 | "Quefrency is a frequency." | It has units of **time** (seconds/ms). A pitch of 125 Hz gives a cepstral peak at 8 ms. |
 | "MFCC c0 is the most important coefficient." | c0 is the frame's overall log level (loudness); it depends on microphone gain and is often replaced by log energy or normalised away. The shape information is in c1–c12. |
@@ -929,7 +907,7 @@ Davis and Mermelstein ("Comparison of parametric representations for monosyllabi
 
 ---
 
-## 22. 📝 Exam / Interview Questions
+## 21. 📝 Exam / Interview Questions
 
 <details>
 <summary><b>Q1.</b> Why is speech analysed in short frames? What frame length and shift are typical, and why?</summary>
@@ -1003,9 +981,9 @@ Analysing T seconds multiplies the signal by a window, which convolves the true 
 
 ---
 
-## 23. 📝 Practice Problems
+## 22. 📝 Practice Problems
 
-24 problems: 🟢 basic · 🟡 exam-standard · 🔴 beyond the slides. Every number was computed in Python (notebook and figure script).
+24 problems: 🟢 basic · 🟡 exam-standard · 🔴 advanced. Every number was computed in Python (notebook and figure script).
 
 <details>
 <summary><b>P1 🟢 (MCQ).</b> Speech is best described as: (a) stationary, (b) quasi-stationary over 10–30 ms, (c) stationary over several seconds, (d) periodic everywhere.</summary>
@@ -1133,7 +1111,7 @@ A 20 ms rectangle's main lobe has zeros at ±1/0.02 = ±50 Hz, so each peak is 1
 </details>
 
 <details>
-<summary><b>P18 🟡.</b> Slide 14 style: a 0–4 kHz spectrogram uses 100 Hz frequency bins and 20 ms frames with a 10 ms shift. For a 2.5 s utterance, how many frequency bins, frames and tf cells?</summary>
+<summary><b>P18 🟡.</b> A 0–4 kHz spectrogram uses 100 Hz frequency bins and 20 ms frames with a 10 ms shift. For a 2.5 s utterance, how many frequency bins, frames and tf cells?</summary>
 
 Frequency bins 4000/100 = **40**. Frames 1 + ⌊(2.5 − 0.020)/0.010⌋ = 1 + 248 = **249**. Cells 40 × 249 = **9 960**.
 
@@ -1183,7 +1161,7 @@ Time: 25 ms is within the 10–30 ms quasi-stationary range and, with a 10 ms ho
 
 ---
 
-## 24. 🧾 Cheat Sheet
+## 23. 🧾 Cheat Sheet
 
 | Step | Formula / value | Worked number (16 kHz) |
 |---|---|---|
@@ -1231,7 +1209,7 @@ def mfcc(x, fs=16000, L=400, H=160, nfft=512, M=26, K=13, a=0.97):
 
 ---
 
-## 25. 📚 Go Deeper: Curated Links
+## 24. 📚 Go Deeper: Curated Links
 
 | What | Why | Link |
 |---|---|---|
@@ -1252,6 +1230,21 @@ def mfcc(x, fs=16000, L=400, H=160, nfft=512, M=26, K=13, a=0.97):
 | Classic paper | Davis & Mermelstein (1980), *IEEE Trans. ASSP* 28(4): 357–366, DOI 10.1109/TASSP.1980.1163420 | (library access) |
 | Classic textbooks | Rabiner & Schafer, *Theory and Applications of Digital Speech Processing*; Oppenheim & Schafer, *Discrete-Time Signal Processing* (homomorphic deconvolution) | (library) |
 
+---
+
+## Appendix: Errors in the Class Slides
+
+The lecture slides (`5_intro_SNLP.pptx.pdf`, 24 slides) contain these errors. The notes above give the correct versions.
+
+- Slide 13, both STFT formulas: $`X(\omega, n) = \sum_n x(n) e^{j\omega n}`$ and $`X(k, n) = \sum_{n=0}^{N-1} x(n) e^{j 2\pi kn/N}`$. Correct: the **window is missing** (as written they are the ordinary Fourier transform/DFT of the whole signal), the same letter n is used as the **summation variable and the time-shift argument**, and the exponent should be **negative**, $`e^{-j\omega n}`$. See §10.1 for the correct forms.
+- Slide 18, Fourier pair: $`X(j\omega) = \int x(t)\, e^{-2\pi f t}\, dt`$ lacks the **j** in the exponent; the inverse $`x(t) = \frac{1}{2\pi}\int X(j\omega)\, e^{2\pi f t}\, dt`$ integrates over **dt instead of dω**, lacks j and mixes ω with f; the phase factor $`e^{\angle X(j\omega)}`$ should be $`e^{j\angle X(j\omega)}`$. The same slips repeat for $`x_m(t)`$ and $`x_c(t)`$. Correct: $`\frac{1}{2\pi}\int X(j\omega)\, e^{j\omega t}\, d\omega`$ (or $`\int X(f)\, e^{j2\pi ft}\, df`$), and the real cepstrum $`c(\tau) = \int \log\lvert X(f)\rvert\, e^{j2\pi f\tau}\, df`$ (§13.2).
+- Slide 19: "linear below 1 kHz and logarithmic above". Correct: $`2595\log_{10}(1 + f/700)`$ is one smooth curve, only *approximately* linear at low frequencies (Mel(500) = 607.45, not 500) and approximately logarithmic at high frequencies. The Slaney mel variant *is* exactly linear below 1 kHz, but it is a different formula.
+- Slide 20: "Inverse DCT". Correct: every toolkit applies the ordinary DCT-II to the log mel energies (slide 22 itself says "MFCC applies DCT"); "inverse" reflects the cepstrum's definition as an inverse transform of a log spectrum (§15.8).
+- Slide 22: "Mel spectrogram is 2D; MFCCs are 1D vectors". Correct: per frame both are 1-D vectors (26–128 log-mel values vs 13 MFCCs); per utterance both are 2-D matrices. The real differences are that MFCCs are decorrelated and truncated. Likewise "Mel spectrogram preserves **full** time-frequency structure" is too strong: it has already discarded the phase and merged 257 bins into 26–128 bands.
+- Slide 16: "Blind deconvolution is also not possible". Correct: blind deconvolution is possible under assumptions; cepstral analysis is the classic example (**homomorphic deconvolution**, Oppenheim and Schafer). This also qualifies slide 17's "decomposition without deconvolution". The real point is that there is no *direct* inverse filter.
+- Slide 3: the spectra of the 40 ms segments are plotted to 8000 Hz, with a mirror peak near 7550 Hz for the real peak near 450 Hz. With an 8 kHz sampling rate only 0–4 kHz should be read (§4.4). "Stationarity: Frequency characteristics not changes with time" defines stationarity correctly, but speech is only **quasi-stationary**.
+- Slide 9: sinc convention. $`T\,\text{sinc}(\pi T f)`$ is right only if sinc means $`\sin(x)/x`$; with the normalised sinc of numpy, $`\sin(\pi x)/(\pi x)`$, it is $`T\,\text{sinc}(fT)`$. Both have zeros at ±1/T.
+- Typos: "Voice, unvoiced and Silence" should be **Voiced**, unvoiced and silence (slide 2); "not changes" should be does not change (slide 3); "freameshift" should be frame shift and "4 kHz message frequency" should be 4 kHz signal bandwidth (slide 14); "Spreadout" should be spread out (slide 17).
 ---
 
 ⬅️ [08 · Speech Acquisition and Signal Nature](08-Speech-Acquisition-and-Signal-Nature.md) · [SNLP Index](README.md)

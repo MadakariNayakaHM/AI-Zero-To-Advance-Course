@@ -2,9 +2,9 @@
 
 > **Course:** Applied Mathematics for Data Science & AI · Dr. Arulalan Rajan
 >
-> **Lectures:** Lecture 2, second half (19 Sep 2026) and Lecture 3 (23 Sep 2026)
+> **Topic:** Gaussian elimination, LU, REF/RREF, elementary matrices, homogeneous systems, rank, partial pivoting
 >
-> **Sources:** handwritten lecture notes pp. 13–29. No transcript for these dates.
+> **Difficulty tags:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 >
 > **Notebooks:** [`code/linear_algebra_part1.ipynb`](code/linear_algebra_part1.ipynb), Part C · deep dive: [`code/02_elimination_deep_dive.ipynb`](code/02_elimination_deep_dive.ipynb) (Parts A–H: elimination printer, LU, pivoting, timing, rank, applications, practice-problem checks)
 
@@ -28,6 +28,7 @@
 14. [Practice Problems](#14--practice-problems)
 15. [Cheat Sheet](#15--cheat-sheet)
 16. [Go Deeper](#16--go-deeper-curated-links)
+17. [Appendix: Errors in the Class Notes](#appendix-errors-in-the-class-notes)
 
 ---
 
@@ -45,7 +46,7 @@ flowchart LR
     U -->|record multipliers| LU["A = LU<br/>(reuse for many b)"]
 ```
 
-> 📝 The notes label Gaussian elimination "Iterative". Strictly, it is a **direct** method: a fixed, finite number of steps gives the exact answer, up to rounding. "Iterative" methods (Jacobi, Gauss–Seidel, conjugate gradient, gradient descent!) produce a sequence of improving approximations. Read the note as "step-by-step".
+> 📝 Gaussian elimination is a **direct** method (a fixed, finite number of steps gives the exact answer, up to rounding), not an "iterative" one. Iterative methods (Jacobi, Gauss–Seidel, conjugate gradient, gradient descent!) produce a sequence of improving approximations. Think of elimination as "step-by-step".
 
 **What this note proves** (each with a worked example):
 
@@ -63,7 +64,7 @@ flowchart LR
 
 ## 2. Gaussian Elimination + Back Substitution 🟢
 
-**Example (notes p.13):**
+**Example:**
 
 ```math
 \begin{aligned}
@@ -273,7 +274,7 @@ $`x_3 = 4`$; $`-8x_2 - 8 = 0 \Rightarrow x_2 = -1`$; $`2x_1 - 1 + 4 = 1 \Rightar
 2. Each row's leading non-zero entry (**pivot**) is **strictly to the right** of the pivot in the row above.
 3. Entries **below** each pivot are 0.
 
-**Worked example (notes pp. 16–18):**
+**Worked example:**
 
 ```math
 A = \begin{bmatrix} 1&1&1\\ 1&1&1\\ 1&-1&1\\ 1&1&-1\\ -1&1&-1 \end{bmatrix}_{5\times3}
@@ -303,7 +304,7 @@ A = \begin{bmatrix} 1&1&1\\ 1&1&1\\ 1&-1&1\\ 1&1&-1\\ -1&1&-1 \end{bmatrix}_{5\t
 
 ## 5. Reduced Row Echelon Form (RREF) 🟢
 
-REF plus more cleaning. The four conditions (notes p.18):
+REF plus more cleaning. The four conditions:
 
 1. Every **pivot is 1**.
 2. Every element **below** a pivot is 0.
@@ -361,7 +362,7 @@ Every entry of $`R`$ is therefore determined by $`A`$ alone, so two RREFs of $`A
 
 ## 6. Elementary Row Operations = Matrices 🟡
 
-Lecture 3's key insight: **each row operation is multiplication by a simple matrix $`E`$**. These are called **elementary matrices**. Rule of thumb: **$`E`$ = the identity matrix with the same row operation applied to it.** (Reason: row $`i`$ of $`EA`$ is (row $`i`$ of $`E`$)·$`A`$, so whatever $`E`$ does to the rows of $`I`$, $`EA`$ does to the rows of $`A`$.)
+The key insight: **each row operation is multiplication by a simple matrix $`E`$**. These are called **elementary matrices**. Rule of thumb: **$`E`$ = the identity matrix with the same row operation applied to it.** (Reason: row $`i`$ of $`EA`$ is (row $`i`$ of $`E`$)·$`A`$, so whatever $`E`$ does to the rows of $`I`$, $`EA`$ does to the rows of $`A`$.)
 
 ### 6.1 Row swap Rᵢ ↔ Rⱼ
 
@@ -379,7 +380,7 @@ E_{\text{swap}} = \begin{bmatrix}0&1\\1&0\end{bmatrix}
 
 the **reflection/swap matrix** from Note 01. Swapping the order of equations obviously doesn't change the answer.
 
-> 📝 The notes write "=" between the two augmented matrices. They are **row-equivalent** (written $`\sim`$), not equal.
+> 📝 The two augmented matrices are **row-equivalent** (written $`\sim`$), not equal; do not write "=" between them.
 
 ### 6.2 Scaling: Rᵢ ← kRᵢ, with k ≠ 0
 
@@ -490,13 +491,13 @@ Take $`2x_1 + x_2 = 3`$ and $`x_1 + 2x_2 = 3`$ (solution $`(1,1)`$), and apply $
 
 **Why every line passes through $`(1,1)`$ (algebra):** the new equation is $`(\text{eq}_2) + k(\text{eq}_1)`$. At $`(1,1)`$ both original equations hold, so the left side equals $`3 + 3k`$, the right side, for every $`k`$. The family of lines $`\text{eq}_2 + k\,\text{eq}_1`$ is called a **pencil of lines** through the intersection point. The only line of the pencil that is *not* reached is $`\text{eq}_1`$ itself ($`k \to \infty`$), which is still kept as row 1.
 
-> ✨ **The professor's conclusion:** *"With these row operations, the solution is guaranteed to remain the same."*
+> ✨ **Conclusion:** *with these row operations, the solution is guaranteed to remain the same.*
 
 ---
 
 ## 8. Homogeneous Systems Ax = 0 🟡
 
-**Question (p.25):** *Given that $`Ax = b`$ has a solution, how do we know whether it's unique or there are infinitely many?*
+**Question:** *Given that $`Ax = b`$ has a solution, how do we know whether it's unique or there are infinitely many?*
 **Answer: don't look at $`b`$; solve $`Ax = 0`$.**
 
 $`Ax = 0`$ is the **homogeneous system**.
@@ -515,7 +516,7 @@ Example: $`2x_1 + x_2 = 0,\ 4x_1 + 2x_2 = 0`$
 
 A **non-trivial** solution: $`x_H = (1, -2)^\top`$.
 
-### 8.3 The key argument (pp. 26–27)
+### 8.3 The key argument
 
 If $`Ax_H = 0`$ with $`x_H \ne 0`$, then for any real $`k`$:
 
@@ -607,13 +608,13 @@ The two direction vectors span $`N(A)`$, which has dimension $`4 - 2 = 2`$: the 
 
 ## 9. Rank of a Matrix 🟡
 
-Rank = **the amount of genuinely independent information** in a matrix. The notes give three equivalent definitions (p.28):
+Rank = **the amount of genuinely independent information** in a matrix. There are three equivalent definitions:
 
 1. If $`A`$ is $`n\times n`$ with $`\det A \ne 0`$, then $`\text{rank}(A) = n`$ (**full rank**).
 2. $`\text{rank}(A)`$ = **number of pivot columns** in the RREF of $`A`$.
 3. $`\text{rank}(A)`$ = **size of the largest square sub-matrix with non-zero determinant** (largest non-vanishing *minor*).
 
-> 📝 Definition 3 in the notes says "square matrix". It means a square **sub-matrix of $`A`$**.
+> 📝 In Definition 3 the square matrix is a square **sub-matrix of $`A`$** (not $`A`$ itself).
 
 **Examples:**
 
@@ -632,7 +633,7 @@ A_4 = \begin{bmatrix}2&1\\1&2\end{bmatrix}
 | $`A_4`$ | 2 | $`\det = 3 \ne 0`$ |
 | 5×3 example (§4) | 3 | 3 pivots |
 
-> 📝 Notes p.29: "$`\det = 0 \Rightarrow`$ Rank = 1". $`\det = 0`$ only tells you rank **< 2**. It's rank **1** (not 0) because there is a non-zero entry.
+> 📝 $`\det = 0`$ does not by itself mean "rank = 1"; it only tells you rank **< 2**. It's rank **1** (not 0) because there is a non-zero entry.
 
 ### 9.1 Worked examples: ranks of three matrices 🟡
 
@@ -908,7 +909,7 @@ The null vector $`(1, -1, -1, -1)`$ (intercept minus all dummies) is exactly the
 
 ## 12. Side Note: Galois & Finite Fields 🔴
 
-The notes (p.29) mention **Évariste Galois** and **Galois theory → $`GF(p^k)`$**. Galois was a French mathematician who died after a duel in 1832, aged **20**. (The notes say 21; he was born in 1811.) He founded group theory and the theory of **finite fields**, $`GF(p^k)`$: number systems with finitely many elements where $`+, -, \times, \div`$ all work.
+**Évariste Galois** gave his name to **Galois theory** and to the finite fields $`GF(p^k)`$. Galois was a French mathematician who died after a duel in 1832, aged **20** (he was born in 1811). He founded group theory and the theory of **finite fields**, $`GF(p^k)`$: number systems with finitely many elements where $`+, -, \times, \div`$ all work.
 
 **Why mention it here:** linear algebra (elimination, rank, inverses) works over **any field**, not only real numbers. Over $`GF(2) = \{0, 1\}`$ (where $`1+1=0`$), linear algebra powers:
 
@@ -1245,6 +1246,16 @@ Rank depends on the field: $`\det = 2 \equiv 0 \pmod 2`$.
 | LAPACK | The library behind NumPy, SciPy, MATLAB and R | [LAPACK at Netlib](https://www.netlib.org/lapack/) |
 | LINPACK / HPL benchmark | LU with partial pivoting ranks the world's supercomputers | [TOP500 — The LINPACK Benchmark](https://www.top500.org/project/linpack/) · [HPL](https://www.netlib.org/benchmark/hpl/) |
 | Low-rank in modern AI | Rank applied to LLM fine-tuning | [LoRA paper (Hu et al., 2021)](https://arxiv.org/abs/2106.09685) |
+
+## Appendix: Errors in the Class Notes
+
+The handwritten class notes (transcribed in `00-Handwritten-Notes-Transcribed.md`) contain these slips in the material covered here:
+
+- **p.13, Gaussian elimination labelled "Iterative":** it is a direct (finite, exact up to rounding) method, not an iterative one.
+- **Row-equivalent matrices written with "=":** the augmented matrices before and after a row operation are row-equivalent ($`\sim`$), not equal.
+- **p.28, Definition 3 of rank says "square matrix":** it means a square sub-matrix of $`A`$.
+- **p.29, "$`\det = 0 \Rightarrow`$ Rank = 1":** $`\det = 0`$ only gives rank $`<`$ the size; the rank is 1 here because the matrix has a non-zero entry.
+- **p.29, Galois "died aged 21":** he was born in 1811 and died in 1832, aged 20.
 
 ---
 ⬅️ [01 · Linear Systems, Determinant & Inverse](01-Linear-Systems-Determinant-Inverse.md) · [Index](README.md) · ➡️ [03 · Vector Spaces & Subspaces](03-Vector-Spaces-and-Subspaces.md)

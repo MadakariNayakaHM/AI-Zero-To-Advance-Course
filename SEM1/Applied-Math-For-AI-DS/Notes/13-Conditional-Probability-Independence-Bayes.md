@@ -2,15 +2,13 @@
 
 > **Course:** Applied Mathematics for Data Science & AI · Dr. Arulalan Rajan
 >
-> **Lectures:** 11 November 2026 and 16 November 2026
->
-> **Sources:** handwritten notes *Probability & Random Variables*, pp. 8–20 ([typed transcription](00b-Probability-Handwritten-Notes-Transcribed.md#page-8)); no class transcript.
+> **Topic:** impossible vs zero-probability events, conditional probability, independence, the law of total probability and Bayes' theorem
 >
 > **Figures:** [`code/figures_13.py`](code/figures_13.py). Every number in this note was checked in Python (exact fractions where possible).
 >
 > **Before this:** [Note 12](12-Probability-Foundations-Sample-Spaces-Axioms.md) (random experiments, sample spaces, events, the axioms of probability). **After this:** [Note 14](14-Random-Variables-PMF-Discrete-Distributions.md) (random variables, PMF) and [Note 15](15-Continuous-Random-Variables-PDF-CDF.md) (PDF, CDF).
 >
-> **Level:** 🟢 Basic → 🟡 Intermediate → 🔴 Advanced. §15 (base-rate fallacy) and parts of §8 (pairwise vs mutual independence) go beyond the board.
+> **Difficulty:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 
 ---
 
@@ -18,12 +16,12 @@
 
 1. [Big Picture](#1-big-picture)
 2. [Quick Refresher from Note 12](#2-quick-refresher-from-note-12-)
-3. [Impossible Events vs Zero-Probability Events](#3-impossible-events-vs-zero-probability-events-)
+3. [Impossible Events vs Zero-Probability Events 🟢→](#3-impossible-events-vs-zero-probability-events-)
 4. [Disjoint vs Mutually Exclusive](#4-disjoint-vs-mutually-exclusive-)
 5. [How Much Does One Event Tell You About Another?](#5-how-much-does-one-event-tell-you-about-another-)
 6. [Conditional Probability](#6-conditional-probability-)
 7. [Prior and Posterior Probabilities](#7-prior-and-posterior-probabilities-)
-8. [Independent Events](#8-independent-events-)
+8. [Independent Events 🟢→](#8-independent-events-)
 9. [Two Special Cases: Subsets and Conditioning on Ω](#9-two-special-cases-subsets-and-conditioning-on-ω-)
 10. [The Multiplication Rule and Bayes' Rule](#10-the-multiplication-rule-and-bayes-rule-)
 11. [Partitions](#11-partitions-)
@@ -33,18 +31,18 @@
 15. [The Base-Rate Fallacy](#15-the-base-rate-fallacy-)
 16. [Real-World Case Studies](#16--real-world-case-studies)
 17. [Code Walkthrough](#17--code-walkthrough)
-18. [Professor Emphasised](#18--professor-emphasised)
-19. [Clarifications to the Board](#19-️-clarifications-to-the-board)
-20. [Common Confusions](#20-️-common-confusions)
-21. [Practice Problems](#21--practice-problems)
-22. [Cheat Sheet](#22--cheat-sheet)
-23. [Go Deeper](#23--go-deeper-curated-links)
+18. [Key Points to Remember](#18--key-points-to-remember)
+19. [Common Confusions](#19-️-common-confusions)
+20. [Practice Problems](#20--practice-problems)
+21. [Cheat Sheet](#21--cheat-sheet)
+22. [Go Deeper: Curated Links](#22--go-deeper-curated-links)
+- [Appendix: Errors in the Class Notes](#appendix-errors-in-the-class-notes)
 
 ---
 
 ## 1. Big Picture
 
-[Note 12](12-Probability-Foundations-Sample-Spaces-Axioms.md) answered: *how likely is an event?* These two lectures answer the next, far more useful question: **how should a probability change when we learn something?**
+[Note 12](12-Probability-Foundations-Sample-Spaces-Axioms.md) answered: *how likely is an event?* This note answers the next, far more useful question: **how should a probability change when we learn something?**
 
 You wake up, look out of the window and see dark clouds. The chance of rain *today* was maybe 30% a minute ago; now it feels like 80%. Nothing about the world changed: **your information** changed. Conditional probability is the mathematics of that update, and Bayes' theorem is the recipe for running it backwards ("I was late. What was the most likely reason?").
 
@@ -62,7 +60,7 @@ flowchart LR
 
 Why a data scientist cares:
 
-| Idea from these lectures | Where it shows up |
+| Idea from this note | Where it shows up |
 |---|---|
 | Conditional probability | every classifier outputs $`P(\text{class}\mid\text{features})`$; language models output $`P(\text{next word}\mid\text{previous words})`$ |
 | Independence | Naive Bayes assumes features are independent given the class; random train/test splits assume samples are independent |
@@ -87,11 +85,11 @@ When all $`n(\Omega)`$ outcomes are **equally likely**, $`P(A) = \dfrac{n(A)}{n(
 
 ## 3. Impossible Events vs Zero-Probability Events 🟢→🟡
 
-**Board, p.8.** *Recall: $`P(\emptyset) = 0`$, the impossible event. All impossible events have zero probability. However, all zero-probability events are not impossible.* The board shows intervals $`[a_1,b_1]`$, $`[a_2,b_2]`$, $`[a_3,b_3]`$ shrinking until the last one is a single point $`[a_4,a_4]`$.
+*Recall: $`P(\emptyset) = 0`$, the impossible event. All impossible events have zero probability. However, **not all** zero-probability events are impossible.* Picture intervals $`[a_1,b_1]`$, $`[a_2,b_2]`$, $`[a_3,b_3]`$ shrinking until the last one is a single point $`[a_4,a_4]`$.
 
 **Intuition.** Throw a dart at a ruler from 0 to 1 m, every spot equally likely. What is the chance it lands on *exactly* 0.5 m, to infinitely many decimal places? There are infinitely many points, so each single point gets probability 0. Yet the dart lands *somewhere*, and that somewhere also had probability 0. So "probability 0" cannot mean "cannot happen".
 
-**The shrinking-interval argument (the board's picture, worked out).** Pick a point uniformly at random in $`[0,1]`$. The chance of landing in an interval is its width:
+**The shrinking-interval argument (worked out).** Pick a point uniformly at random in $`[0,1]`$. The chance of landing in an interval is its width:
 
 | Interval around 0.5 | Width | Probability |
 |---|--:|--:|
@@ -114,13 +112,11 @@ The point $`\{0.5\}`$ sits inside every one of these intervals, so its probabili
 
 This only matters for **continuous** quantities (lengths, times, weights; [Note 15](15-Continuous-Random-Variables-PDF-CDF.md)). With finitely many outcomes, each possible outcome usually has positive probability, and then probability 0 really does mean impossible.
 
-> 🔴 The board labels zero-probability events "**Rare events!**". Be careful with the word: in everyday and engineering use, a *rare* event has a **small positive** probability (a 1-in-a-million crash). A zero-probability event is "almost never", a stronger idea. Mathematicians say such an event happens **almost never**, and its complement **almost surely** (§19).
+> 🔴 Zero-probability events are sometimes labelled "**rare events**". Be careful with the word: in everyday and engineering use, a *rare* event has a **small positive** probability (a 1-in-a-million crash). A zero-probability event is "almost never", a stronger idea. Mathematicians say such an event happens **almost never**, and its complement **almost surely**.
 
 ---
 
 ## 4. Disjoint vs Mutually Exclusive 🟡
-
-**Board, p.9.**
 
 * **Disjoint events:** $`A\cap B = \emptyset`$, so $`P(A\cap B) = P(\emptyset) = 0`$.
 * **Mutually exclusive (M.E.) events:** $`P(A\cap B) = 0`$.
@@ -129,28 +125,28 @@ This only matters for **continuous** quantities (lengths, times, weights; [Note 
 
 **Reading the brackets.** $`(2,3]`$ means "all numbers bigger than 2 and up to and including 3": a round bracket leaves the end-point out, a square bracket keeps it in. So $`(2,3]`$ contains 3, $`[3,4)`$ contains 3, and they share that single point.
 
-**What the board is saying.** The two definitions differ in the same way as §3:
+**The difference.** The two definitions differ in the same way as §3:
 
 * *Disjoint* is a statement about **sets**: no shared outcome at all.
-* *Mutually exclusive* (in the board's sense) is a statement about **probability**: the shared part has probability 0.
+* *Mutually exclusive* (in this finer sense) is a statement about **probability**: the shared part has probability 0.
 
 Disjoint ⇒ mutually exclusive, always. The converse fails exactly when the overlap is a non-empty zero-probability set, like $`\{3\}`$ for a continuous random number.
 
 **Worked example.** Let $`X`$ be a number chosen uniformly in $`[0,10]`$ (each unit of length has probability $`1/10`$).
 
 * $`P(I_1) = P(2 < X \le 3) = 0.1`$, $`P(I_2) = P(3\le X<4) = 0.1`$.
-* $`P(I_1\cap I_2) = P(X = 3) = 0`$, so they are mutually exclusive in the board's sense, though not disjoint.
+* $`P(I_1\cap I_2) = P(X = 3) = 0`$, so they are mutually exclusive in this finer sense, though not disjoint.
 * So the addition rule still works: $`P(I_1\cup I_2) = P(2<X<4) = 0.2 = 0.1 + 0.1`$.
 
 But change the experiment: let $`X`$ be equally likely to be 2, 3 or 4 (a discrete experiment). Now $`P(I_1\cap I_2) = P(X=3) = \tfrac13 \ne 0`$: the same two sets are **not** mutually exclusive. Whether "overlap of probability 0" holds depends on the probability law, not just the sets.
 
-> **In standard textbooks**, "mutually exclusive" is simply another name for "disjoint" ($`A\cap B=\emptyset`$). The board's finer distinction is the "almost surely disjoint" idea; it never changes a calculation, which is why the board says they are the same for all practical purposes.
+> **In standard textbooks**, "mutually exclusive" is simply another name for "disjoint" ($`A\cap B=\emptyset`$). The finer distinction is the "almost surely disjoint" idea; it never changes a calculation, so for all practical purposes the two are the same.
 
 ---
 
 ## 5. How Much Does One Event Tell You About Another? 🟢
 
-**Board, pp.10–11.** *Mutually exclusive events are a pair of events such that the occurrence of one gives complete information about the non-occurrence of the other. Two events are independent if the occurrence of one does not give any update about the other: no learning.* Then the board draws a line:
+*Mutually exclusive events are a pair of events such that the occurrence of one gives complete information about the non-occurrence of the other. Two events are independent if the occurrence of one does not give any update about the other: no learning.* Place them on a line:
 
 ```mermaid
 flowchart LR
@@ -173,7 +169,7 @@ The middle of the line, "partial update", is measured by **conditional probabili
 
 ## 6. Conditional Probability 🟢
 
-**Board, pp.11–12.** *Event $`B`$ has occurred ⇒ new sample space $`= B`$.*
+*Event $`B`$ has occurred ⇒ new sample space $`= B`$.*
 
 ```math
 P(A\mid B) = \frac{P(A\cap B)}{P(B)}\qquad\text{"probability of } A \text{ given } B\text{"}
@@ -183,7 +179,7 @@ P(A\mid B) = \frac{P(A\cap B)}{P(B)}\qquad\text{"probability of } A \text{ given
 
 **Intuition: zoom in.** Once you know $`B`$ happened, every outcome outside $`B`$ is ruled out. $`B`$ becomes your whole world (the "new sample space"). Inside that new world, $`A`$ can only happen through the part $`A\cap B`$. Dividing by $`P(B)`$ re-scales the new world so its total probability is 1 again.
 
-**Board, p.12: the counting version.** With equally likely outcomes,
+**The counting version.** With equally likely outcomes,
 
 ```math
 P(A\mid B) = \frac{n(A\cap B)/n(\Omega)}{n(B)/n(\Omega)} = \frac{n(A\cap B)}{n(B)}
@@ -213,7 +209,7 @@ Before knowing $`B`$, $`P(A) = 1/2`$. Learning "greater than 3" raised it to $`2
 
 ## 7. Prior and Posterior Probabilities 🟢
 
-**Board, p.12.**
+Terminology:
 
 * $`P(A)`$ and $`P(B)`$ are **prior probabilities**: *"fixed once we know $`\Omega`$ and define $`A`$ and $`B`$."*
 * $`P(A\mid B)`$ and $`P(B\mid A)`$ are **posterior** (or **updated**) probabilities: *"probability after the occurrence of an event."*
@@ -233,7 +229,7 @@ Before knowing $`B`$, $`P(A) = 1/2`$. Learning "greater than 3" raised it to $`2
 
 ## 8. Independent Events 🟢→🟡
 
-**Board, p.13.** *Revisiting independent events ⇒ posterior probability = prior probability. Occurrence of one gives no update about the other.*
+*Revisiting independent events ⇒ posterior probability = prior probability. Occurrence of one gives no update about the other.*
 
 ```math
 P(A\mid B) = \frac{P(A\cap B)}{P(B)} = P(A),\qquad P(B\mid A) = \frac{P(A\cap B)}{P(A)} = P(B)
@@ -268,7 +264,7 @@ $`P(A\cap B^c) = P(A) - P(A\cap B) = P(A) - P(A)P(B) = P(A)\,(1-P(B)) = P(A)P(B^
 
 ## 9. Two Special Cases: Subsets and Conditioning on Ω 🟢
 
-**Board, p.13: if $`A`$ is a subset of $`B`$.** The picture shows $`A`$ drawn inside $`B`$, so whenever $`A`$ happens, $`B`$ happens too. Then $`A\cap B = A`$ and
+**If $`A`$ is a subset of $`B`$.** Draw $`A`$ inside $`B`$, so whenever $`A`$ happens, $`B`$ happens too. Then $`A\cap B = A`$ and
 
 ```math
 P(B\mid A) = \frac{P(A\cap B)}{P(A)} = \frac{P(A)}{P(A)} = 1 \qquad (P(A)>0)
@@ -276,7 +272,7 @@ P(B\mid A) = \frac{P(A\cap B)}{P(A)} = \frac{P(A)}{P(A)} = 1 \qquad (P(A)>0)
 
 "If you know you rolled a 6, you are certain you rolled an even number." The other direction is not 1: $`P(A\mid B) = P(A)/P(B)`$, e.g. $`P(6\mid\text{even}) = \frac{1/6}{1/2} = \frac13`$.
 
-**Board, p.14: every probability is conditional on Ω.** Since $`A\subseteq\Omega`$, $`A = A\cap\Omega`$, and $`P(\Omega) = 1`$:
+**Every probability is conditional on Ω.** Since $`A\subseteq\Omega`$, $`A = A\cap\Omega`$, and $`P(\Omega) = 1`$:
 
 ```math
 P(A) = \frac{P(A\cap\Omega)}{1} = \frac{P(A\cap\Omega)}{P(\Omega)} = P(A\mid\Omega)
@@ -288,7 +284,7 @@ An "ordinary" probability is a conditional probability where the only thing you 
 
 ## 10. The Multiplication Rule and Bayes' Rule 🟢
 
-**Board, p.15 (16 Nov).** Rearranging the definition of conditional probability two ways:
+Rearranging the definition of conditional probability two ways:
 
 ```math
 P(A\mid B) = \frac{P(A\cap B)}{P(B)} \;\Rightarrow\; P(A\cap B) = P(A\mid B)\,P(B)
@@ -326,7 +322,7 @@ The denominator, $`P(A)`$, is often the hard part. The next two sections show ho
 
 ## 11. Partitions 🟢
 
-**Board, p.17.** *A collection of events $`A_1, A_2,\dots,A_n`$ is called a **partition** of the sample space if*
+*A collection of events $`A_1, A_2,\dots,A_n`$ is called a **partition** of the sample space if*
 
 ```math
 \bigcup_{i=1}^{n} A_i = \Omega\quad(\text{collectively exhaustive}),\qquad
@@ -344,7 +340,7 @@ A_i\cap A_j = \emptyset\ \text{ for } i\ne j\quad(\text{pairwise mutually exclus
 | $`\{1,2,3\}, \{3,4,5,6\}`$ | ✗ 3 is in both (not disjoint) |
 | $`\{1,2\}, \{4,5,6\}`$ | ✗ 3 is in neither (not exhaustive) |
 
-**The board's example (pp.16–17).** $`L`$ = "I go late to the office". The reasons are
+**The running example.** $`L`$ = "I go late to the office". The reasons are
 
 | | Reason |
 |---|---|
@@ -356,13 +352,13 @@ A_i\cap A_j = \emptyset\ \text{ for } i\ne j\quad(\text{pairwise mutually exclus
 | $`R_6`$ | traffic |
 | $`R_7`$ | all other reasons |
 
-The picture (p.17) draws $`\Omega`$ as a rectangle cut into vertical strips $`R_0, R_1,\dots,R_7`$, with the oval $`L`$ cutting across all the strips, and writes
+Draw $`\Omega`$ as a rectangle cut into vertical strips $`R_0, R_1,\dots,R_7`$, with the oval $`L`$ cutting across all the strips. Then
 
 ```math
 \Omega = \bigcup_{i=0}^{7} R_i,\qquad R_i\cap R_j = \emptyset\ \text{ if } i\ne j
 ```
 
-i.e. the strips form a partition. $`R_0`$ is not defined on p.16 (§19); this note reads it as **"a normal morning: nothing went wrong"**, which is what makes the strips cover all mornings, including the ones where you were on time.
+i.e. the strips form a partition. $`R_0`$ is **"a normal morning: nothing went wrong"**, which is what makes the strips cover all mornings, including the ones where you were on time.
 
 > 🟡 **Modelling point.** For the reasons to be a partition they must not overlap. In real life you can wake up late *and* hit traffic. To make it a partition, read each $`R_i`$ as "the **main** thing that happened this morning", so every morning gets exactly one label.
 
@@ -370,7 +366,7 @@ i.e. the strips form a partition. $`R_0`$ is not defined on p.16 (§19); this no
 
 ## 12. The Law of Total Probability 🟡
 
-**Board, pp.17–18.** Because the strips $`R_0,\dots,R_7`$ don't overlap, the pieces $`L\cap R_i`$ of the oval don't overlap either, and together they make up all of $`L`$:
+Because the strips $`R_0,\dots,R_7`$ don't overlap, the pieces $`L\cap R_i`$ of the oval don't overlap either, and together they make up all of $`L`$:
 
 ```math
 L = (L\cap R_0)\cup(L\cap R_1)\cup\dots\cup(L\cap R_7)
@@ -387,7 +383,7 @@ P(L) = P(L\cap R_0) + P(L\cap R_1) + \dots + P(L\cap R_7)
 \boxed{P(L) = \sum_{i} P(L\mid R_i)\,P(R_i)}\qquad\text{(law of total probability / total probability theorem)}
 ```
 
-(The sum runs over every block of the partition: here $`i = 0,\dots,7`$. The board writes $`\sum_{i=1}^{n}`$, the general form for a partition named $`R_1,\dots,R_n`$; see §19.)
+(The sum runs over every block of the partition: here $`i = 0,\dots,7`$. The general form for a partition named $`R_1,\dots,R_n`$ is $`\sum_{i=1}^{n}`$.)
 
 **Intuition: a weighted average.** Your overall chance of being late is an average of "how often you're late in each kind of morning", weighted by "how common each kind of morning is".
 
@@ -398,7 +394,7 @@ P(L) = P(L\cap R_0) + P(L\cap R_1) + \dots + P(L\cap R_7)
 
 So you are late on 25% of days overall: between 10% and 60%, nearer 10% because dry days are more common.
 
-**Worked example (the board's eight reasons).** The board gives no numbers, so here are **illustrative** ones (they sum to 1 as a partition must):
+**Worked example (eight reasons for being late).** No numbers are given, so here are **illustrative** ones (they sum to 1 as a partition must):
 
 | Block | $`P(R_i)`$ (prior) | $`P(L\mid R_i)`$ | $`P(L\cap R_i) = P(L\mid R_i)P(R_i)`$ |
 |---|--:|--:|--:|
@@ -418,7 +414,7 @@ Note that the column $`P(L\mid R_i)`$ does **not** need to sum to 1: each entry 
 
 ## 13. Bayes' Theorem: the Late-to-Office Example 🟡
 
-**Board, pp.19–20.** Now the backwards question: *I was late. How likely is it that traffic ($`R_6`$) was the reason?*
+Now the backwards question: *I was late. How likely is it that traffic ($`R_6`$) was the reason?*
 
 ```math
 P(R_6\mid L) = \frac{P(R_6\cap L)}{P(L)} = \frac{P(L\mid R_6)\,P(R_6)}{\sum_i P(L\mid R_i)\,P(R_i)}
@@ -464,8 +460,6 @@ Doing this for every block (divide each entry of the last column of §12 by 0.24
 
 ## 14. Posterior = Likelihood × Prior / Evidence 🟡
 
-**Board, p.20.**
-
 ```math
 \boxed{\text{Posterior} = \frac{\text{Likelihood}}{\text{Evidence}}\times\text{Prior}}
 ```
@@ -495,7 +489,7 @@ Because the evidence is the same for every $`k`$, it only **rescales** the poste
 
 ## 15. The Base-Rate Fallacy 🔴
 
-*Not on the board, but it is the single most important practical lesson of Bayes' theorem.*
+*This is the single most important practical lesson of Bayes' theorem.*
 
 A disease affects **1%** of people. A test catches 99% of sick people (**sensitivity** $`P(+\mid D) = 0.99`$) and wrongly flags 5% of healthy people (**false-positive rate** $`P(+\mid D^c) = 0.05`$). You test positive. How worried should you be?
 
@@ -593,9 +587,9 @@ The simulation agrees with the Bayes calculation of §15 (0.1667): about 1 in 6 
 
 ---
 
-## 18. 🎓 Professor Emphasised
+## 18. 🎓 Key Points to Remember
 
-1. **All impossible events have zero probability, but not all zero-probability events are impossible** (shrinking intervals, p.8).
+1. **All impossible events have zero probability, but not all zero-probability events are impossible** (shrinking intervals).
 2. Disjoint means $`A\cap B = \emptyset`$; mutually exclusive means $`P(A\cap B) = 0`$; *for all practical purposes they are the same*.
 3. The spectrum: **mutually exclusive** (complete update) → **partial update** (conditional probability) → **independent** (no update, no learning).
 4. **Event B has occurred ⇒ new sample space = B**, and $`P(A\mid B) = P(A\cap B)/P(B)`$.
@@ -609,26 +603,7 @@ The simulation agrees with the Bayes calculation of §15 (0.1667): about 1 in 6 
 
 ---
 
-## 19. ✏️ Clarifications to the Board
-
-| Page | Written | Correct reading |
-|:-:|:--|:--|
-| 8 | "However all zero prob. events are not impossible" | Read literally this says *no* zero-probability event is impossible, which is false ($`\emptyset`$ has probability 0 and is impossible). Intended meaning: **not all** zero-probability events are impossible (§3) |
-| 8 | Zero-probability events labelled "Rare events!" | They are "almost never" events (probability exactly 0, still possible). "Rare" usually means a small **positive** probability (§3) |
-| 9 | Mutually exclusive defined as $`P(A\cap B) = 0`$, different from disjoint | Standard texts (including the two references) use the two words as synonyms for $`A\cap B=\emptyset`$. The board's version is "disjoint up to probability 0"; the board itself says they are the same in practice. Also, whether $`(2,3]`$ and $`[3,4)`$ have $`P(\{3\}) = 0`$ depends on the probability law: true for a continuous random number, false if 3 is a possible value of a discrete one (§4) |
-| 11–13 | $`P(A\mid B) = P(A\cap B)/P(B)`$, $`P(B\mid A) = \dots/P(A)`$, and $`P(B\mid A) = P(A)/P(A) = 1`$ for $`A\subseteq B`$ | Only defined when the conditioning event has positive probability ($`P(B)>0`$, $`P(A)>0`$); the condition is not written on the board |
-| 12 | $`P(A) = \frac{\text{no. of elements in } A}{\text{no. of elements in }\Omega}`$ | Only when all outcomes are **equally likely** |
-| 12 | Priors "are fixed once we know $`\Omega`$ & define A & B" | Also need the probability law on $`\Omega`$ (fair vs loaded die) |
-| 13 | Independence derived from $`P(A\mid B) = P(A)`$ | The product form $`P(A\cap B) = P(A)P(B)`$ is the definition; it also covers events of probability 0 |
-| 17 | Figure and union start at $`R_0`$, but p.16 lists only $`R_1`$–$`R_7`$ | $`R_0`$ is never defined. For the strips to cover $`\Omega`$, read $`R_0`$ as "normal morning, nothing went wrong" (§11) |
-| 18–20 | $`P(L) = \sum_{i=1}^{n} P(L\mid R_i)P(R_i)`$ (and the Bayes denominators) | The expansion just above runs over $`R_0,\dots,R_7`$, so for this example the sum is $`\sum_{i=0}^{7}`$. The $`\sum_{i=1}^{n}`$ form is the general statement for a partition $`R_1,\dots,R_n`$ |
-| 16–17 | Reasons $`R_1,\dots,R_7`$ used as a partition | Real reasons can occur together (late wake-up *and* traffic). Treat each $`R_i`$ as the **main** reason so the blocks are disjoint (§11) |
-| 20 | Tsitsiklis, "Introduction to Probability" | By **Bertsekas** & Tsitsiklis (2nd ed., Athena Scientific, 2008) |
-| 20 | Yates & Goodman, "A friendly intro to probability & stochastic processes" | Full title: *Probability and Stochastic Processes: A Friendly Introduction for Electrical and Computer Engineers* (Wiley) |
-
----
-
-## 20. ⚠️ Common Confusions
+## 19. ⚠️ Common Confusions
 
 | Confusion | Clarification |
 |---|---|
@@ -645,9 +620,9 @@ The simulation agrees with the Bayes calculation of §15 (0.1667): about 1 in 6 
 
 ---
 
-## 21. 📝 Practice Problems
+## 20. 📝 Practice Problems
 
-Difficulty: 🟢 basic · 🟡 exam-standard · 🔴 challenging / beyond the board. Every answer was checked in Python.
+Difficulty: 🟢 basic · 🟡 exam-standard · 🔴 challenging / beyond the syllabus. Every answer was checked in Python.
 
 <details>
 <summary><b>P1.</b> 🟢 A fair die is rolled. Find P(even | greater than 3).</summary>
@@ -708,7 +683,7 @@ $`P(X = 0.5) = 0`$ (a point has width 0). $`P(0.499 < X < 0.501) = 0.002`$ (the 
 <details>
 <summary><b>P9.</b> 🟡 I₁ = (2, 3] and I₂ = [3, 4). (a) X uniform on [0, 10]: find P(I₁), P(I₂), P(I₁ ∩ I₂), P(I₁ ∪ I₂). (b) X equally likely to be 2, 3 or 4: is the pair mutually exclusive?</summary>
 
-(a) $`0.1, 0.1, 0, 0.2`$: mutually exclusive in the board's sense (overlap $`\{3\}`$ has probability 0), though not disjoint.
+(a) $`0.1, 0.1, 0, 0.2`$: mutually exclusive in the finer sense (overlap $`\{3\}`$ has probability 0), though not disjoint.
 (b) $`P(I_1\cap I_2) = P(X = 3) = 1/3 \ne 0`$: **not** mutually exclusive. The same sets behave differently under a different probability law.
 
 </details>
@@ -754,7 +729,7 @@ $`\frac{0.4\times0.3}{0.4\times0.3+0.02\times0.7} = \frac{0.12}{0.134} = 0.8955`
 <details>
 <summary><b>P15.</b> 🟢 A ⊂ B with P(A) = 0.2 and P(B) = 0.5. Find P(B|A) and P(A|B).</summary>
 
-$`P(B\mid A) = 1`$ (board p.13). $`P(A\mid B) = P(A)/P(B) = 0.4`$.
+$`P(B\mid A) = 1`$ (§9). $`P(A\mid B) = P(A)/P(B) = 0.4`$.
 
 </details>
 
@@ -803,10 +778,10 @@ $`P(R_4\mid L) = \frac{0.80\times0.03}{0.2405} = \frac{0.024}{0.2405} = 0.0998`$
 
 ---
 
-## 22. 🧾 Cheat Sheet
+## 21. 🧾 Cheat Sheet
 
 - **Impossible** ($`A=\emptyset`$) ⇒ $`P(A)=0`$; but $`P(A) = 0`$ ⇏ impossible (single points of continuous quantities).
-- **Disjoint:** $`A\cap B=\emptyset`$. **Mutually exclusive (board):** $`P(A\cap B) = 0`$. Same in practice.
+- **Disjoint:** $`A\cap B=\emptyset`$. **Mutually exclusive (finer sense):** $`P(A\cap B) = 0`$. Same in practice.
 - **Conditional:** $`P(A\mid B) = \dfrac{P(A\cap B)}{P(B)}`$, $`P(B)>0`$; "B is the new sample space". Equally likely outcomes: $`n(A\cap B)/n(B)`$.
 - **Prior** $`P(A)`$ → **posterior** $`P(A\mid B)`$.
 - **Independent:** $`P(A\cap B) = P(A)P(B)`$ ⇔ $`P(A\mid B) = P(A)`$. Then $`A, B^c`$ are independent too. Three events need all pairs **and** the triple.
@@ -827,12 +802,12 @@ posterior = lik * prior / evidence                           # [0.72, 0.28]
 
 ---
 
-## 23. 📚 Go Deeper: Curated Links
+## 22. 📚 Go Deeper: Curated Links
 
 | Topic | Why | Link |
 |---|---|---|
-| Course textbook 1 | Ch. 1: conditional probability, total probability, Bayes, independence (the board's order) | Bertsekas & Tsitsiklis, *Introduction to Probability*, 2nd ed. (Athena Scientific, 2008) |
-| Its MIT course | Lectures 2–3 of MIT 6.041 cover exactly these two lectures | [MIT OCW 6.041 — Probabilistic Systems Analysis and Applied Probability](https://ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/) |
+| Course textbook 1 | Ch. 1: conditional probability, total probability, Bayes, independence | Bertsekas & Tsitsiklis, *Introduction to Probability*, 2nd ed. (Athena Scientific, 2008) |
+| Its MIT course | Lectures 2–3 of MIT 6.041 cover exactly this material | [MIT OCW 6.041 — Probabilistic Systems Analysis and Applied Probability](https://ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/) |
 | Course textbook 2 | Ch. 1–2, engineering-style examples | Yates & Goodman, *Probability and Stochastic Processes: A Friendly Introduction for Electrical and Computer Engineers* (Wiley) |
 | Bayes visually | Bayes' theorem as areas of rectangles | [3Blue1Brown — Bayes theorem, the geometry of changing beliefs](https://www.youtube.com/watch?v=HZGCoVF3YvM) |
 | Interactive | Play with conditional probability and Bayes | [Seeing Theory (Brown University)](https://seeing-theory.brown.edu/) |
@@ -841,6 +816,24 @@ posterior = lik * prior / evidence                           # [0.72, 0.28]
 | Base-rate fallacy | More examples, including the prosecutor's fallacy | [Wikipedia — Base rate fallacy](https://en.wikipedia.org/wiki/Base_rate_fallacy) |
 | "Almost surely" | The precise language for zero-probability events (§3) | [Wikipedia — Almost surely](https://en.wikipedia.org/wiki/Almost_surely) |
 | Naive Bayes in code | The spam-filter classifier of §16.1 | [scikit-learn — Naive Bayes](https://scikit-learn.org/stable/modules/naive_bayes.html) |
+
+---
+
+## Appendix: Errors in the Class Notes
+
+Page numbers refer to the handwritten probability notes (typed in [00b · Transcription](00b-Probability-Handwritten-Notes-Transcribed.md)).
+
+- **p. 8:** "However all zero prob. events are not impossible". Read literally this says *no* zero-probability event is impossible, which is false ($`\emptyset`$ has probability 0 and is impossible). The intended meaning is **not all** zero-probability events are impossible (§3).
+- **p. 8:** zero-probability events are labelled "Rare events!". They are "almost never" events (probability exactly 0, yet possible); "rare" usually means a small **positive** probability (§3).
+- **p. 9:** mutually exclusive is defined as $`P(A\cap B) = 0`$, different from disjoint. Standard texts (including the two references) use the two words as synonyms for $`A\cap B=\emptyset`$; the page's version is "disjoint up to probability 0". Also, whether $`(2,3]`$ and $`[3,4)`$ have $`P(\{3\}) = 0`$ depends on the probability law: true for a continuous random number, false if 3 is a possible value of a discrete one (§4).
+- **pp. 11-13:** $`P(A\mid B) = P(A\cap B)/P(B)`$ and $`P(B\mid A) = P(A)/P(A) = 1`$ for $`A\subseteq B`$ are written without the condition that the conditioning event has positive probability ($`P(B)>0`$, $`P(A)>0`$).
+- **p. 12:** $`P(A) = \frac{\text{no. of elements in } A}{\text{no. of elements in }\Omega}`$ holds only when all outcomes are **equally likely**; and priors "are fixed once we know $`\Omega`$ & define A & B" also need the probability law on $`\Omega`$ (fair vs loaded die).
+- **p. 13:** independence is derived from $`P(A\mid B) = P(A)`$. The product form $`P(A\cap B) = P(A)P(B)`$ is the definition; it also covers events of probability 0.
+- **p. 17:** the figure and union start at $`R_0`$, but p. 16 lists only $`R_1`$ to $`R_7`$. $`R_0`$ is never defined; read it as "normal morning, nothing went wrong" (§11).
+- **pp. 18-20:** $`P(L) = \sum_{i=1}^{n} P(L\mid R_i)P(R_i)`$ (and the Bayes denominators). For this example the sum runs over $`R_0,\dots,R_7`$, i.e. $`\sum_{i=0}^{7}`$; the $`\sum_{i=1}^{n}`$ form is the general statement for a partition $`R_1,\dots,R_n`$.
+- **pp. 16-17:** reasons $`R_1,\dots,R_7`$ are used as a partition, but real reasons can occur together (late wake-up *and* traffic). Treat each $`R_i`$ as the **main** reason so the blocks are disjoint (§11).
+- **p. 20:** "Tsitsiklis, Introduction to Probability" is by **Bertsekas** & Tsitsiklis (2nd ed., Athena Scientific, 2008).
+- **p. 20:** Yates & Goodman, "A friendly intro to probability & stochastic processes": full title is *Probability and Stochastic Processes: A Friendly Introduction for Electrical and Computer Engineers* (Wiley).
 
 ---
 ⬅️ [Note 12: Probability Foundations](12-Probability-Foundations-Sample-Spaces-Axioms.md) · [Index](README.md) · [Note 14: Random Variables & PMF](14-Random-Variables-PMF-Discrete-Distributions.md) ➡️

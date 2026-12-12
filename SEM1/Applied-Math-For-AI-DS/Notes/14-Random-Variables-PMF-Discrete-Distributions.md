@@ -2,15 +2,13 @@
 
 > **Course:** Applied Mathematics for Data Science & AI · Dr. Arulalan Rajan
 >
-> **Lecture:** 21 November 2026
->
-> **Sources:** handwritten notes `Probability Random variables.pdf`, pp. 21–32 ([typed transcription](00b-Probability-Handwritten-Notes-Transcribed.md#page-21)). The same lecture continues on pp. 33–34 with continuous random variables and the PDF; those pages are covered in [Note 15](15-Continuous-Random-Variables-PDF-CDF.md).
+> **Topic:** random variables, the PMF, and the five common discrete distributions (Bernoulli, Binomial, Geometric, equally likely, Poisson)
 >
 > **Builds on:** [Note 12](12-Probability-Foundations-Sample-Spaces-Axioms.md) (random experiment, sample space $`\Omega`$, events, the axioms of probability) and [Note 13](13-Conditional-Probability-Independence-Bayes.md) (conditional probability, independence, Bayes' theorem).
 >
 > **Figures:** [`code/figures_14.py`](code/figures_14.py). Every number in this note was checked in Python (NumPy, SciPy); every code block was run and its printed output is shown exactly.
 >
-> **Level:** 🟢 Basic → 🟡 Intermediate → 🔴 Advanced. 🔴 sections go beyond what was written on the board: they explain ideas the board uses without explaining (the "average" in the Poisson formula, where the Binomial formula comes from, sampling without replacement).
+> **Difficulty:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 
 ---
 
@@ -38,12 +36,12 @@
 20. [Bridge to Continuous Random Variables](#20-bridge-to-continuous-random-variables-)
 21. [Real-World Case Studies](#21--real-world-case-studies)
 22. [Code Walkthrough](#22--code-walkthrough)
-23. [Professor Emphasised](#23--professor-emphasised)
-24. [Clarifications to the Board](#24-️-clarifications-to-the-board)
-25. [Common Confusions](#25-️-common-confusions)
-26. [Practice Problems](#26--practice-problems)
-27. [Cheat Sheet](#27--cheat-sheet)
-28. [Go Deeper](#28--go-deeper-curated-links)
+23. [Key Points to Remember](#23--key-points-to-remember)
+24. [Common Confusions](#24-️-common-confusions)
+25. [Practice Problems](#25--practice-problems)
+26. [Cheat Sheet](#26--cheat-sheet)
+27. [Go Deeper: Curated Links](#27--go-deeper-curated-links)
+- [Appendix: Errors in the Class Notes](#appendix-errors-in-the-class-notes)
 
 ---
 
@@ -78,7 +76,7 @@ Why a data scientist cares:
 
 ## 2. What Is a Random Variable? The Prize Wheel 🟢
 
-**Board, p. 21.** "Random variables are used to associate rewards with outcomes of a random experiment." The board drew two spinning wheels with 8 sectors each:
+Random variables are used to associate rewards with outcomes of a random experiment. Picture two spinning wheels with 8 sectors each:
 
 * the first with prizes: iPhone (latest), MacBook, iPad, Apple Watch, Apple TV, AirPods, ₹10 cashback, "Better Luck Next Time";
 * the second with the same 8 sectors named $`S_1, S_2, \dots, S_8`$.
@@ -98,7 +96,7 @@ X : \Omega \to \mathbb{R}, \qquad \omega \mapsto X(\omega).
 * $`\mathbb{R}`$ is the set of real numbers.
 * $`X(\omega)`$ is the number attached to the outcome $`\omega`$.
 
-The board wrote exactly this: $`X(\omega\in\Omega)\to\text{Reward}`$, then $`X(\omega\in\Omega)\mapsto\mathbb{R}`$.
+In symbols: $`X(\omega\in\Omega)\to\text{Reward}`$, then $`X(\omega\in\Omega)\mapsto\mathbb{R}`$.
 
 > 💡 **The name is misleading.** A random variable is **not random** (the rule is fixed) and **not a variable** (it is a function). The randomness is in *which outcome* happens; once the outcome is known, $`X`$ is just a lookup.
 
@@ -122,7 +120,7 @@ Same experiment, same $`\Omega`$, two different questions, two different random 
 
 ## 3. Ex 1: One Coin Toss, and the Range of X 🟢
 
-**Board, p. 22.** Toss a coin once. $`X`$ counts the number of heads.
+Toss a coin once. $`X`$ counts the number of heads.
 
 ```math
 \Omega = \{H, T\}, \qquad X(H) = 1, \quad X(T) = 0.
@@ -132,13 +130,13 @@ So $`X \in \{0, 1\}`$.
 
 **Range.** The **range** of $`X`$, written $`R_X`$, is the set of values $`X`$ can take. Here $`R_X = \{0, 1\}`$.
 
-The board concluded: "$`\therefore X`$ is a map from $`\Omega`$ to $`\mathbb{R}`$ (function)." Each outcome is sent to exactly one number. A function may send several outcomes to the same number (next example), but never one outcome to two numbers.
+Conclusion: "$`\therefore X`$ is a map from $`\Omega`$ to $`\mathbb{R}`$ (function)." Each outcome is sent to exactly one number. A function may send several outcomes to the same number (next example), but never one outcome to two numbers.
 
 ---
 
 ## 4. Ex 2: Three Tosses, Counting Heads 🟢
 
-**Board, pp. 22–23.** Toss a coin three times; $`X`$ counts the heads.
+Toss a coin three times; $`X`$ counts the heads.
 
 ```math
 \Omega = \{TTT,\ TTH,\ THT,\ THH,\ HTT,\ HTH,\ HHT,\ HHH\}
@@ -157,13 +155,13 @@ Range: $`R_X = \{0, 1, 2, 3\}`$. Check: $`\tfrac18 + \tfrac38 + \tfrac38 + \tfra
 
 **How the 3/8 arises, step by step.** The event $`\{X = 1\}`$ is the set $`\{TTH, THT, HTT\}`$. These three outcomes are disjoint, so by the addition axiom ([Note 12](12-Probability-Foundations-Sample-Spaces-Axioms.md#11-the-three-axioms-)) $`P(X = 1) = \tfrac18 + \tfrac18 + \tfrac18 = \tfrac38`$. In words: **the probability that $`X`$ equals a value is the total probability of all outcomes that map to it.**
 
-**Board remark: "info about sequence of H & T is lost."** Three different outcomes all give $`X = 1`$. Knowing $`X = 1`$, you can't tell which toss was the head. A random variable usually **compresses** the outcome, keeping only what we care about. That is a feature, not a bug: the count is all we need for most questions, and it is far easier to work with than 8 strings.
+**Remark: "info about sequence of H & T is lost."** Three different outcomes all give $`X = 1`$. Knowing $`X = 1`$, you can't tell which toss was the head. A random variable usually **compresses** the outcome, keeping only what we care about. That is a feature, not a bug: the count is all we need for most questions, and it is far easier to work with than 8 strings.
 
 ---
 
 ## 5. Ex 3: Rolling a Die 🟢
 
-**Board, pp. 23–24.** Roll a six-faced die; $`X`$ is the face that comes up.
+Roll a six-faced die; $`X`$ is the face that comes up.
 
 ```math
 X(\text{⚀}) = 1,\ X(\text{⚁}) = 2,\ X(\text{⚂}) = 3,\ X(\text{⚃}) = 4,\ X(\text{⚄}) = 5,\ X(\text{⚅}) = 6.
@@ -175,7 +173,7 @@ Here the outcome is a *picture* (the dots) and $`X`$ turns it into the matching 
 
 ## 6. Ex 4: The Two-Question MCQ Test 🟡
 
-**Board, p. 24.** An MCQ test has 2 questions. $`X`$ is the score. Marking scheme:
+An MCQ test has 2 questions. $`X`$ is the score. Marking scheme:
 
 | Answer | Marks |
 |---|:-:|
@@ -189,7 +187,7 @@ Each question can end up C, W or U, so there are $`3 \times 3 = 9`$ outcomes:
 \Omega = \{CC, CW, CU, WC, WW, WU, UC, UW, UU\}
 ```
 
-(The board writes "WH" for the fifth outcome; it means WW. See §24.)
+
 
 **Step 1: apply the rule to every outcome.** Score = marks for Q1 + marks for Q2.
 
@@ -200,7 +198,7 @@ Each question can end up C, W or U, so there are $`3 \times 3 = 9`$ outcomes:
 
 **Step 2: collect the range.** $`R_X = \{-4, -3, -2, -1, 0, 2\}`$. A score of 1 is impossible: each question gives +1, −1 or −2, and no two of these add to 1 (with a 0-mark option, +1 and 0 would; see P6).
 
-**Step 3: assign probabilities.** The board first names one probability per value, with the score as the subscript: $`P(X) = \{p_{-4}, p_{-3}, p_{-2}, p_{-1}, p_0, p_2\}`$. It then gives their values, $`P(X) = \{\tfrac19, \tfrac29, \tfrac19, \tfrac29, \tfrac29, \tfrac19\}`$. This silently **assumes all 9 outcomes are equally likely** (each $`\tfrac19`$), as if a student picks C, W or U for each question at random with equal chance. Under that assumption, count the outcomes for each score:
+**Step 3: assign probabilities.** First name one probability per value, with the score as the subscript: $`P(X) = \{p_{-4}, p_{-3}, p_{-2}, p_{-1}, p_0, p_2\}`$. Then give their values, $`P(X) = \{\tfrac19, \tfrac29, \tfrac19, \tfrac29, \tfrac29, \tfrac19\}`$. This **assumes all 9 outcomes are equally likely** (each $`\tfrac19`$), as if a student picks C, W or U for each question at random with equal chance. Under that assumption, count the outcomes for each score:
 
 | Score $`x`$ | Outcomes | Count | $`P(X = x)`$ |
 |:-:|---|:-:|:-:|
@@ -219,21 +217,19 @@ Total: $`\tfrac{1+2+1+2+2+1}{9} = 1`$ ✓.
 
 ## 7. Ex 5 and Ex 6: Counting Cars, Waiting for Class 🟢
 
-**Ex 5 (board, p. 25).** Stand at a traffic signal and count the vehicles crossing. $`R_X = \{0, 1, 2, \dots\}`$.
+**Ex 5.** Stand at a traffic signal and count the vehicles crossing. $`R_X = \{0, 1, 2, \dots\}`$.
 
 There is no largest possible count, so the range is **infinite**, but you can still **list** it: first value 0, second 1, third 2, and so on. A set you can list in this way (even if the list never ends) is called **countably infinite**.
 
-**Ex 6 (board, p. 25).** The class is supposed to start at 9:00 am. $`X`$ is how long the instructor waits before starting. $`R_X = (0, T)`$, where $`T`$ is the longest possible wait.
+**Ex 6.** A class is supposed to start at 9:00 am. $`X`$ is how long the instructor waits before starting. $`R_X = (0, T)`$, where $`T`$ is the longest possible wait.
 
-Now the range is an **interval** of the real line: between any two possible waits (say 1.2 min and 1.3 min) there are infinitely many others (1.25, 1.251, …). You cannot list them all, even in a never-ending list. The board calls this an **uncountably infinite set**, a **continuum**.
+Now the range is an **interval** of the real line: between any two possible waits (say 1.2 min and 1.3 min) there are infinitely many others (1.25, 1.251, …). You cannot list them all, even in a never-ending list. This is called an **uncountably infinite set**, a **continuum**.
 
 > 💡 **The test:** can you write the possible values as a list "1st, 2nd, 3rd, …"? Counts (0, 1, 2, …) yes. Times, lengths, weights, temperatures: no.
 
 ---
 
 ## 8. Discrete vs Continuous Random Variables 🟢
-
-**Board, p. 26.**
 
 * If $`X`$ takes values from a **finite** set or a **countably infinite** set, $`X`$ is a **discrete random variable (DRV)**. Ex 1–5 are all discrete.
 * If $`X`$ takes values from an **interval / continuum**, $`X`$ is a **continuous random variable (CRV)**. Ex 6 is continuous.
@@ -252,11 +248,11 @@ Now the range is an **interval** of the real line: between any two possible wait
 
 ## 9. The Probability Mass Function (PMF) 🟢
 
-**Board, pp. 27–28.** "How do we characterise a discrete random variable?" Answer: by listing, for each value it can take, how likely that value is.
+"How do we characterise a discrete random variable?" Answer: by listing, for each value it can take, how likely that value is.
 
 **Intuition.** Picture 1 kg of sand (the total probability, 1). A PMF says how to pile it at a few points on the number line: so much on 0, so much on 1, and so on. "Mass" is literal: the probability is concentrated at points, like weights on a rod.
 
-**Definition (boxed on the board).**
+**Definition.**
 
 ```math
 \boxed{P(X = x_k) = p_X(x_k) = p_k}, \qquad 0 \le p_k \le 1.
@@ -268,15 +264,15 @@ Now the range is an **interval** of the real line: between any two possible wait
 
 "The probability of $`X`$ taking a value $`x_k`$ from its range is $`p_k`$."
 
-**Board example (p. 27).** One coin toss, $`X`$ = number of heads, $`R_X = \{0, 1\}`$:
+**Example.** One coin toss, $`X`$ = number of heads, $`R_X = \{0, 1\}`$:
 
 ```math
 P(X = 0) = p_0 = 1 - p_1, \qquad P(X = 1) = p_1, \qquad p_0 + p_1 = 1.
 ```
 
-The coin need not be fair: all the board says is that the two probabilities add to 1.
+The coin need not be fair: all we need is that the two probabilities add to 1.
 
-**The three properties (p. 28).** A PMF is "the exact probability model for a discrete random variable", and it must satisfy:
+**The three properties.** A PMF is "the exact probability model for a discrete random variable", and it must satisfy:
 
 1. $`0 \le p_k \le 1`$ for every $`k`$: a probability is never negative (axiom 1) and never more than 1 (a consequence of the axioms; [Note 12](12-Probability-Foundations-Sample-Spaces-Axioms.md#12-consequences-of-the-axioms-with-proofs-)).
 2. $`\sum_k p_k = 1`$: the values in $`R_X`$ cover every outcome exactly once, so their probabilities add to $`P(\Omega) = 1`$.
@@ -296,7 +292,7 @@ So a random guesser ends up below zero two times in three.
 
 ## 10. Visualising a PMF: the Stem Plot 🟢
 
-**Board, p. 28.** The MCQ PMF drawn as vertical arrows ("stems") at each value, with height equal to the probability, and a dot on the axis at $`x = 1`$ to show that score 1 has probability 0.
+Draw the MCQ PMF as vertical arrows ("stems") at each value, with height equal to the probability, and and put a dot on the axis at $`x = 1`$ to show that score 1 has probability 0.
 
 ![Stem plot of the MCQ score PMF](images/14_mcq_pmf.png)
 
@@ -306,19 +302,19 @@ So a random guesser ends up below zero two times in three.
 
 ## 11. Mean and Variance of a Discrete RV 🔴
 
-The board uses the word "average" for the Poisson parameter (p. 32) without defining it. Here is the definition, because the named distributions in §12–17 are usually described by their mean.
+The Poisson parameter is often described as an "average", so we define it here, because the named distributions in §12–17 are usually described by their mean.
 
 **Intuition.** If you repeated the experiment many times and averaged the values of $`X`$, what would you get? Each value $`x`$ turns up a fraction $`p_X(x)`$ of the time, so the long-run average is the probability-weighted sum. It is the **balance point** of the sand piles of §9.
 
 **Definitions.**
 
 ```math
-E[X] = \mu = \sum_{x \in R_X} x\, p_X(x), \qquad \operatorname{Var}(X) = \sigma^2 = \sum_{x} (x - \mu)^2 p_X(x) = E[X^2] - \mu^2.
+E[X] = \mu = \sum_{x \in R_X} x\, p_X(x), \qquad \text{Var}(X) = \sigma^2 = \sum_{x} (x - \mu)^2 p_X(x) = E[X^2] - \mu^2.
 ```
 
 * $`E[X]`$, "the expected value of $`X`$", also written $`\mu`$ (mu): the mean.
-* $`\operatorname{Var}(X)`$, written $`\sigma^2`$ (sigma squared): the average squared distance from the mean. It measures spread.
-* $`\sigma = \sqrt{\operatorname{Var}(X)}`$: the standard deviation, in the same units as $`X`$.
+* $`\text{Var}(X)`$, written $`\sigma^2`$ (sigma squared): the average squared distance from the mean. It measures spread.
+* $`\sigma = \sqrt{\text{Var}(X)}`$: the standard deviation, in the same units as $`X`$.
 
 **Worked example: the MCQ score.**
 
@@ -327,7 +323,7 @@ E[X] = \tfrac{(-4)(1) + (-3)(2) + (-2)(1) + (-1)(2) + 0(2) + 2(1)}{9} = \tfrac{-
 ```
 
 ```math
-E[X^2] = \tfrac{16(1) + 9(2) + 4(1) + 1(2) + 0(2) + 4(1)}{9} = \tfrac{44}{9}, \qquad \operatorname{Var}(X) = \tfrac{44}{9} - \tfrac{16}{9} = \tfrac{28}{9} \approx 3.11.
+E[X^2] = \tfrac{16(1) + 9(2) + 4(1) + 1(2) + 0(2) + 4(1)}{9} = \tfrac{44}{9}, \qquad \text{Var}(X) = \tfrac{44}{9} - \tfrac{16}{9} = \tfrac{28}{9} \approx 3.11.
 ```
 
 A random guesser averages −1.33 marks over the two questions. The harsh −2 for leaving a question blank is what drags the average down: with 0 marks for blanks the same random student averages exactly 0 (P6).
@@ -338,7 +334,7 @@ A random guesser averages −1.33 marks over the two questions. The harsh −2 f
 
 ## 12. Bernoulli 🟢
 
-**Board, p. 29.** $`X \sim \text{Bernoulli}(p)`$ (read "$`X`$ is distributed as Bernoulli with parameter $`p`$").
+$`X \sim \text{Bernoulli}(p)`$ (read "$`X`$ is distributed as Bernoulli with parameter $`p`$").
 
 **Intuition.** One try at something that either works or doesn't. Any experiment with **only 2 outcomes**: H/T, success/failure, 1/0, yes/no, true/false, odd/even. Label one of them "success" and let $`X`$ count successes in a **single** trial, so $`X`$ is 1 or 0. $`p`$ is the probability of success.
 
@@ -361,7 +357,7 @@ The Apple-prize indicator on the wheel (§2) is Bernoulli(3/4). The coin of Ex 1
 
 ## 13. Binomial 🟡
 
-**Board, p. 30.** $`X \sim \text{Bin}(n, p)`$: the number of successes in $`n`$ **independent and identically distributed (i.i.d.)** Bernoulli trials, with $`P(S) = p`$, $`P(F) = 1 - p`$.
+$`X \sim \text{Bin}(n, p)`$: the number of successes in $`n`$ **independent and identically distributed (i.i.d.)** Bernoulli trials, with $`P(S) = p`$, $`P(F) = 1 - p`$.
 
 * **Independent:** the result of one trial doesn't change the chances of any other ([Note 13](13-Conditional-Probability-Independence-Bayes.md#8-independent-events-)).
 * **Identically distributed:** every trial has the same success probability $`p`$.
@@ -370,7 +366,7 @@ The Apple-prize indicator on the wheel (§2) is Bernoulli(3/4). The coin of Ex 1
 P(X = k) = \begin{cases} \binom{n}{k} p^k (1-p)^{n-k} & k = 0, 1, \dots, n \\ 0 & \text{otherwise} \end{cases}
 ```
 
-$`\binom{n}{k}`$ (the board writes $`{}^nC_k`$), "n choose k", $`= \frac{n!}{k!(n-k)!}`$: the number of ways to choose which $`k`$ of the $`n`$ trials are the successes.
+$`\binom{n}{k}`$ (also written $`{}^nC_k`$), "n choose k", $`= \frac{n!}{k!(n-k)!}`$: the number of ways to choose which $`k`$ of the $`n`$ trials are the successes.
 
 **Where the formula comes from (🔴, three pieces).** Take $`n = 3`$, $`k = 2`$:
 
@@ -397,15 +393,15 @@ Probability of 5 or more right (pass mark): $`\sum_{k=5}^{10}\binom{10}{k}0.25^k
 
 The mean $`np`$ is common sense: 10 tries at 30% gives 3 successes on average.
 
-![The five named distributions on the board, with illustrative parameters: Bernoulli(0.3), Binomial(10, 0.3), Geometric(0.3), equally likely on 1–6, Poisson(3)](images/14_named_distributions.png)
+![The five named distributions, with illustrative parameters: Bernoulli(0.3), Binomial(10, 0.3), Geometric(0.3), equally likely on 1–6, Poisson(3)](images/14_named_distributions.png)
 
-*The five named distributions on the board, drawn as stem plots with illustrative parameters: Bernoulli(0.3), Binomial(10, 0.3), Geometric(0.3), equally likely with N = 6, Poisson(3).*
+*The five named distributions, drawn as stem plots with illustrative parameters: Bernoulli(0.3), Binomial(10, 0.3), Geometric(0.3), equally likely with N = 6, Poisson(3).*
 
 ---
 
 ## 14. Sampling With and Without Replacement 🔴
 
-**Board, p. 30:** "Sampling with replacement = independent & identically distributed."
+**Key fact.** "Sampling with replacement = independent & identically distributed."
 
 **Meaning.** Draw balls from a bag. **With replacement**, you put each ball back before the next draw: the bag is the same every time, so every draw has the same $`p`$ (identical) and no draw affects another (independent). That is exactly the Binomial set-up. **Without replacement**, each draw changes what's left in the bag, so the draws are neither independent nor identical, and the Binomial formula no longer applies exactly.
 
@@ -422,7 +418,7 @@ In ML, "sampling with replacement" is the **bootstrap**: random forests train ea
 
 ## 15. Geometric 🟡
 
-**Board, p. 31.** Geometric($`p`$): "models the first success in the $`k`$-th Bernoulli trial. Once you get the first success, stop playing."
+Geometric($`p`$): "models the first success in the $`k`$-th Bernoulli trial. Once you get the first success, stop playing."
 
 **Intuition.** Keep rolling a die until you get a six. $`X`$ = the number of the roll on which the first six appears. You might get it immediately ($`X = 1`$) or wait a long time.
 
@@ -454,13 +450,13 @@ Mean $`1/p`$: a 1-in-6 event takes 6 tries on average.
 
 **🔴 Memoryless.** If you have already failed 2 times, the chance you need more than 3 *further* tries is the same as at the start: $`P(X > 5 \mid X > 2) = P(X > 3) = 0.5787`$. The die doesn't remember your bad luck. (This is why "I'm due a six" is a fallacy.)
 
-> ⚠️ **Two conventions.** Some books define the Geometric as the number of **failures before** the first success (range 0, 1, 2, …, PMF $`(1-p)^k p`$). The board counts **trials up to and including** the first success (range 1, 2, …). SciPy's `stats.geom` uses the board's convention.
+> ⚠️ **Two conventions.** Some books define the Geometric as the number of **failures before** the first success (range 0, 1, 2, …, PMF $`(1-p)^k p`$). This note counts **trials up to and including** the first success (range 1, 2, …). SciPy's `stats.geom` uses this convention.
 
 ---
 
 ## 16. Equally Likely (Discrete Uniform) 🟢
 
-**Board, p. 31.** "Probability of every outcome is the same as the probability of every other outcome."
+"Probability of every outcome is the same as the probability of every other outcome."
 
 ```math
 R_X = \{x_1, x_2, \dots, x_N\}, \qquad P(X = x_i) = \frac1N \quad \text{for all } i = 1, \dots, N.
@@ -476,7 +472,7 @@ This is the model behind "favourable ÷ total" from [Note 12](12-Probability-Fou
 
 ## 17. Poisson 🟡
 
-**Board, p. 32.** "Model the number of arrivals in a given interval. The arrivals must be independent of each other."
+"Model the number of arrivals in a given interval. The arrivals must be independent of each other."
 
 ```math
 P(X = r) = e^{-\lambda}\frac{\lambda^r}{r!}, \qquad r = 0, 1, 2, \dots
@@ -485,7 +481,7 @@ P(X = r) = e^{-\lambda}\frac{\lambda^r}{r!}, \qquad r = 0, 1, 2, \dots
 * $`r`$: the number of arrivals in the given time interval.
 * $`e \approx 2.71828`$: the base of natural logarithms.
 * $`r!`$ ("r factorial") $`= 1\times2\times\cdots\times r`$, with $`0! = 1`$.
-* $`\lambda`$ (lambda): the board labels it "average arrival rate". **Precisely, $`\lambda`$ is the average number of arrivals in the interval you are counting over.** If arrivals come at an average rate of $`c`$ per unit time and the interval has length $`t`$, then $`\lambda = c\,t`$ (§24).
+* $`\lambda`$ (lambda): it is often called the "average arrival rate". **Precisely, $`\lambda`$ is the average number of arrivals in the interval you are counting over.** If arrivals come at an average rate of $`c`$ per unit time and the interval has length $`t`$, then $`\lambda = c\,t`$.
 
 This is the **Poisson random variable**, named after Siméon Denis Poisson. It is Ex 5 (vehicles at a signal) made precise.
 
@@ -561,7 +557,7 @@ flowchart TD
 
 ## 20. Bridge to Continuous Random Variables 🟢
 
-The lecture continues (p. 33) with continuous random variables like Ex 6. There is a catch: in an interval like (1, 2) there are uncountably many values, so if each had positive probability the total would be infinite. Instead **every single exact value has probability 0**: the board's example is $`P(X = 1.2973125) = 0`$, so there is **no PMF**. A continuous variable gets probability from **intervals** instead, via a **probability density function (PDF)**: area under a curve rather than height of a stem. That is [Note 15](15-Continuous-Random-Variables-PDF-CDF.md#3-why-a-continuous-rv-has-no-pmf-).
+Continuous random variables like Ex 6 are next. There is a catch: in an interval like (1, 2) there are uncountably many values, so if each had positive probability the total would be infinite. Instead **every single exact value has probability 0**: for example $`P(X = 1.2973125) = 0`$, so there is **no PMF**. A continuous variable gets probability from **intervals** instead, via a **probability density function (PDF)**: area under a curve rather than height of a stem. That is [Note 15](15-Continuous-Random-Variables-PDF-CDF.md#3-why-a-continuous-rv-has-no-pmf-).
 
 ---
 
@@ -643,7 +639,7 @@ Part 4 simulates 100,000 rounds of three tosses: the observed fractions (0.127, 
 
 ---
 
-## 23. 🎓 Professor Emphasised
+## 23. 🎓 Key Points to Remember
 
 1. A random variable **associates a number (a reward) with each outcome** of a random experiment: $`X:\Omega\to\mathbb{R}`$, a **function**.
 2. **Range** $`R_X`$ = the set of values $`X`$ can take.
@@ -655,19 +651,7 @@ Part 4 simulates 100,000 rounds of three tosses: the observed fractions (0.127, 
 
 ---
 
-## 24. ✏️ Clarifications to the Board
-
-| Page | Written | Correct reading |
-|:-:|:--|:--|
-| 24 | $`\Omega = \{CC, CW, CU, WC, \mathbf{WH}, WU, \dots\}`$ | **WW** (wrong on both); the table on the same page uses W, W |
-| 24 | $`P(X) = \{\tfrac19, \tfrac29, \tfrac19, \tfrac29, \tfrac29, \tfrac19\}`$ | ✓ Correct **if all 9 outcomes are equally likely**, which the board doesn't state. For a real student the probabilities differ (§6, P21) |
-| 32 | $`\lambda`$: "average arrival rate" | $`\lambda`$ is the average **number** of arrivals **in the given interval** (rate × interval length). It equals the rate only when the interval is one time unit. 4 per minute counted over 30 s gives $`\lambda = 2`$, not 4 (§17) |
-
-Everything else on pp. 21–32 checks out: the 1/8, 3/8, 3/8, 1/8 of Ex 2, the MCQ scores and range, the stem heights, the ranges of Ex 5 and Ex 6, the remark that sampling with replacement gives i.i.d. draws, and all five PMF formulas.
-
----
-
-## 25. ⚠️ Common Confusions
+## 24. ⚠️ Common Confusions
 
 | Confusion | Clarification |
 |---|---|
@@ -685,7 +669,7 @@ Everything else on pp. 21–32 checks out: the 1/8, 3/8, 3/8, 1/8 of Ex 2, the M
 
 ---
 
-## 26. 📝 Practice Problems
+## 25. 📝 Practice Problems
 
 Difficulty: 🟢 basic · 🟡 exam-standard · 🔴 challenging / beyond syllabus. Every answer was checked in Python.
 
@@ -718,7 +702,7 @@ $`c(1+2+3+4) = 1 \Rightarrow c = \tfrac1{10}`$. $`P(X\ge3) = 0.3 + 0.4 = 0.7`$.
 </details>
 
 <details>
-<summary><b>P5.</b> 🟢 In the board's MCQ example, find P(X ≥ 0) and P(X < 0).</summary>
+<summary><b>P5.</b> 🟢 In the MCQ example of §6, find P(X ≥ 0) and P(X < 0).</summary>
 
 $`P(X \ge 0) = p_0 + p_2 = \tfrac29 + \tfrac19 = \tfrac13`$. $`P(X < 0) = 1 - \tfrac13 = \tfrac23`$.
 
@@ -760,7 +744,7 @@ $`P(X = 0) = 0.98^{20} = 0.6676`$. $`P(X\ge1) = 1 - 0.6676 = 0.3324`$. ("At leas
 </details>
 
 <details>
-<summary><b>P10.</b> 🟡 Show that Bin(3, ½) gives the PMF of the board's Ex 2.</summary>
+<summary><b>P10.</b> 🟡 Show that Bin(3, ½) gives the PMF of Ex 2 (three tosses).</summary>
 
 $`P(X = k) = \binom3k(\tfrac12)^k(\tfrac12)^{3-k} = \binom3k\tfrac18`$. With $`\binom30, \binom31, \binom32, \binom33 = 1, 3, 3, 1`$: $`\tfrac18, \tfrac38, \tfrac38, \tfrac18`$. ✓
 
@@ -852,13 +836,13 @@ Multiply per-question probabilities (independence) and add outcomes with the sam
 | 0 | CW, WC: 2(0.6)(0.3) | 0.36 |
 | 2 | CC: 0.6² | 0.36 |
 
-Sum = 1 ✓. Mean $`= -0.04 - 0.18 - 0.18 - 0.12 + 0 + 0.72 = 0.2`$. Same random variable as the board, different PMF.
+Sum = 1 ✓. Mean $`= -0.04 - 0.18 - 0.18 - 0.12 + 0 + 0.72 = 0.2`$. Same random variable as in §6, different PMF.
 
 </details>
 
 ---
 
-## 27. 🧾 Cheat Sheet
+## 26. 🧾 Cheat Sheet
 
 * **Random variable:** $`X:\Omega\to\mathbb{R}`$, a function. **Range** $`R_X`$: values it can take.
 * **Discrete:** finite or countably infinite range → **PMF**. **Continuous:** interval → **PDF** ([Note 15](15-Continuous-Random-Variables-PDF-CDF.md)).
@@ -888,15 +872,25 @@ stats.binom(10, 0.25).sf(4)       # P(X >= 5) = 0.0781
 
 ---
 
-## 28. 📚 Go Deeper: Curated Links
+## 27. 📚 Go Deeper: Curated Links
 
-* Bertsekas & Tsitsiklis, *Introduction to Probability*, 2nd ed., ch. 2 (Discrete Random Variables): the board's main reference (Tsitsiklis, p. 20).
-* Yates & Goodman, *Probability and Stochastic Processes: A Friendly Introduction for Electrical and Computer Engineers*, 3rd ed., ch. 3 (Discrete Random Variables): the board's second reference.
+* Bertsekas & Tsitsiklis, *Introduction to Probability*, 2nd ed., ch. 2 (Discrete Random Variables): one of the course's main references.
+* Yates & Goodman, *Probability and Stochastic Processes: A Friendly Introduction for Electrical and Computer Engineers*, 3rd ed., ch. 3 (Discrete Random Variables): the course's second reference.
 * MIT OCW 6.041, [*Probabilistic Systems Analysis and Applied Probability*](https://ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/) (Tsitsiklis's lectures; lectures 5–6 cover discrete random variables and PMFs).
 * [Seeing Theory](https://seeing-theory.brown.edu/) (Brown University): interactive visual introduction; see "Probability Distributions".
 * [3Blue1Brown: Binomial distributions | Probabilities of probabilities, part 1](https://www.3blue1brown.com/lessons/binomial-distributions): a visual introduction to the Binomial distribution (set-up for the Beta distribution).
 * Blitzstein & Hwang, *Introduction to Probability* (free PDF at [probabilitybook.net](https://probabilitybook.net)), ch. 3–4: random variables, the named distributions, expectation.
 * [SciPy `scipy.stats`](https://docs.scipy.org/doc/scipy/reference/stats.html) reference, e.g. [`scipy.stats.geom`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.geom.html) for the Geometric convention.
+
+---
+
+## Appendix: Errors in the Class Notes
+
+Page numbers refer to the handwritten probability notes (typed in [00b · Transcription](00b-Probability-Handwritten-Notes-Transcribed.md)). Everything else on pp. 21-32 checks out, including the 1/8, 3/8, 3/8, 1/8 of the three-toss example, the MCQ scores and range, the stem heights, the ranges of Ex 5 and Ex 6, and all five PMF formulas.
+
+- **p. 24:** $`\Omega = \{CC, CW, CU, WC, \mathbf{WH}, WU, \dots\}`$. The fifth outcome should be **WW** (wrong on both); the table on the same page uses W, W (§6).
+- **p. 24:** $`P(X) = \{\tfrac19, \tfrac29, \tfrac19, \tfrac29, \tfrac29, \tfrac19\}`$ is correct only if all 9 outcomes are equally likely, which is not stated. For a real student the probabilities differ (§6, P21).
+- **p. 32:** $`\lambda`$ is called the "average arrival rate". It is the average **number** of arrivals **in the given interval** (rate × interval length), equal to the rate only when the interval is one time unit: 4 per minute counted over 30 s gives $`\lambda = 2`$, not 4 (§17).
 
 ---
 ⬅️ [13 · Conditional Probability, Independence & Bayes' Theorem](13-Conditional-Probability-Independence-Bayes.md) · [Index](README.md) · [15 · Continuous Random Variables: PDF, CDF, Uniform, Exponential & Normal](15-Continuous-Random-Variables-PDF-CDF.md) ➡️

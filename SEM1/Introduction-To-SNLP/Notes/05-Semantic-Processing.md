@@ -2,15 +2,13 @@
 
 > **Course:** Introduction to Speech & Natural Language Processing · Dr. Krishnendu Ghosh · IIIT Dharwad
 >
-> **Deck:** `Lecture 5.pdf`, *Semantic Processing in NLP* (40 slides). **Slide numbers in this note are PDF page numbers** (one slide per page; the deck has no printed slide numbers). The deck has no hyperlinks, either as link annotations or as printed URLs.
->
-> **Status:** Based on the slides (no class transcript for this lecture). Sections 2–22 follow the deck in order, except that WordNet (slides 15–16, §10) comes just before slides 13–14 (§11) so that it is defined before similarity is discussed. Sections 13 and 23 cover what the deck needs but does not explain (Wu-Palmer, Leacock-Chodorow, Jiang-Conrath, word sense disambiguation) and are marked 🔴.
+> **Topic:** word senses, sense relations, WordNet, thesaurus-based and distributional word similarity.
 >
 > **Notebook:** [`code/05_semantic_deep_dive.ipynb`](code/05_semantic_deep_dive.ipynb), Parts A–M. Every number in this note is printed by a cell there (NLTK 3.10, WordNet 3.0, Brown corpus). **Figures:** [`code/figures_05.py`](code/figures_05.py).
 >
 > **Builds on:** Note 01 §10 (the semantic layer, first-order logic, a first look at WordNet and the Lesk algorithm). This note goes much deeper into **word meaning** and how to **measure** it.
 >
-> **Difficulty tags:** 🟢 core / on the slides · 🟡 needs practice / exam-standard · 🔴 beyond the slides
+> **Difficulty tags:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 
 ---
 
@@ -38,23 +36,24 @@
 20. [The Term-Context Matrix](#20-the-term-context-matrix-)
 21. [Weighting: tf-idf and PPMI](#21-weighting-tf-idf-and-ppmi-)
 22. [Cosine Similarity](#22-cosine-similarity-)
-23. [Beyond the Slides: Word Sense Disambiguation](#23-beyond-the-slides-word-sense-disambiguation-)
+23. [Word Sense Disambiguation](#23-word-sense-disambiguation-)
 24. [Thesaurus vs Distributional Methods in One Table](#24-thesaurus-vs-distributional-methods-in-one-table-)
-25. [Slide Corrections](#25--slide-corrections)
-26. [Real-World Case Studies](#26-real-world-case-studies-)
-27. [Common Confusions](#27-️-common-confusions)
-28. [Exam / Interview Questions](#28--exam--interview-questions)
-29. [Practice Problems](#29--practice-problems)
-30. [Cheat Sheet](#30--cheat-sheet)
-31. [Go Deeper: Curated Links](#31--go-deeper-curated-links)
+25. [Real-World Case Studies](#25-real-world-case-studies-)
+26. [Common Confusions](#26-️-common-confusions)
+27. [Exam / Interview Questions](#27--exam--interview-questions)
+28. [Practice Problems](#28--practice-problems)
+29. [Cheat Sheet](#29--cheat-sheet)
+30. [Go Deeper: Curated Links](#30--go-deeper-curated-links)
+
+Appendix: [Errors in the Class Slides](#appendix-errors-in-the-class-slides)
 
 ---
 
 ## 1. Big Picture
 
-Notes 02–04 dealt with the **form** of language: how words are spelled and split (lexical processing), how far apart two spellings are (edit distance), and how words group into phrases (parsing). This lecture turns to **meaning**. Its focus is **lexical semantics**: the meaning of single words and how word meanings relate to each other.
+Notes 02–04 dealt with the **form** of language: how words are spelled and split (lexical processing), how far apart two spellings are (edit distance), and how words group into phrases (parsing). This note turns to **meaning**. Its focus is **lexical semantics**: the meaning of single words and how word meanings relate to each other.
 
-The lecture answers three questions:
+The note answers three questions:
 
 1. **How many meanings can one word have, and how are they related?** A word like *bank* can mean a money institution or the side of a river. Words also relate to other words: *car* and *automobile* mean the same, *hot* and *cold* are opposites, *car* is a kind of *vehicle*.
 2. **Where are these meanings written down?** In a hand-built dictionary-like network called **WordNet**.
@@ -62,32 +61,30 @@ The lecture answers three questions:
 
 ```mermaid
 flowchart TD
-    A["A word, e.g. bank"] --> B["Senses<br/>(slides 2-6)"]
+    A["A word, e.g. bank"] --> B["Senses"]
     B --> B1["Homonymy: unrelated senses"]
     B --> B2["Polysemy: related senses"]
     B --> B3["Metonymy: systematic polysemy"]
-    A --> C["Relations between senses<br/>(slides 7-12)"]
+    A --> C["Relations between senses"]
     C --> C1["Synonyms, antonyms"]
     C --> C2["Hypernyms / hyponyms, instances"]
-    C --> D["WordNet: a network of senses<br/>(slides 15-16)"]
-    D --> E["Thesaurus-based similarity<br/>(slides 17-25)"]
+    C --> D["WordNet: a network of senses"]
+    D --> E["Thesaurus-based similarity"]
     E --> E1["Path length"]
     E --> E2["Information content: Resnik, Lin"]
-    A --> F["Distributional similarity<br/>(slides 27-38)"]
+    A --> F["Distributional similarity"]
     F --> F1["Term-document matrix, tf-idf"]
     F --> F2["Term-context matrix, PPMI"]
     F --> F3["Cosine similarity"]
-    E --> G["Evaluation (slides 26, 39)"]
+    E --> G["Evaluation"]
     F --> G
 ```
 
-> 💡 **The single most important idea:** meaning can be measured in two very different ways. A **thesaurus** (WordNet) says two words are similar if a human put them close together in a family tree of concepts. The **distributional hypothesis** says two words are similar if they keep the same company in text. Everything in this lecture is one of these two ideas.
+> 💡 **The single most important idea:** meaning can be measured in two very different ways. A **thesaurus** (WordNet) says two words are similar if a human put them close together in a family tree of concepts. The **distributional hypothesis** says two words are similar if they keep the same company in text. Everything in this note is one of these two ideas.
 
 ---
 
 ## 2. Words, Lemmas and Senses 🟢
-
-**Slide 1** is the title slide. **Slide 2** introduces the basic vocabulary.
 
 **Intuition.** Open a printed dictionary at *bank*. You see one headword with a numbered list under it: 1. a financial institution; 2. the land along a river; and so on. The headword is the **lemma**; each numbered meaning is a **sense**.
 
@@ -95,11 +92,11 @@ flowchart TD
 
 - A **wordform** is a word exactly as it appears in text: *banks*, *banked*, *banking*.
 - A **lemma** is the dictionary form that all those wordforms share: *bank*. (Lemmatization, Note 02, maps wordforms to lemmas.)
-- A **sense** (or **word sense**) is, in the slide's words, "a discrete representation of an aspect of a word's meaning". *Discrete* means the senses are separate, countable items (sense 1, sense 2, …), not a smooth blend.
+- A **sense** (or **word sense**) is "a discrete representation of an aspect of a word's meaning". *Discrete* means the senses are separate, countable items (sense 1, sense 2, …), not a smooth blend.
 
-**The slide's example.** One lemma, two senses:
+**Example.** One lemma, two senses:
 
-| Sense | Sentence on slide 2 | Meaning |
+| Sense | Example sentence | Meaning |
 |---|---|---|
 | 1 | "…a **bank** can hold the investments in a custodial account…" | financial institution |
 | 2 | "…as agriculture burgeons on the east **bank** the river will shrink even more" | sloping land beside a river |
@@ -114,27 +111,25 @@ flowchart TD
 
 ## 3. Homonymy: Homographs and Homophones 🟢
 
-**Slide 3.**
-
 **Intuition.** Two different words happen to look or sound the same, like two strangers who share a name. The river *bank* and the money *bank* are not related in meaning; they only share a spelling.
 
-**Definition.** **Homonyms** are words that share a **form** (spelling or sound) but have **unrelated, distinct meanings**. The slide's examples:
+**Definition.** **Homonyms** are words that share a **form** (spelling or sound) but have **unrelated, distinct meanings**. Examples:
 
 - bank₁: financial institution, bank₂: sloping land
 - bat₁: club for hitting a ball, bat₂: nocturnal flying mammal (*nocturnal* = active at night)
 
 The subscripts 1 and 2 are a convention for "different lexemes that happen to share a form". A **lexeme** is a pairing of one form with one meaning; bank₁ and bank₂ are two lexemes.
 
-The slide then names two kinds of homonym, depending on *which* form is shared:
+There are two kinds of homonym, depending on *which* form is shared:
 
-| Kind | What is shared | Slide examples | Note |
+| Kind | What is shared | Examples | Note |
 |---|---|---|---|
 | **Homograph** (*graph* = writing) | spelling | bank/bank, bat/bat | Same letters. May or may not sound the same. |
 | **Homophone** (*phone* = sound) | pronunciation | write/right, piece/peace | Same sound, different spelling. |
 
-Most homonyms in the slide's first list (bank/bank, bat/bat) are **both**: same spelling *and* same sound. Two edge cases are worth knowing (🟡):
+Most homonyms in the first list above (bank/bank, bat/bat) are **both**: same spelling *and* same sound. Two edge cases are worth knowing (🟡):
 
-- **Same spelling, different sound:** *bass* (the fish, said like "mass") vs *bass* (the low musical range, said like "base"). These are homographs but **not** homophones. Such pairs are often called **heteronyms**. Slide 4 uses *bass* for exactly this reason.
+- **Same spelling, different sound:** *bass* (the fish, said like "mass") vs *bass* (the low musical range, said like "base"). These are homographs but **not** homophones. Such pairs are often called **heteronyms**. §4 uses *bass* for exactly this reason.
 - **Same sound, different spelling:** write/right, piece/peace, *their/there*. Homophones but not homographs.
 
 ```mermaid
@@ -156,38 +151,36 @@ flowchart LR
 | lead (metal, "led") / lead (to guide, "leed") | yes | no | yes | homograph only (heteronym) |
 | bank (money) / bank (building of a bank) | yes | yes | **no**, related | not homonymy: polysemy (§5) |
 
-**Where it is used.** Speech recognition must choose between homophones (*write* vs *right*) from context; text-to-speech must choose between heteronyms (*bass*, *lead*, *read*); search must not mix up homographs. Slide 4 gives these examples.
+**Where it is used.** Speech recognition must choose between homophones (*write* vs *right*) from context; text-to-speech must choose between heteronyms (*bass*, *lead*, *read*); search must not mix up homographs.
 
 ---
 
 ## 4. Why Homonymy Hurts NLP Systems 🟢
 
-**Slide 4** lists three applications where homonyms cause errors.
+Homonyms cause errors in at least three applications.
 
-| Application | Slide example | What goes wrong |
+| Application | Example | What goes wrong |
 |---|---|---|
 | **Information retrieval** (search) | "bat care" | Does the user want care of a cricket bat or care of a pet bat? A search engine that matches the string *bat* returns both. |
 | **Machine translation** | bat → Spanish *murciélago* (animal) or *bate* (baseball bat) | Spanish uses two unrelated words. The translator must pick the sense *before* it can pick the Spanish word. |
 | **Text-to-speech** (TTS) | bass (stringed instrument) vs bass (fish) | Same spelling, different pronunciation. The TTS system must pick the sense to know how to say the word. |
 
-**The general lesson.** Whenever one input form maps to several meanings, and the *output* depends on the meaning, the system needs **word sense disambiguation** (WSD): choosing the correct sense in context. WSD is not on the slides as a topic, but it appears on slide 26 as a use of word similarity. §23 shows two simple WSD methods.
+**The general lesson.** Whenever one input form maps to several meanings, and the *output* depends on the meaning, the system needs **word sense disambiguation** (WSD): choosing the correct sense in context. WSD also appears in §17 as a use of word similarity. §23 shows two simple WSD methods.
 
 ---
 
 ## 5. Polysemy 🟢
 
-**Slide 5.**
-
 **Intuition.** Some words have several meanings that are clearly **connected**. The *bank* you walk into and the *bank* that holds your money are not strangers who share a name; one meaning grew out of the other.
 
-**The slide's example.**
+**Example.**
 
 1. "The **bank** was constructed in 1875 out of local red brick." → sense: "the building belonging to a financial institution".
 2. "I withdrew the money from the **bank**." → sense: "a financial institution".
 
 Are those the same sense? Not quite: you cannot build an institution out of brick, and you do not withdraw money from bricks. But the two senses are obviously **related**. WordNet agrees: it lists the building separately as bank.n.09, "a building in which the business of banking transacted" (notebook Part B).
 
-**Definition.** A **polysemous** word (*poly* = many, *sem* = meaning) has **several related senses**. The slide adds: "Most non-rare words have multiple meanings." Common words are the most polysemous; in WordNet *head* has 33 noun senses, more than any other noun (notebook Part A).
+**Definition.** A **polysemous** word (*poly* = many, *sem* = meaning) has **several related senses**. Most non-rare words have multiple meanings. Common words are the most polysemous; in WordNet *head* has 33 noun senses, more than any other noun (notebook Part A).
 
 **Homonymy vs polysemy: the test.** Ask "is there a sensible link between the meanings?"
 
@@ -204,21 +197,17 @@ In practice the line is fuzzy, and NLP systems such as WordNet simply list all s
 
 ## 6. Metonymy (Systematic Polysemy) 🟢
 
-**Slide 6.**
-
 **Intuition.** Some kinds of polysemy follow a **rule** that applies to a whole class of words. If you know that *school* can mean the institution or the building, you can guess that *university* and *hospital* can do the same, without being told.
 
-**Definition.** **Metonymy** is using the name of one thing to refer to something closely associated with it. When the same association works for a whole class of words, it is called **systematic polysemy** (or **regular polysemy**). The slide treats the two terms as one topic.
+**Definition.** **Metonymy** is using the name of one thing to refer to something closely associated with it. When the same association works for a whole class of words, it is called **systematic polysemy** (or **regular polysemy**).
 
-The slide's three systematic patterns:
+Three common systematic patterns:
 
 | Pattern | Sentence using sense A | Sentence using sense B |
 |---|---|---|
 | **Building ↔ Organization** (school, university, hospital) | "The school burned down" (building) | "The school hired a new teacher" (organization) |
 | **Author ↔ Works of author** | "Jane Austen wrote *Emma*" (the person) | "I love Jane Austen" (her novels) |
 | **Tree ↔ Fruit** | "Plums have beautiful blossoms" (the tree) | "I ate a preserved plum" (the fruit) |
-
-(The building/organization sentences are added here as examples; the slide lists only the words.)
 
 **WordNet check (notebook Part B).** WordNet lists both sides of each pattern as separate senses:
 
@@ -232,17 +221,15 @@ The slide's three systematic patterns:
 
 ## 7. Synonymy 🟢
 
-**Slides 7–9.**
-
-### 7.1 Definition (slide 7)
+### 7.1 Definition
 
 **Intuition.** Two words are synonyms if you can swap one for the other and the sentence still says the same thing: "I bought a new **car**" / "I bought a new **automobile**".
 
-**Definition.** Synonyms are words that have the same meaning in some or all contexts. The slide's examples: filbert/hazelnut, couch/sofa, big/large, automobile/car, vomit/throw up, water/H₂O.
+**Definition.** Synonyms are words that have the same meaning in some or all contexts. Examples: filbert/hazelnut, couch/sofa, big/large, automobile/car, vomit/throw up, water/H₂O.
 
-The slide gives a strict test: two **lexemes** are synonyms *if they can be substituted for each other in all situations*. If so, they have the same **propositional meaning**. The propositional meaning of a sentence is **the facts it claims about the world**, the part that can be true or false. "The car is red" and "The automobile is red" are true in exactly the same situations, so *car* and *automobile* have the same propositional meaning.
+A strict test: two **lexemes** are synonyms *if they can be substituted for each other in all situations*. If so, they have the same **propositional meaning**. The propositional meaning of a sentence is **the facts it claims about the world**, the part that can be true or false. "The car is red" and "The automobile is red" are true in exactly the same situations, so *car* and *automobile* have the same propositional meaning.
 
-**WordNet check (notebook Part C).** In WordNet two words are synonyms (in some sense) when they share a **synset** (§10). Every pair on the slide does:
+**WordNet check (notebook Part C).** In WordNet two words are synonyms (in some sense) when they share a **synset** (§10). Every pair in the list above does:
 
 | Pair | Shared synset(s) |
 |---|---|
@@ -254,11 +241,11 @@ The slide gives a strict test: two **lexemes** are synonyms *if they can be subs
 | water / H₂O | water.n.01 |
 | brave / courageous | brave.a.01 |
 
-### 7.2 Perfect synonymy is rare (slide 8)
+### 7.2 Perfect synonymy is rare
 
 **Intuition.** Even when two words mean the same *facts*, they can feel different. You would say "pass me a glass of **water**" at dinner, not "pass me a glass of **H₂O**".
 
-The slide states that there are **few or no perfect synonyms**. Even if many aspects of meaning are identical, swapping words may not preserve **acceptability**, because words also carry:
+There are **few or no perfect synonyms**. Even if many aspects of meaning are identical, swapping words may not preserve **acceptability**, because words also carry:
 
 | Dimension | Meaning | Example |
 |---|---|---|
@@ -269,9 +256,9 @@ The slide states that there are **few or no perfect synonyms**. Even if many asp
 
 So synonymy is better thought of as a **scale** ("nearly the same meaning") than a yes/no property.
 
-### 7.3 Synonymy is a relation between senses, not words (slide 9)
+### 7.3 Synonymy is a relation between senses, not words
 
-**The slide's example.**
+**Example.**
 
 - "How **big** is that plane?" / "Would I be flying on a **large** or small plane?" → *big* and *large* are interchangeable here.
 - "Miss Nelson became a kind of **big** sister to Benjamin." vs "?Miss Nelson became a kind of **large** sister to Benjamin."
@@ -280,7 +267,7 @@ The **?** in front of a sentence is a linguists' convention: "this sentence is o
 
 **Why the second sentence is odd.** *big* has a sense meaning "older, grown up" (a big sister is an older sister). *large* lacks this sense. So *big* and *large* are synonyms **in one sense** (size), not in every sense.
 
-**WordNet check (notebook Part C).** *big* has 17 synsets and *large* 11, and they share 5. The synset adult.s.01, "(of animals) fully developed", contains *adult, big, full-grown, fully_grown, grown, grownup*, but **not** *large*. This is exactly the slide's point, recorded in data.
+**WordNet check (notebook Part C).** *big* has 17 synsets and *large* 11, and they share 5. The synset adult.s.01, "(of animals) fully developed", contains *adult, big, full-grown, fully_grown, grown, grownup*, but **not** *large*. This is exactly the point above, recorded in data.
 
 > 💡 **Rule:** synonymy, antonymy and hyponymy hold between **senses**, not between whole words. "Is *big* a synonym of *large*?" has the answer "in some senses yes, in others no".
 
@@ -288,13 +275,11 @@ The **?** in front of a sentence is a linguists' convention: "this sentence is o
 
 ## 8. Antonymy 🟢
 
-**Slide 10.**
+**Intuition.** Antonyms are opposites: *hot/cold*, *up/down*. The surprising part is that antonyms are **otherwise very similar**. *Hot* and *cold* are both temperatures, both adjectives, used in the same sentences. They differ in **one** feature of meaning only. That is why, as §18 will show, distributional methods often find antonyms "similar": they keep the same company.
 
-**Intuition.** Antonyms are opposites: *hot/cold*, *up/down*. The surprising part, which the slide stresses, is that antonyms are **otherwise very similar**. *Hot* and *cold* are both temperatures, both adjectives, used in the same sentences. They differ in **one** feature of meaning only. That is why, as §18 will show, distributional methods often find antonyms "similar": they keep the same company.
+**Definition.** Antonyms are senses that are opposites with respect to one feature of meaning. Examples: dark/light, short/long, fast/slow, rise/fall, hot/cold, up/down, in/out.
 
-**Definition.** Antonyms are senses that are opposites with respect to one feature of meaning. Slide examples: dark/light, short/long, fast/slow, rise/fall, hot/cold, up/down, in/out.
-
-The slide distinguishes kinds of antonym:
+There are several kinds of antonym:
 
 | Kind | Meaning | Examples | Test |
 |---|---|---|---|
@@ -302,22 +287,20 @@ The slide distinguishes kinds of antonym:
 | **Opposite ends of a scale** (gradable) | a scale with values in between | *long/short*, *fast/slow*, *hot/cold* | "not hot" ≠ "cold" (it can be warm); "very hot" makes sense |
 | **Reversives** | opposite directions of change or motion | *rise/fall*, *up/down* | one undoes the other |
 
-(*alive/dead* is added as the clearest binary example; the slide's binary/scale bullet lists only long/short and fast/slow, which are scale antonyms.)
-
 **WordNet check (notebook Part D).** WordNet stores antonymy between **lemmas** (a word in one particular sense), not whole synsets. It records dark/light, short/long, fast/slow, hot/cold and up/down. For *rise/fall* it links the **noun** senses (rise.n.01 ↔ fall.n.06), while the verb rise.v.01 has the antonym *fall* via the synset descend.v.01. WordNet records **no** antonym link between *in* and *out*. A hand-built resource is only as complete as its builders made it.
 
 ---
 
 ## 9. Hyponymy, Hypernymy and Instances 🟢
 
-### 9.1 Hyponym and hypernym (slide 11)
+### 9.1 Hyponym and hypernym
 
 **Intuition.** Think of a family tree for things. *Vehicle* is a parent; *car*, *bus* and *bicycle* are its children. Every car **is a** vehicle, but not every vehicle is a car.
 
 **Definition.**
 
 - One sense is a **hyponym** of another if it is **more specific**, denoting a **subclass** of the other (*hypo* = under). *car* is a hyponym of *vehicle*; *mango* is a hyponym of *fruit*.
-- Conversely, the more general sense is a **hypernym** or **superordinate** (*hyper* = over; the slide's mnemonic: "hyper is super"). *vehicle* is a hypernym of *car*; *fruit* is a hypernym of *mango*.
+- Conversely, the more general sense is a **hypernym** or **superordinate** (*hyper* = over; mnemonic: "hyper is super"). *vehicle* is a hypernym of *car*; *fruit* is a hypernym of *mango*.
 
 | Superordinate / hypernym | vehicle | fruit | furniture |
 |---|---|---|---|
@@ -327,7 +310,7 @@ The relation is often called **IS-A**: "a car IS-A vehicle". It is **transitive*
 
 **Test.** "Every X is a Y, but not every Y is an X" ⇒ X is a hyponym of Y. Every mango is a fruit; not every fruit is a mango. ✓
 
-**WordNet check (notebook Part E).** WordNet's real chains are longer than the slide's two-level table:
+**WordNet check (notebook Part E).** WordNet's real chains are longer than a simple two-level table:
 
 - car.n.01 → motor_vehicle.n.01 → self-propelled_vehicle.n.01 → wheeled_vehicle.n.01 → … reaching vehicle.n.01 on one of its two paths (the other goes via container.n.01);
 - chair.n.01 → seat.n.03 → furniture.n.01 (so chair is a hyponym of furniture, two levels down);
@@ -335,7 +318,7 @@ The relation is often called **IS-A**: "a car IS-A vehicle". It is **transitive*
 
 So in WordNet one synset can have **more than one parent**. The hierarchy is not strictly a tree; it is a **directed acyclic graph** (DAG): arrows point upward and never loop.
 
-### 9.2 Classes and instances (slide 12)
+### 9.2 Classes and instances
 
 **Intuition.** *City* is a category; *San Francisco* (or *Hubballi*) is one particular member. "Hubballi is a city" is a different kind of statement from "a city is a municipality".
 
@@ -345,15 +328,13 @@ So in WordNet one synset can have **more than one parent**. The hierarchy is not
 - An **instance** is an individual, usually a **proper noun** naming a unique entity: *San Francisco*.
 - "San Francisco is an **instance** of city"; "city is a **hyponym** of municipality … location …".
 
-**WordNet check (notebook Part E).** san_francisco.n.01 has **no** ordinary hypernyms; it has two **instance hypernyms**: city.n.01 and port_of_entry.n.01. And city.n.01 → municipality.n.01 → … → region.n.03 → location.n.01, as the slide says.
+**WordNet check (notebook Part E).** san_francisco.n.01 has **no** ordinary hypernyms; it has two **instance hypernyms**: city.n.01 and port_of_entry.n.01. And city.n.01 → municipality.n.01 → … → region.n.03 → location.n.01.
 
 **Why it matters.** Similarity measures (§12–16) walk the IS-A links. Knowledge graphs and question answering need the class/instance split: "How many cities are there in Karnataka?" counts instances, while "What is a city?" asks about the class.
 
 ---
 
 ## 10. WordNet 3.0 🟢
-
-**Slides 15–16** are screenshots of the WordNet 3.0 web interface.
 
 **Intuition.** WordNet is a dictionary turned into a network. A normal dictionary lists words alphabetically; WordNet groups words that mean the same thing into a set, writes one definition for the set, and draws arrows between sets (IS-A, opposite-of, part-of).
 
@@ -366,9 +347,9 @@ So in WordNet one synset can have **more than one parent**. The hierarchy is not
 
 **Size (notebook Part A).** WordNet 3.0 in NLTK has 117,798 noun lemmas, 11,529 verb lemmas, 21,479 adjective lemmas and 4,481 adverb lemmas, grouped into 117,659 synsets (82,115 noun, 13,767 verb, 18,156 adjective including satellites, 3,621 adverb).
 
-### 10.1 Slide 15: the senses of *bass*
+### 10.1 The senses of *bass*
 
-The slide shows **8 noun senses and 1 adjective sense**. NLTK returns exactly these 9 synsets (notebook Part A):
+The word *bass* has **8 noun senses and 1 adjective sense** in the WordNet 3.0 web interface. NLTK returns exactly these 9 synsets (notebook Part A):
 
 | NLTK name | Gloss | Group |
 |---|---|---|
@@ -384,13 +365,13 @@ The slide shows **8 noun senses and 1 adjective sense**. NLTK returns exactly th
 
 Notice how fine-grained WordNet is: bass.n.01, bass.n.02 and bass.n.06 are all "low music", differing only slightly. This **fine granularity** is a known difficulty for WSD (§23): even humans disagree about which of such close senses is meant.
 
-### 10.2 Slide 16: the hypernym chain of bass.n.03
+### 10.2 the hypernym chain of bass.n.03
 
-The slide shows WordNet's "inherited hypernym" view for *bass, basso* (the singer), each line one step more general:
+WordNet's "inherited hypernym" view for *bass, basso* (the singer), each line one step more general:
 
 bass → singer → musician → performer → entertainer → person → organism → living thing → whole → object → physical entity → entity
 
-That is 12 synsets, entity at the top. NLTK gives exactly this chain, **plus a second, shorter one** (notebook Part E): person.n.01 also has the hypernym causal_agent.n.01 ("any entity that produces an effect"), which goes straight up to physical_entity.n.01. So bass.n.03 has **two** hypernym paths, of 12 and 9 synsets. The slide shows only the longer one.
+That is 12 synsets, entity at the top. NLTK gives exactly this chain, **plus a second, shorter one** (notebook Part E): person.n.01 also has the hypernym causal_agent.n.01 ("any entity that produces an effect"), which goes straight up to physical_entity.n.01. So bass.n.03 has **two** hypernym paths, of 12 and 9 synsets. The web interface shows only the longer one.
 
 ![The two hypernym paths of bass.n.03 in WordNet 3.0](images/05_bass_hypernym_paths.png)
 
@@ -400,11 +381,11 @@ That is 12 synsets, entity at the top. NLTK gives exactly this chain, **plus a s
 
 ## 11. Word Similarity: Why and How 🟢
 
-### 11.1 Why (slide 13)
+### 11.1 Why
 
 **Intuition.** Many tasks become easier if the computer knows that *car* and *automobile*, or *doctor* and *physician*, mean nearly the same.
 
-Slide 13's list, with what similarity does in each:
+Typical uses of word similarity, and what similarity does in each:
 
 | Application | What similarity buys |
 |---|---|
@@ -419,7 +400,7 @@ Slide 13's list, with what similarity does in each:
 
 **Similarity vs relatedness (🟡).** *car* and *bicycle* are **similar** (both vehicles). *car* and *petrol* are **related** (they occur together) but not similar (a car is not a kind of fuel). Thesaurus methods mostly measure similarity; distributional methods often measure relatedness. The SimLex-999 dataset (§31) was built to tell the two apart.
 
-### 11.2 Two classes of algorithm (slide 14)
+### 11.2 Two classes of algorithm
 
 | Class | Question it asks | Data it needs | Sections |
 |---|---|---|---|
@@ -432,24 +413,22 @@ Slide 13's list, with what similarity does in each:
 
 ## 12. Path-Based Similarity 🟢
 
-**Slides 17–19.**
-
-### 12.1 The idea (slide 17)
+### 12.1 The idea
 
 **Intuition.** In a family tree, siblings are closer than cousins, and cousins are closer than strangers. In the IS-A hierarchy, two concepts are similar if you can get from one to the other in **few steps**.
 
-Slide 17 shows a small piece of the hierarchy (redrawn below) with dotted arrows labelled 2, 3, 6 and 8 from *nickel* to *coin*, *dime*, *money* and *Richter scale*. Those labels are **pathlen** values (defined next): the further the target, the bigger the number.
+Consider a small piece of the hierarchy (drawn below) with dotted arrows labelled 2, 3, 6 and 8 from *nickel* to *coin*, *dime*, *money* and *Richter scale*. Those labels are **pathlen** values (defined next): the further the target, the bigger the number.
 
-![The slide 17/19 hierarchy with path lengths](images/05_path_toy_tree.png)
+![A small piece of the hierarchy with path lengths](images/05_path_toy_tree.png)
 
 Two terms used throughout:
 
 - **Concept** = a sense = a synset = a node in the hierarchy. The measures in §12–16 compare **concepts**, written c₁ and c₂.
 - **Edge** = one IS-A link between a node and its parent.
 
-The slide says "concepts have path 1 to themselves". That fixes the counting convention below.
+By definition a concept has path length 1 to itself. That fixes the counting convention below.
 
-### 12.2 The formulas (slide 18)
+### 12.2 The formulas
 
 ```math
 \text{pathlen}(c_1, c_2) = 1 + \text{(number of edges in the shortest path between } c_1 \text{ and } c_2\text{ in the hypernym graph)}
@@ -461,9 +440,9 @@ The slide says "concepts have path 1 to themselves". That fixes the counting con
 
 - The "+1" makes pathlen(c, c) = 1 (zero edges), so sim(c, c) = 1/1 = **1**: identical concepts get the top score.
 - Longer paths give smaller scores, approaching 0 but never reaching it (as long as a path exists).
-- So **sim_path lies in (0, 1]**. Slide 18 prints "ranges from 0 to 1 (identity)" directly under the pathlen bullet, but it describes sim_path; pathlen itself is 1, 2, 3, … (see §25).
+- So **sim_path lies in (0, 1]**. Do not confuse this with pathlen itself, which is 1, 2, 3, … (see the Appendix).
 
-**From concepts to words.** Words have several senses. To compare two **words**, slide 18 takes the **best** pair of senses:
+**From concepts to words.** Words have several senses. To compare two **words**, take the **best** pair of senses:
 
 ```math
 \text{wordsim}(w_1, w_2) = \max_{c_1 \in \text{senses}(w_1),\ c_2 \in \text{senses}(w_2)} \text{sim}(c_1, c_2)
@@ -471,7 +450,7 @@ The slide says "concepts have path 1 to themselves". That fixes the counting con
 
 Here senses(w) is the set of concepts (synsets) the word w can mean, and sim is any concept similarity (path or the later ones). Taking the max assumes that, when people compare two words, they think of the senses that make them most alike (comparing *bass* and *trout*, you think of the fish).
 
-### 12.3 Worked example: the slide's five pairs (slide 19)
+### 12.3 Worked example: five pairs
 
 Path = list of nodes walked; edges = number of steps.
 
@@ -483,9 +462,9 @@ Path = list of nodes walked; edges = number of steps.
 | nickel, money | nickel → coin → coinage → currency → medium of exchange → money | 5 | 6 | 1/6 = **0.167** |
 | coinage, Richter scale | coinage → currency → medium of exchange → standard → scale → Richter scale | 5 | 6 | 1/6 = **0.167** |
 
-The slide rounds 1/6 to ".17". Two extra pairs from the arrows on slide 17: nickel, dime: nickel → coin → dime, 2 edges, pathlen **3**, sim 1/3 = 0.333; nickel, Richter scale: 7 edges, pathlen **8**, sim 1/8 = 0.125.
+1/6 is often rounded to .17. Two extra pairs from the arrows in the figure: nickel, dime: nickel → coin → dime, 2 edges, pathlen **3**, sim 1/3 = 0.333; nickel, Richter scale: 7 edges, pathlen **8**, sim 1/8 = 0.125.
 
-**Sanity check in real WordNet (notebook Part F).** This little tree is not invented: it is a real piece of WordNet 3.0. NLTK finds the chain standard.n.01 → medium_of_exchange.n.01 → currency.n.01 → coinage.n.01 → coin.n.01 → nickel.n.02, and standard.n.01 → scale.n.01 → richter_scale.n.01, and `path_similarity` returns exactly **0.5, 0.5, 0.25, 0.1667, 0.1667** for the five slide pairs (using nickel.n.02, the coin; money.n.01; fund.n.01; budget.n.01).
+**Sanity check in real WordNet (notebook Part F).** This little tree is not invented: it is a real piece of WordNet 3.0. NLTK finds the chain standard.n.01 → medium_of_exchange.n.01 → currency.n.01 → coinage.n.01 → coin.n.01 → nickel.n.02, and standard.n.01 → scale.n.01 → richter_scale.n.01, and `path_similarity` returns exactly **0.5, 0.5, 0.25, 0.1667, 0.1667** for the five pairs (using nickel.n.02, the coin; money.n.01; fund.n.01; budget.n.01).
 
 **wordsim in action.** *nickel* has 3 noun senses (the metal, the coin, slang for five dollars of a drug) and *money* has 3. The best pair is not nickel.n.02/money.n.01 (0.1667) but nickel.n.02/money.n.03 "the official currency issued by a government", which sits directly under currency: 4 edges, so **wordsim_path(nickel, money) = 1/5 = 0.2** (notebook Part F).
 
@@ -502,7 +481,7 @@ Example from real WordNet (notebook Part F): dog/cat, car/bicycle and hill/coast
 
 ## 13. Beyond Plain Paths: Wu-Palmer and Leacock-Chodorow 🔴
 
-These two measures are not on the slides but are standard (NLTK implements both) and are often asked in interviews.
+These two measures are standard (NLTK implements both) and are often asked in interviews.
 
 ### 13.1 Wu-Palmer (WUP)
 
@@ -516,7 +495,7 @@ These two measures are not on the slides but are standard (NLTK implements both)
 
 It is 1 for identical concepts and falls towards 0 as the LCS moves towards the root.
 
-**Worked example on the slide tree** (standard has depth 1, medium of exchange 2, currency 3, coinage 4, coin 5, nickel and dime 6, money 3):
+**Worked example on the same tree** (standard has depth 1, medium of exchange 2, currency 3, coinage 4, coin 5, nickel and dime 6, money 3):
 
 - nickel, dime: LCS = coin (depth 5). WUP = 2·5 / (6 + 6) = 10/12 = **0.833**.
 - nickel, money: LCS = medium of exchange (depth 2). WUP = 2·2 / (6 + 3) = 4/9 = **0.444**.
@@ -539,22 +518,20 @@ It is 1 for identical concepts and falls towards 0 as the LCS moves towards the 
 
 ## 14. Information Content 🟡
 
-**Slides 20–23.**
-
-### 14.1 The idea of P(c) (slide 20)
+### 14.1 The idea of P(c)
 
 **Intuition.** Pick a random noun from a newspaper. How likely is it to be "some kind of **entity**"? Certain: every noun is. How likely to be "some kind of **coast**"? Very unlikely. A concept that almost every word belongs to tells you almost nothing; a rare, specific concept tells you a lot. This "how much it tells you" is called **information content**.
 
-**Definition (slide 20).** P(c) is **the probability that a randomly selected word in a corpus is an instance of concept c**.
+**Definition.** P(c) is **the probability that a randomly selected word in a corpus is an instance of concept c**.
 
 - A **corpus** is a large collection of text used for counting (here, the Brown corpus: about one million words of American English from 1961, available in NLTK).
 - For each concept c, imagine a yes/no coin flip for every noun observed: the noun is a member of c with probability P(c), not a member with probability 1 − P(c). (This is a **random variable** per concept, a quantity whose value is decided by chance.)
 - **All words are members of the root node** (entity), so **P(root) = 1**.
 - The lower a node is in the hierarchy, the lower its probability. A child can never be more probable than its parent, because every member of the child is also a member of the parent.
 
-### 14.2 Counting P(c) (slides 21–22)
+### 14.2 Counting P(c)
 
-**Slide 22's rule.** Each occurrence of a word counts towards **its own concept and every concept above it**. An instance of *hill* counts toward *natural elevation*, *geological formation*, … up to *entity*. Let words(c) be the set of all words below node c (the slide writes "children", but it means all descendants, as its own example shows). Then
+**Counting rule.** Each occurrence of a word counts towards **its own concept and every concept above it**. An instance of *hill* counts toward *natural elevation*, *geological formation*, … up to *entity*. Let words(c) be the set of all words below node c (all descendants, not just children). Then
 
 ```math
 P(c) = \frac{\sum_{w \in \text{words}(c)} \text{count}(w)}{N}
@@ -562,7 +539,7 @@ P(c) = \frac{\sum_{w \in \text{words}(c)} \text{count}(w)}{N}
 
 where count(w) is how many times word w occurs in the corpus and N is the total number of nouns counted.
 
-The slide's sets:
+Example sets:
 
 - words(geological formation) = {hill, ridge, grotto, coast, cave, shore, natural elevation}
 - words(natural elevation) = {hill, ridge}
@@ -574,11 +551,11 @@ The slide's sets:
 
 As expected, the parent (0.02) is more probable than its child (0.008).
 
-**Slide 21's tree.** The slide shows a real version (from Lin, 1998) with probabilities attached:
+**A real tree.** Here is a real version (from Lin, 1998) with probabilities attached:
 
-![Slide 21's tree with P(c) and IC in bits](images/05_ic_tree.png)
+![Lin's tree with P(c) and IC in bits](images/05_ic_tree.png)
 
-### 14.3 Information content (slide 23)
+### 14.3 Information content
 
 ```math
 \text{IC}(c) = -\log P(c)
@@ -586,9 +563,9 @@ As expected, the parent (0.02) is more probable than its child (0.008).
 
 - **Why the minus sign?** P(c) ≤ 1, so log P(c) ≤ 0; the minus sign makes IC positive.
 - **Why a log?** It turns "rare" into "large": P = 1 gives IC = 0 (no information), P = 1/2 gives 1 bit, P = 1/1024 gives 10 bits. Each halving of probability adds one unit.
-- **Which base?** The slides do not say. With log₂ the unit is **bits**; with the natural log (ln) it is **nats**. Ratios such as Lin's (§16) do not depend on the base; Resnik's raw value (§15) does. This note uses bits for the slide tree; NLTK uses natural log.
+- **Which base?** Sources differ. With log₂ the unit is **bits**; with the natural log (ln) it is **nats**. Ratios such as Lin's (§16) do not depend on the base; Resnik's raw value (§15) does. This note uses bits for Lin's tree; NLTK uses natural log.
 
-**Worked example (slide 21 values, notebook Part H1).**
+**Worked example (Lin's tree values, notebook Part H1).**
 
 | Concept | P(c) | IC = −log₂ P(c) |
 |---|---|---|
@@ -603,17 +580,15 @@ As expected, the parent (0.02) is more probable than its child (0.008).
 
 Step for one row: −log₂(0.00176) = −ln(0.00176) / ln 2 = 6.342 / 0.6931 = **9.150 bits**.
 
-### 14.4 The lowest common subsumer (slide 23)
+### 14.4 The lowest common subsumer
 
-**Definition.** A node **subsumes** c if it is c or an ancestor of c ("c IS-A that node"). The **lowest common subsumer** LCS(c₁, c₂) is **the most informative (lowest) node that subsumes both c₁ and c₂**. Resnik calls it the **most informative subsumer** (MIS); slide 24 writes "MIS/LCS".
+**Definition.** A node **subsumes** c if it is c or an ancestor of c ("c IS-A that node"). The **lowest common subsumer** LCS(c₁, c₂) is **the most informative (lowest) node that subsumes both c₁ and c₂**. Resnik calls it the **most informative subsumer** (MIS); the two names are used interchangeably.
 
-In slide 21's tree: LCS(hill, coast) = geological-formation; LCS(hill, natural-elevation) = natural-elevation itself; LCS(shore, coast) = shore.
+In Lin's tree: LCS(hill, coast) = geological-formation; LCS(hill, natural-elevation) = natural-elevation itself; LCS(shore, coast) = shore.
 
 ---
 
 ## 15. Resnik Similarity 🟡
-
-**Slide 24.**
 
 **Intuition.** Two things are similar to the extent that they **share information**. A hill and a coast share the fact "both are geological formations". How informative is that shared fact? That is exactly IC(geological formation).
 
@@ -623,7 +598,7 @@ In slide 21's tree: LCS(hill, coast) = geological-formation; LCS(hill, natural-e
 \text{sim}_{\text{Resnik}}(c_1, c_2) = -\log P(\text{LCS}(c_1, c_2)) = \text{IC}(\text{LCS}(c_1, c_2))
 ```
 
-**Worked example (slide 21 tree).** LCS(hill, coast) = geological-formation, P = 0.00176. So sim_Resnik(hill, coast) = −log₂ 0.00176 = **9.150 bits**. And sim_Resnik(hill, natural-elevation) = IC(natural-elevation) = **13.111 bits**: higher, because they share a more specific (rarer) ancestor.
+**Worked example (Lin's tree).** LCS(hill, coast) = geological-formation, P = 0.00176. So sim_Resnik(hill, coast) = −log₂ 0.00176 = **9.150 bits**. And sim_Resnik(hill, natural-elevation) = IC(natural-elevation) = **13.111 bits**: higher, because they share a more specific (rarer) ancestor.
 
 **Properties to remember.**
 
@@ -636,8 +611,6 @@ In slide 21's tree: LCS(hill, coast) = geological-formation; LCS(hill, natural-e
 
 ## 16. Lin Similarity (and Jiang-Conrath) 🟡
 
-**Slide 25.**
-
 ### 16.1 Lin's intuition
 
 Dekang Lin's point: similarity is not only **what A and B have in common**, but also **how much they differ**.
@@ -645,7 +618,7 @@ Dekang Lin's point: similarity is not only **what A and B have in common**, but 
 - **Commonality:** the more A and B have in common, the more similar they are. Measured as IC(common(A, B)).
 - **Difference:** the more differences between A and B, the less similar. Measured as IC(description(A, B)) − IC(common(A, B)), where description(A, B) is everything needed to describe both A and B fully.
 
-### 16.2 The formula (not printed on the slide)
+### 16.2 The formula
 
 Lin's similarity is the **fraction** of the total information that is shared:
 
@@ -661,7 +634,7 @@ In WordNet the common part is the LCS, and fully describing both concepts takes 
 
 It lies in [0, 1], equals 1 for identical concepts, and does not depend on the log base.
 
-**Worked example (slide 21 tree).** hill vs coast:
+**Worked example (Lin's tree).** hill vs coast:
 
 1. IC(LCS) = IC(geological-formation) = 9.150 bits, so the numerator is 2 × 9.150 = 18.300.
 2. IC(hill) + IC(coast) = 15.691 + 15.499 = 31.190.
@@ -671,7 +644,7 @@ It lies in [0, 1], equals 1 for identical concepts, and does not depend on the l
 
 **Real WordNet (notebook Part H3).** For nickel.n.02 vs coin.n.01: IC(nickel) = 11.593, IC(coin) = 7.361, LCS = coin itself. Lin = 2 × 7.361 / (11.593 + 7.361) = 14.722 / 18.954 = **0.777**.
 
-![Path, Wu-Palmer and Lin on the slide pairs](images/05_similarity_measures.png)
+![Path, Wu-Palmer and Lin on the example pairs](images/05_similarity_measures.png)
 
 The figure shows why the choice of measure matters: path similarity is harsh (0.17 for nickel-money), Wu-Palmer is generous (0.71), Lin is in between (0.65). They usually **rank** pairs in a similar order, and ranking is what evaluation checks (§17).
 
@@ -683,24 +656,22 @@ A close relative of Lin that turns the "difference" into a **distance**:
 \text{dist}_{\text{JCN}}(c_1, c_2) = \text{IC}(c_1) + \text{IC}(c_2) - 2 \cdot \text{IC}(\text{LCS}(c_1, c_2)), \qquad \text{sim}_{\text{JCN}} = \frac{1}{\text{dist}_{\text{JCN}}}
 ```
 
-Slide 21 tree, hill vs coast (four decimals, to avoid rounding drift): dist = 15.6913 + 15.4986 − 2 × 9.1502 = 31.1899 − 18.3004 = **12.889 bits**, so sim_JCN = 1/12.889 = **0.0776**. Note that dist_JCN is exactly the denominator of Lin minus its numerator, the "difference" of §16.1.
+Lin's tree, hill vs coast (four decimals, to avoid rounding drift): dist = 15.6913 + 15.4986 − 2 × 9.1502 = 31.1899 − 18.3004 = **12.889 bits**, so sim_JCN = 1/12.889 = **0.0776**. Note that dist_JCN is exactly the denominator of Lin minus its numerator, the "difference" of §16.1.
 
 ---
 
 ## 17. Evaluating Similarity 🟢
 
-**Slides 26 and 39** (slide 39 repeats slide 26 in shorter form).
-
 **Intuition.** How do you know a similarity measure is good? Either compare it directly with what people think (**intrinsic**), or plug it into a real task and see if the task improves (**extrinsic**).
 
-| Type | Method | Slide examples |
+| Type | Method | Examples |
 |---|---|---|
 | **Intrinsic** | correlation between the algorithm's scores and **human** word-similarity ratings | — |
 | **Extrinsic** (task-based, end-to-end) | measure performance of a real task that uses the similarity | malapropism / spelling-error detection, WSD, essay grading, TOEFL vocabulary tests |
 
 **Malapropism** is using a wrong real word that sounds or looks like the right one: "dancing a **flamingo**" for *flamenco*. A spell checker cannot catch it (*flamingo* is a correct word), but a similarity measure can notice that *flamingo* is unrelated to every other word in the sentence while *flamenco* fits.
 
-### 17.1 The TOEFL item on slide 26
+### 17.1 A TOEFL item
 
 "**Levied** is closest in meaning to: imposed, believed, requested, correlated." (TOEFL is the Test of English as a Foreign Language.)
 
@@ -743,20 +714,18 @@ Real benchmarks work the same way with hundreds of pairs rated by many people (R
 
 ## 18. The Distributional Hypothesis 🟢
 
-**Slide 27** starts the second half of the lecture.
-
 **Intuition.** You meet a word you have never seen: "We had **tezgüino** at the party; everybody got drunk; tezgüino is made from corn." Without a dictionary you already know it is an alcoholic drink, because of the words around it. Meaning can be read off **context**.
 
-**The two famous quotations on the slide.**
+**The two famous quotations.**
 
 - **Zellig Harris (1954):** "*oculist* and *eye-doctor* … occur in almost the same environments. … If A and B have almost identical environments we say that they are synonyms."
 - **J. R. Firth (1957):** "You shall know a word by the company it keeps!"
 
 **The algorithmic intuition:** **two words are similar if they have similar word contexts.**
 
-The slide also calls these **vector-space models of meaning**: each word becomes a list of numbers (a **vector**), and similar words get similar vectors (§19–22).
+These are also called **vector-space models of meaning**: each word becomes a list of numbers (a **vector**), and similar words get similar vectors (§19–22).
 
-**Precision and recall (slide 27's claim).** Compared with hand-built thesauri, distributional methods "offer much higher recall … although they tend to have lower precision".
+**Precision and recall.** Compared with hand-built thesauri, distributional methods "offer much higher recall … although they tend to have lower precision".
 
 - **Recall** here = how many of the truly similar word pairs the method finds. A corpus contains millions of words, slang and new terms that no thesaurus lists, so coverage is huge.
 - **Precision** = how many of the pairs it calls similar really are similar. Words with similar contexts are sometimes only *related* (*car*/*petrol*) or even **opposite** (*hot*/*cold* appear in the same sentences, §8), so some found pairs are wrong.
@@ -765,13 +734,11 @@ The slide also calls these **vector-space models of meaning**: each word becomes
 
 ## 19. The Term-Document Matrix 🟢
 
-**Slides 28–31.**
-
-### 19.1 Building it (slide 28)
+### 19.1 Building it
 
 **Definition.** A **term-document matrix** has one **row per word** (term) and one **column per document**. Each cell holds tf_{t,d}, the **term frequency**: how many times term t occurs in document d.
 
-The slide's matrix, counts from four Shakespeare plays:
+The matrix, counts from four Shakespeare plays:
 
 | | As You Like It | Twelfth Night | Julius Caesar | Henry V |
 |---|---|---|---|---|
@@ -782,36 +749,34 @@ The slide's matrix, counts from four Shakespeare plays:
 
 Each **document** is a **column**, a count vector in ℕ^V: V is the vocabulary size (number of rows), and ℕ is the set of natural numbers {0, 1, 2, …} because counts are whole numbers. *As You Like It* = (1, 2, 37, 6).
 
-### 19.2 Similar documents (slide 29)
+### 19.2 Similar documents
 
-**Two documents are similar if their vectors are similar.** Slide 29 boxes *Julius Caesar* (8, 12, 1, 0) and *Henry V* (15, 36, 5, 0): both are war plays, lots of *battle* and *soldier*, few *fools*. The two comedies (*As You Like It*, *Twelfth Night*) have many *fools* and *clowns*.
+**Two documents are similar if their vectors are similar.** Take *Julius Caesar* (8, 12, 1, 0) and *Henry V* (15, 36, 5, 0): both are war plays, lots of *battle* and *soldier*, few *fools*. The two comedies (*As You Like It*, *Twelfth Night*) have many *fools* and *clowns*.
 
 ![Plays as vectors and word-word cosines](images/05_term_doc_space.png)
 
 The left panel plots each play using only two of its four numbers (battle, fool): the comedies point up, the histories point right. "Similar vectors" means "pointing in a similar **direction**". §22 turns that into a number (cosine); computed on all four dimensions (notebook Part J), cos(Julius Caesar, Henry V) = **0.980** and cos(As You Like It, Twelfth Night) = **0.582**, while comedy-vs-history pairs score between 0.048 and 0.184.
 
-### 19.3 Words as vectors (slides 30–31)
+### 19.3 Words as vectors
 
 Read the same matrix by **rows**. Each word is a count vector in ℕ^D, where D is the number of documents: *fool* = (37, 58, 1, 5).
 
-**Two words are similar if their vectors are similar** (slide 31 boxes *fool* and *clown*). Both rows are big in the comedies and small in the histories. Cosines (notebook Part J, right panel above): fool/clown = **0.867**, battle/soldier = **0.986**, while fool/battle = 0.151 and clown/battle = 0.062.
+**Two words are similar if their vectors are similar** (take *fool* and *clown*). Both rows are big in the comedies and small in the histories. Cosines (notebook Part J, right panel above): fool/clown = **0.867**, battle/soldier = **0.986**, while fool/battle = 0.151 and clown/battle = 0.062.
 
 ---
 
 ## 20. The Term-Context Matrix 🟢
 
-**Slides 32–34.**
-
 **Why change?** A whole document is a very wide "context": every word in a play counts as co-occurring with *fool*. Meaning is better captured by the **nearby** words.
 
-**Definition (slide 32).** A **term-context matrix** (also called word-word or co-occurrence matrix) has one row per target word and one column per **context word**. Each cell counts how often the context word appears **near** the target word, where "near" is a smaller context:
+**Definition.** A **term-context matrix** (also called word-word or co-occurrence matrix) has one row per target word and one column per **context word**. Each cell counts how often the context word appears **near** the target word, where "near" is a smaller context:
 
 - a paragraph, or
-- a **window** of words around the target (the slide says 10 words, e.g. ±5 on each side).
+- a **window** of words around the target (for example 10 words, ±5 on each side).
 
 A word is now defined by a vector over **counts of context words**.
 
-**Slide 33: four short Brown-corpus snippets**, one per target word. The title's "20 words" means the **context**: 10 words on each side of the target, with the target itself not counted. The first three snippets are exactly 10 + target + 10 = 21 words; the fourth has 11 words after *information*, so 22 (notebook Part K):
+**Four short Brown-corpus snippets**, one per target word. A "20-word context" means: 10 words on each side of the target, with the target itself not counted. The first three snippets are exactly 10 + target + 10 = 21 words; the fourth has 11 words after *information*, so 22 (notebook Part K):
 
 | Target | Snippet (context words in the window) |
 |---|---|
@@ -820,7 +785,7 @@ A word is now defined by a vector over **counts of context words**.
 | digital | "of a recursive type well suited to programming on the **digital** **computer**. In finding the optimal R-stage policy from that of" |
 | information | "substantially affect commerce, for the purpose of gathering **data** and **information** necessary for the study authorized in the first section of this" |
 
-**Slide 34's matrix** (counts gathered over the whole Brown corpus, only 6 of the context columns shown):
+**The context-count matrix** (counts gathered over the whole Brown corpus, only 6 of the context columns shown):
 
 | | aardvark | computer | data | pinch | result | sugar |
 |---|---|---|---|---|---|---|
@@ -837,15 +802,13 @@ A word is now defined by a vector over **counts of context words**.
 
 ## 21. Weighting: tf-idf and PPMI 🟡
 
-**Slides 35–36.**
-
-**Why weight at all?** Raw counts are dominated by frequent, uninformative words. *the* and *of* appear near every word, so with raw counts every word looks similar to every other. Slide 35: for the term-document matrix use **tf-idf**; for the term-context matrix, **PPMI** is common.
+**Why weight at all?** Raw counts are dominated by frequent, uninformative words. *the* and *of* appear near every word, so with raw counts every word looks similar to every other. For the term-document matrix use **tf-idf**; for the term-context matrix, **PPMI** is common.
 
 ### 21.1 tf-idf (term-document matrix)
 
 **Intuition.** A word is important for a document if it is **frequent in that document** (tf) but **rare across documents** (idf). *the* is frequent everywhere, so it is not distinctive.
 
-**Definition** (the version in Jurafsky & Martin; the slide only names tf-idf):
+**Definition** (the version in Jurafsky & Martin):
 
 ```math
 \text{tf}_{t,d} = \begin{cases} 1 + \log_{10} \text{count}(t, d) & \text{if count}(t,d) > 0 \\ 0 & \text{otherwise} \end{cases}
@@ -866,7 +829,7 @@ N is the number of documents and df_t (**document frequency**) is the number of 
 
 With only 4 documents, idf wipes out three of the four words. That is idf working as designed: a word that appears in **every** document cannot help tell documents apart. With a realistic collection (J&M uses all 37 Shakespeare plays) the idf values are no longer zero.
 
-### 21.2 Pointwise mutual information (slide 36)
+### 21.2 Pointwise mutual information
 
 **Intuition.** Do two things occur together **more often than chance**? If *sugar* appears near *apricot* far more often than you would expect from how common each word is on its own, that pairing is meaningful.
 
@@ -890,7 +853,7 @@ For words (Church & Hanks, 1989): PMI(word₁, word₂) = log₂ [P(word₁, wor
 
 **Why drop negatives?** Negative PMI means "occurs less than chance", which needs enormous corpora to estimate reliably (most pairs are rare anyway), and humans are poor at judging "unrelatedness" too. A zero count gives PMI = log 0 = −∞, which PPMI also turns into 0.
 
-### 21.3 Worked example: PPMI on slide 34's matrix
+### 21.3 Worked example: PPMI on the context-count matrix
 
 Estimate the probabilities from the counts. The **total** of all cells is 2 + 2 + 4 + 11 = **19**.
 
@@ -913,19 +876,17 @@ Estimate the probabilities from the counts. The **total** of all cells is 2 + 2 
 
 The full PPMI matrix (notebook Part K):
 
-![Raw counts vs PPMI for slide 34's matrix](images/05_ppmi_heatmap.png)
+![Raw counts vs PPMI for the context-count matrix](images/05_ppmi_heatmap.png)
 
-**A warning the toy example reveals.** On raw counts, cosine(digital, information) = 0.673. On PPMI it drops to **0**: digital keeps only *computer* (1.663) and information keeps only *data* (0.566) and *result* (0.467), so the two rows no longer share any non-zero column. With only 19 counts, PPMI is too noisy. On real corpora (millions of counts) PPMI clearly beats raw counts, which is why slide 35 recommends it.
+**A warning the toy example reveals.** On raw counts, cosine(digital, information) = 0.673. On PPMI it drops to **0**: digital keeps only *computer* (1.663) and information keeps only *data* (0.566) and *result* (0.467), so the two rows no longer share any non-zero column. With only 19 counts, PPMI is too noisy. On real corpora (millions of counts) PPMI clearly beats raw counts, which is why it is the usual choice.
 
 ---
 
 ## 22. Cosine Similarity 🟢
 
-**Slides 37–38.**
-
 **Intuition.** Two arrows from the origin are "similar" if they point in the same direction, whatever their lengths. A long document and a short document on the same topic have count vectors of very different length but similar direction. The **cosine of the angle** between them measures direction only: 1 when they point the same way (angle 0°), 0 when perpendicular (90°, nothing in common).
 
-**Definition (slide 37).** For vectors A = (A₁, …, Aₙ) and B = (B₁, …, Bₙ), where (on the slide) Aᵢ is the PPMI value of word A in context i:
+**Definition.** For vectors A = (A₁, …, Aₙ) and B = (B₁, …, Bₙ), where Aᵢ is the PPMI value of word A in context i:
 
 ```math
 \cos(\theta) = S_C(A, B) = \frac{A \cdot B}{\lVert A\rVert\,\lVert B\rVert} = \frac{\sum_{i=1}^{n} A_i B_i}{\sqrt{\sum_{i=1}^{n} A_i^2}\ \sqrt{\sum_{i=1}^{n} B_i^2}}
@@ -935,9 +896,9 @@ The full PPMI matrix (notebook Part K):
 - $`\lVert A\rVert`$, the **length** (norm) of A, is the square root of the sum of squares. Dividing by both lengths removes the effect of vector size.
 - Counts and PPMI values are never negative, so here the cosine is always between **0 and 1**.
 
-### 22.1 Worked example: slide 38
+### 22.1 Worked example: three cosines
 
-Slide 38 uses a small table with context words large, data, computer:
+Take a small table with context words large, data, computer:
 
 | | large | data | computer |
 |---|---|---|---|
@@ -949,17 +910,17 @@ Slide 38 uses a small table with context words large, data, computer:
 
 1. Dot product: 1·1 + 0·6 + 0·1 = 1
 2. ‖apricot‖ = √(1 + 0 + 0) = 1; ‖information‖ = √(1 + 36 + 1) = √38 = 6.164
-3. cos = 1 / (1 × 6.164) = 1/√38 = **0.162** (slide: .16)
+3. cos = 1 / (1 × 6.164) = 1/√38 = **0.162**
 
 **cosine(digital, information):**
 
 1. Dot product: 0·1 + 1·6 + 2·1 = 0 + 6 + 2 = 8
 2. ‖digital‖ = √(0 + 1 + 4) = √5 = 2.236; ‖information‖ = √38 = 6.164
-3. cos = 8 / (6.164 × 2.236) = 8 / 13.784 = **0.580** (slide: .58)
+3. cos = 8 / (6.164 × 2.236) = 8 / 13.784 = **0.580**
 
 **cosine(apricot, digital):** dot product 1·0 + 0·1 + 0·2 = **0**, so the cosine is **0**.
 
-**Answer to the slide's question "Which pair is more similar?"**: digital and information (0.580), far ahead of apricot/information (0.162), with apricot/digital not similar at all. All three values match the notebook (Part K).
+**Which pair is more similar?** digital and information (0.580), far ahead of apricot/information (0.162), with apricot/digital not similar at all. All three values match the notebook (Part K).
 
 ### 22.2 Worked example: two Shakespeare plays
 
@@ -974,9 +935,9 @@ cos(Julius Caesar, Henry V) with JC = (8, 12, 1, 0), HV = (15, 36, 5, 0):
 
 ---
 
-## 23. Beyond the Slides: Word Sense Disambiguation 🔴
+## 23. Word Sense Disambiguation 🔴
 
-Slide 4 shows why systems must pick the right sense, and slide 26 lists WSD as a use of similarity, but the deck never shows a WSD method. Note 01 §10.3 covered the **Lesk algorithm** (pick the sense whose gloss shares the most words with the sentence) by hand. Here are two methods run on *bass* (notebook Part L).
+§4 shows why systems must pick the right sense, and §17 lists WSD as a use of similarity. Note 01 §10.3 covered the **Lesk algorithm** (pick the sense whose gloss shares the most words with the sentence) by hand. Here are two methods run on *bass* (notebook Part L).
 
 ### 23.1 Lesk on *bass*: a weak baseline
 
@@ -1031,47 +992,31 @@ All four pick a sensible sense where Lesk failed. The ties show WordNet's fine g
 
 ---
 
-## 25. 📝 Slide Corrections
+## 25. Real-World Case Studies 🟢
 
-Checked against the slide images. Slide numbers are PDF page numbers. None of these changes the main ideas, but each is worth knowing for an exam answer.
+### 25.1 Synonym tests: PMI beats LSA on TOEFL
 
-1. **Slide 18: "ranges from 0 to 1 (identity)".** It is printed as its own bullet directly after the pathlen definition and before sim_path is introduced, so it reads as a statement about pathlen. But pathlen takes the values 1, 2, 3, … (1 for identity). It is **sim_path** = 1/pathlen that lies in (0, 1], with 1 for identity and never exactly 0 while a path exists.
-2. **Slide 18: wordsim formula.** The subscript under "max" is broken across two lines ("senses(w₂" with the closing ")" on the next line). It should read: max over c₁ ∈ senses(w₁), c₂ ∈ senses(w₂) of sim(c₁, c₂).
-3. **Slides 20 vs 21: P(root).** Slide 20 says all words are members of the root *entity*, so P(root) = 1. Slide 21's figure (from Lin, 1998) shows **entity 0.395**. The figure was made with an older WordNet in which *entity* was only one of several separate top nodes for nouns, so it did not cover every noun. In WordNet 3.0 all nouns sit under entity.n.01 (e.g. nickel.n.02's path starts entity.n.01 → abstraction.n.06, notebook Part F), and P(entity) = 1 as slide 20 says.
-4. **Slide 22: "words(c) be the set of all words that are children of node c".** It should be all **descendants** (children, grandchildren, …). The slide's own example puts *hill* and *coast* in words(geological formation), but they are grandchildren of it (hill under natural elevation, coast under shore, slide 21).
-5. **Slide 25: Lin's formula is incomplete.** "Difference: IC(description(A,B)-IC(common(A,B))" is missing a closing parenthesis (should be IC(description(A, B)) − IC(common(A, B))), and the slide never states the final measure. It is sim_Lin(A, B) = IC(common(A, B)) / IC(description(A, B)), which in WordNet becomes 2·IC(LCS) / (IC(c₁) + IC(c₂)) (§16).
-6. **Slides 37–38: PPMI vs raw counts.** Slide 37 defines Aᵢ and Bᵢ as **PPMI** values, but slide 38's worked example plugs in **raw counts**. The table on slide 38 (columns large, data, computer) is also a different toy table from slide 34's (no *large* column there; information has computer = 1, data = 6 on both, but digital has computer = 2, data = 1 on both). The arithmetic on slide 38 is correct for its own table (0.16, 0.58, 0).
-7. **Slides 7 and 8: "H₂0".** Written with the digit zero; the formula for water is **H₂O** (letter O).
-8. **Slide 3: numbering.** The list jumps from the unnumbered homonym definition to "2. Homographs" and "3. Homophones"; item 1 is the general definition of homonyms. Also, the slide presents homographs and homophones as kinds of homonym without saying that a pair can be one without the other (*bass*/*bass* is a homograph but not a homophone; §3).
-9. **Slide 26: "Malapropism (spelling error) detection".** A malapropism is a specific kind of spelling error: a **real-word** error, where the wrong word is itself a valid word (*flamingo* for *flamenco*). Ordinary non-word typos (*teh*) need no semantics. Slide 39 drops the word "malapropism".
+A TOEFL item is from a real benchmark of 80 synonym questions. Turney (2001) answered them with **PMI-IR**: the PMI of §21.2, estimated by counting hits from a Web search engine. PMI-IR scored **74%** on the 80 TOEFL questions (and 74% on 50 ESL questions), against **64%** for Latent Semantic Analysis (LSA), an earlier distributional method based on a compressed term-document matrix (Turney, arXiv cs/0212033, abstract). The lesson of §18 at Web scale: with enough text, simple co-occurrence statistics answer vocabulary questions as well as many learners.
 
----
-
-## 26. Real-World Case Studies 🟢
-
-### 26.1 Synonym tests: PMI beats LSA on TOEFL
-
-The TOEFL item on slide 26 is from a real benchmark of 80 synonym questions. Turney (2001) answered them with **PMI-IR**: the PMI of slide 36, estimated by counting hits from a Web search engine. PMI-IR scored **74%** on the 80 TOEFL questions (and 74% on 50 ESL questions), against **64%** for Latent Semantic Analysis (LSA), an earlier distributional method based on a compressed term-document matrix (Turney, arXiv cs/0212033, abstract). The lesson of §18 at Web scale: with enough text, simple co-occurrence statistics answer vocabulary questions as well as many learners.
-
-### 26.2 Information content vs edge counting, measured
+### 25.2 Information content vs edge counting, measured
 
 Resnik (1995) introduced the measure of §15 and tested it intrinsically (§17): its correlation with human similarity judgments was **r = 0.79**, against **r = 0.66** for the traditional edge-counting (path) approach, with **r = 0.90** as the upper bound set by humans doing the same task (Resnik, arXiv cmp-lg/9511007, abstract). This is the evidence behind the move from §12 to §14–16: corpus probabilities fix the "all edges are equal" problem.
 
-### 26.3 Word2Vec is secretly PPMI
+### 25.3 Word2Vec is secretly PPMI
 
 Mikolov et al. (2013) trained word vectors (Word2Vec) from a **1.6 billion** word dataset in **less than a day**, and evaluated them on word similarity (arXiv 1301.3781, abstract). Levy & Goldberg (2014) then showed that Word2Vec's skip-gram with negative sampling is **implicitly factorizing a word-context matrix whose cells are the PMI of word and context, shifted by a global constant**, and that a sparse **Shifted Positive PMI** matrix itself does well on word similarity (NeurIPS 2014, abstract). So the term-context matrix and PPMI of §20–21 are the direct ancestors of the embeddings covered later in this course.
 
-### 26.4 IndoWordNet: WordNets for Indian languages
+### 25.4 IndoWordNet: WordNets for Indian languages
 
 WordNet's design has been copied for many languages. **IndoWordNet**, from the Center for Indian Language Technology (CFILT) at IIT Bombay, links WordNets for Indian languages; its search page lists 18 Indian languages including **Kannada**, Hindi, Marathi, Tamil, Telugu, Malayalam, Bengali, Sanskrit and Urdu, plus English. It started from the Hindi WordNet (Narayan, Chakrabarti, Pande & Bhattacharyya, 2002). Any Kannada NLP project needing synonyms, hypernyms or sense lists (for example for WSD before Kannada-English translation) can start from it.
 
-### 26.5 Word senses inside machine translation and text-to-speech
+### 25.5 Word senses inside machine translation and text-to-speech
 
-Slide 4's MT and TTS examples are real engineering problems. Carpuat & Wu (2007), "Improving Statistical Machine Translation Using Word Sense Disambiguation" (EMNLP-CoNLL 2007), integrated word sense disambiguation into a statistical machine translation system and, as the title says, improved its translations. In TTS, every system's text-normalisation front end has to choose pronunciations for heteronyms such as *bass*, *lead*, *read* and *live*, which is sense disambiguation driven by context.
+The MT and TTS examples of §4 are real engineering problems. Carpuat & Wu (2007), "Improving Statistical Machine Translation Using Word Sense Disambiguation" (EMNLP-CoNLL 2007), integrated word sense disambiguation into a statistical machine translation system and, as the title says, improved its translations. In TTS, every system's text-normalisation front end has to choose pronunciations for heteronyms such as *bass*, *lead*, *read* and *live*, which is sense disambiguation driven by context.
 
 ---
 
-## 27. ⚠️ Common Confusions
+## 26. ⚠️ Common Confusions
 
 | Confusion | Reality |
 |---|---|
@@ -1086,7 +1031,7 @@ Slide 4's MT and TTS examples are real engineering problems. Carpuat & Wu (2007)
 | "pathlen counts edges." | pathlen = edges **+ 1**. nickel→coin is 1 edge, pathlen 2, sim 0.5. |
 | "Resnik similarity is between 0 and 1." | It is an information value (bits or nats) with no upper bound. Lin and WUP are in [0, 1]. |
 | "Higher IC = more general concept." | The opposite: general concepts are probable, so low IC. *entity* has IC near 0. |
-| "LCS means longest common subsequence here." | In this lecture LCS is the **lowest common subsumer** (the most specific shared ancestor). Same letters as Note 03's longest-common-subsequence, different idea. |
+| "LCS means longest common subsequence here." | In this note LCS is the **lowest common subsumer** (the most specific shared ancestor). Same letters as Note 03's longest-common-subsequence, different idea. |
 | "tf-idf = 0 means the word is absent." | It can also mean the word is in **every** document (idf = log 1 = 0), like *battle* in §21.1. |
 | "PMI can be used as is." | Negative and −∞ values are unreliable; PPMI clips them to 0. PMI also overrates rare pairs. |
 | "Cosine is just the dot product." | The dot product grows with vector length; cosine divides by both lengths so only direction matters. |
@@ -1094,7 +1039,7 @@ Slide 4's MT and TTS examples are real engineering problems. Carpuat & Wu (2007)
 
 ---
 
-## 28. 📝 Exam / Interview Questions
+## 27. 📝 Exam / Interview Questions
 
 <details>
 <summary><b>Q1.</b> Define lemma, wordform and sense, using <i>bank</i>.</summary>
@@ -1118,7 +1063,7 @@ Perfect synonyms would be substitutable in **all** contexts with the same propos
 </details>
 
 <details>
-<summary><b>Q4.</b> Give the formulas for pathlen, sim_path and wordsim, and compute sim_path(nickel, currency) on the slide tree.</summary>
+<summary><b>Q4.</b> Give the formulas for pathlen, sim_path and wordsim, and compute sim_path(nickel, currency) on the toy tree of §12.</summary>
 
 pathlen(c₁, c₂) = 1 + number of edges on the shortest hypernym-graph path. sim_path = 1/pathlen. wordsim(w₁, w₂) = max over c₁ ∈ senses(w₁), c₂ ∈ senses(w₂) of sim(c₁, c₂). nickel → coin → coinage → currency is 3 edges, pathlen 4, sim_path = **0.25**.
 
@@ -1134,12 +1079,12 @@ IC(c) = −log P(c), where P(c) is the probability that a random corpus word is 
 <details>
 <summary><b>Q6.</b> How does Lin's measure improve on Resnik's?</summary>
 
-Resnik looks only at the shared part, so every pair under the same LCS gets the same score. Lin also accounts for the **differences**: sim_Lin = 2·IC(LCS) / (IC(c₁) + IC(c₂)), the fraction of the total information that is shared. On slide 21's tree, Resnik gives hill/coast and hill/shore the same 9.150 bits, while Lin gives 0.587 and 0.626.
+Resnik looks only at the shared part, so every pair under the same LCS gets the same score. Lin also accounts for the **differences**: sim_Lin = 2·IC(LCS) / (IC(c₁) + IC(c₂)), the fraction of the total information that is shared. On Lin's tree, Resnik gives hill/coast and hill/shore the same 9.150 bits, while Lin gives 0.587 and 0.626.
 
 </details>
 
 <details>
-<summary><b>Q7.</b> State the distributional hypothesis and the two quotations from the slides.</summary>
+<summary><b>Q7.</b> State the distributional hypothesis and the two famous quotations.</summary>
 
 Words that occur in similar contexts tend to have similar meanings. Harris (1954): "*oculist* and *eye-doctor* … occur in almost the same environments … If A and B have almost identical environments we say that they are synonyms." Firth (1957): "You shall know a word by the company it keeps!"
 
@@ -1168,9 +1113,9 @@ PMI is negative when two words co-occur less than chance, and −∞ when they n
 
 ---
 
-## 29. 📝 Practice Problems
+## 28. 📝 Practice Problems
 
-26 problems: 🟢 basic · 🟡 exam-standard · 🔴 beyond the slides. Every number was checked in the notebook (Parts F–M). "Slide tree" means the hierarchy of slides 17–19; "slide 21 tree" the probability tree of slide 21.
+26 problems: 🟢 basic · 🟡 exam-standard · 🔴 advanced. Every number was checked in the notebook (Parts F–M). "Toy tree" means the nickel/coin/money hierarchy of §12; "Lin's tree" means the probability tree of §14.2.
 
 <details>
 <summary><b>P1 🟢 (MCQ).</b> "He sat on the <b>bank</b>" vs "He robbed the <b>bank</b>" is an example of (a) polysemy (b) homonymy (c) metonymy (d) synonymy.</summary>
@@ -1189,7 +1134,7 @@ PMI is negative when two words co-occur less than chance, and −∞ when they n
 <details>
 <summary><b>P3 🟢.</b> Classify the use of <i>university</i> in (i) "The university is next to the lake" and (ii) "The university raised its fees". What is the relationship called?</summary>
 
-(i) the **building** (or campus), (ii) the **organization**. The building ↔ organization alternation applies to a whole class of words (school, hospital, university), so it is **metonymy / systematic polysemy** (slide 6). WordNet lists both: university.n.02 "establishment where a seat of higher learning is housed…" and university.n.03 "a large and diverse institution of higher learning…".
+(i) the **building** (or campus), (ii) the **organization**. The building ↔ organization alternation applies to a whole class of words (school, hospital, university), so it is **metonymy / systematic polysemy** (§6). WordNet lists both: university.n.02 "establishment where a seat of higher learning is housed…" and university.n.03 "a large and diverse institution of higher learning…".
 
 </details>
 
@@ -1222,7 +1167,7 @@ hot/cold: **scale** (warm and cool lie between). alive/dead: **binary** (not ali
 </details>
 
 <details>
-<summary><b>P8 🟢 (numerical).</b> On the slide tree compute pathlen and sim_path for (a) dime, money and (b) coin, budget.</summary>
+<summary><b>P8 🟢 (numerical).</b> On the toy tree of §12 compute pathlen and sim_path for (a) dime, money and (b) coin, budget.</summary>
 
 (a) dime → coin → coinage → currency → medium of exchange → money: 5 edges, pathlen **6**, sim = 1/6 = **0.167**.
 
@@ -1245,7 +1190,7 @@ wordsim = max of the four = **0.50**, assuming senses a₂ and b₁. (The max ru
 </details>
 
 <details>
-<summary><b>P11 🔴.</b> Compute Wu-Palmer for nickel, money (a) on the slide tree with standard at depth 1, (b) in WordNet where standard is at depth 5. Why do they differ?</summary>
+<summary><b>P11 🔴.</b> Compute Wu-Palmer for nickel, money (a) on the toy tree with standard at depth 1, (b) in WordNet where standard is at depth 5. Why do they differ?</summary>
 
 (a) depth(nickel) = 6, depth(money) = 3, LCS = medium of exchange, depth 2. WUP = 2·2/(6 + 3) = 4/9 = **0.444**.
 
@@ -1281,7 +1226,7 @@ IC = −log₂ 0.00176 = −ln 0.00176 / ln 2 = 6.342 / 0.6931 = **9.150 bits**.
 </details>
 
 <details>
-<summary><b>P15 🟡.</b> Using the slide 21 tree, compute Resnik similarity (bits) for (a) hill, shore and (b) hill, natural-elevation. Which is more similar?</summary>
+<summary><b>P15 🟡.</b> Using Lin's tree (§14.2), compute Resnik similarity (bits) for (a) hill, shore and (b) hill, natural-elevation. Which is more similar?</summary>
 
 (a) LCS = geological-formation: Resnik = −log₂ 0.00176 = **9.150 bits**.
 
@@ -1292,7 +1237,7 @@ IC = −log₂ 0.00176 = −ln 0.00176 / ln 2 = 6.342 / 0.6931 = **9.150 bits**.
 </details>
 
 <details>
-<summary><b>P16 🟡.</b> Using the slide 21 tree, compute Lin similarity for hill, shore and hill, natural-elevation.</summary>
+<summary><b>P16 🟡.</b> Using Lin's tree (§14.2), compute Lin similarity for hill, shore and hill, natural-elevation.</summary>
 
 IC values (bits): hill 15.691, shore 13.546, natural-elevation 13.111, geological-formation 9.150.
 
@@ -1303,7 +1248,7 @@ hill, natural-elevation: 2 × 13.111 / (15.691 + 13.111) = 26.222 / 28.802 = **0
 </details>
 
 <details>
-<summary><b>P17 🔴.</b> Compute the Jiang-Conrath distance and similarity for hill, coast on the slide 21 tree.</summary>
+<summary><b>P17 🔴.</b> Compute the Jiang-Conrath distance and similarity for hill, coast on Lin's tree (§14.2).</summary>
 
 dist = IC(hill) + IC(coast) − 2·IC(LCS) = 15.6913 + 15.4986 − 2 × 9.1502 = 31.1899 − 18.3004 = **12.889 bits** (with three-decimal IC values the subtraction gives 12.890; the difference is only rounding). sim_JCN = 1/12.889 = **0.0776**.
 
@@ -1333,7 +1278,7 @@ clown appears in 2 plays: idf = log₁₀(4/2) = 0.301. Twelfth Night: tf = 1 + 
 </details>
 
 <details>
-<summary><b>P21 🟡 (numerical).</b> From slide 34's matrix (total 19), compute PMI(digital, computer), PMI(information, result) and PMI(information, computer), and the PPMI of each.</summary>
+<summary><b>P21 🟡 (numerical).</b> From the context-count matrix of §20 (total 19), compute PMI(digital, computer), PMI(information, result) and PMI(information, computer), and the PPMI of each.</summary>
 
 Row sums: digital 4, information 11. Column sums: computer 3, result 5.
 
@@ -1346,7 +1291,7 @@ PMI(information, computer) = log₂[(1/19) / ((11/19)(3/19))] = log₂(19/33) = 
 </details>
 
 <details>
-<summary><b>P22 🟡.</b> Recompute the three cosines of slide 38 and say which pair is most similar.</summary>
+<summary><b>P22 🟡.</b> Recompute the three cosines of §22.1 and say which pair is most similar.</summary>
 
 apricot (1,0,0), digital (0,1,2), information (1,6,1).
 
@@ -1370,12 +1315,12 @@ d = 0, −1, +1, 0, 0, so Σd² = 2. ρ = 1 − 6·2 / (5·(25 − 1)) = 1 − 1
 <details>
 <summary><b>P24 🟢.</b> Classify as intrinsic or extrinsic: (a) Spearman correlation with SimLex-999 ratings; (b) accuracy on TOEFL synonym questions; (c) improvement in WSD accuracy when a similarity measure is used; (d) correlation with 30 pairs rated by students.</summary>
 
-(a) **intrinsic**; (b) **extrinsic** (task-based, as on slide 26); (c) **extrinsic**; (d) **intrinsic**.
+(a) **intrinsic**; (b) **extrinsic** (task-based, as in §17); (c) **extrinsic**; (d) **intrinsic**.
 
 </details>
 
 <details>
-<summary><b>P25 🔴.</b> On slide 34's matrix, cosine(digital, information) is 0.673 with raw counts but 0 with PPMI. Explain, and say whether this means PPMI is a bad idea.</summary>
+<summary><b>P25 🔴.</b> On the context-count matrix of §20, cosine(digital, information) is 0.673 with raw counts but 0 with PPMI. Explain, and say whether this means PPMI is a bad idea.</summary>
 
 PPMI keeps only above-chance cells. digital's only positive PMI is with *computer* (1.663); information's are with *data* (0.566) and *result* (0.467). Their shared contexts (computer for information: −0.797; data and result for digital: −0.559 and −0.074) are all below chance and clipped to 0, so the vectors share no non-zero column and the cosine is 0. This is an artefact of only 19 counts: probabilities are too noisy. On real corpora with millions of co-occurrences PPMI vectors work much better than raw counts, so PPMI is not a bad idea; it needs enough data (and is often combined with smoothing).
 
@@ -1388,13 +1333,13 @@ PPMI keeps only above-chance cells. digital's only positive PMI is with *compute
 
 **Distributional (PPMI from news):** (1) huge coverage, learns new terms automatically from the same domain as the queries; (2) no expert labour, just text. Drawbacks: mixes senses in one vector, finds related or opposite words (lower precision), needs a large corpus and good tokenization.
 
-**Recommendation:** use distributional vectors (today, embeddings derived from the same PPMI idea, §26.3) for broad recall when expanding queries, and use IndoWordNet to filter or re-rank expansions (keep true synonyms and hyponyms, drop antonyms). Evaluate intrinsically on a small set of human-rated Kannada word pairs and extrinsically by retrieval accuracy.
+**Recommendation:** use distributional vectors (today, embeddings derived from the same PPMI idea, §25.3) for broad recall when expanding queries, and use IndoWordNet to filter or re-rank expansions (keep true synonyms and hyponyms, drop antonyms). Evaluate intrinsically on a small set of human-rated Kannada word pairs and extrinsically by retrieval accuracy.
 
 </details>
 
 ---
 
-## 30. 🧾 Cheat Sheet
+## 29. 🧾 Cheat Sheet
 
 | Term | One-line meaning |
 |---|---|
@@ -1427,7 +1372,7 @@ PPMI keeps only above-chance cells. digital's only positive PMI is with *compute
 | PPMI | max(PMI, 0) | ≥ 0 |
 | cosine | A·B / (‖A‖ ‖B‖) | [0, 1] for counts |
 
-**Slide numbers to remember:** nickel-coin 0.5, fund-budget 0.5, nickel-currency 0.25, nickel-money 0.17, coinage-Richter 0.17; Lin(hill, coast) = 0.59; cos(apricot, information) = 0.16, cos(digital, information) = 0.58, cos(apricot, digital) = 0.
+**Numbers to remember:** nickel-coin 0.5, fund-budget 0.5, nickel-currency 0.25, nickel-money 0.17, coinage-Richter 0.17; Lin(hill, coast) = 0.59; cos(apricot, information) = 0.16, cos(digital, information) = 0.58, cos(apricot, digital) = 0.
 
 ```python
 from nltk.corpus import wordnet as wn, brown
@@ -1441,9 +1386,9 @@ wn.synset('bass.n.03').hypernym_paths()            # 2 paths to entity.n.01
 
 ---
 
-## 31. 📚 Go Deeper: Curated Links
+## 30. 📚 Go Deeper: Curated Links
 
-The lecture slides contain no hyperlinks. All links below were checked and open.
+All links below were checked and open.
 
 | What | Why | Link |
 |---|---|---|
@@ -1452,14 +1397,30 @@ The lecture slides contain no hyperlinks. All links below were checked and open.
 | WordNet in Python | every function used in this note | [NLTK WordNet HOWTO](https://www.nltk.org/howto/wordnet.html) · [nltk.wsd (Lesk)](https://www.nltk.org/api/nltk.wsd.html) |
 | WordNet overview | history, structure, other-language wordnets | [Wikipedia: WordNet](https://en.wikipedia.org/wiki/WordNet) |
 | Resnik (1995) | the information-content measure of §15 and its evaluation | [arXiv cmp-lg/9511007](https://arxiv.org/abs/cmp-lg/9511007) |
-| Church & Hanks | PMI for words (slide 36) | [ACL 1989, P89-1010](https://aclanthology.org/P89-1010/) · [Computational Linguistics 1990, J90-1003](https://aclanthology.org/J90-1003/) |
-| Turney (2001) | PMI-IR on TOEFL synonym questions (§26.1) | [arXiv cs/0212033](https://arxiv.org/abs/cs/0212033) |
+| Church & Hanks | PMI for words (§21.2) | [ACL 1989, P89-1010](https://aclanthology.org/P89-1010/) · [Computational Linguistics 1990, J90-1003](https://aclanthology.org/J90-1003/) |
+| Turney (2001) | PMI-IR on TOEFL synonym questions (§25.1) | [arXiv cs/0212033](https://arxiv.org/abs/cs/0212033) |
 | Word2Vec | the step from count vectors to learned embeddings | [Mikolov et al. 2013, arXiv 1301.3781](https://arxiv.org/abs/1301.3781) |
 | Word2Vec = PMI | why §21's PPMI matrix is still relevant | [Levy & Goldberg, NeurIPS 2014](https://papers.nips.cc/paper/5477-neural-word-embedding-as-implicit-matrix-factorization) · [Levy, Goldberg & Dagan, TACL 2015](https://aclanthology.org/Q15-1016/) |
 | Similarity vs relatedness | a benchmark built to separate them | [SimLex-999](https://fh295.github.io/simlex.html) |
-| WSD in translation | §26.5 | [Carpuat & Wu, EMNLP-CoNLL 2007](https://aclanthology.org/D07-1007/) |
+| WSD in translation | §25.5 | [Carpuat & Wu, EMNLP-CoNLL 2007](https://aclanthology.org/D07-1007/) |
 | Indian-language wordnets | Kannada, Hindi and 16 more | [IndoWordNet (CFILT, IIT Bombay)](https://www.cfilt.iitb.ac.in/indowordnet/) |
-| Lin (1998) | "An Information-Theoretic Definition of Similarity", ICML 1998: source of slide 21's tree and §16's formula | (paper title for library search) |
+| Lin (1998) | "An Information-Theoretic Definition of Similarity", ICML 1998: source of the probability tree of §14.2 and §16's formula | (paper title for library search) |
+
+---
+
+## Appendix: Errors in the Class Slides
+
+The lecture slides (*Lecture 5.pdf*, 40 slides; numbers are PDF pages) contain the following slips. None changes the main ideas, but each is worth knowing for an exam answer.
+
+- **Slide 18, "ranges from 0 to 1 (identity)".** Printed right after the pathlen definition, so it reads as a statement about pathlen. Correct: pathlen takes the values 1, 2, 3, … (1 for identity); it is **sim_path** = 1/pathlen that lies in (0, 1].
+- **Slide 18, wordsim formula.** The subscript under "max" is broken across two lines. Correct: max over c₁ ∈ senses(w₁), c₂ ∈ senses(w₂) of sim(c₁, c₂).
+- **Slides 20 vs 21, P(root).** Slide 20 says P(root) = 1, but slide 21's figure (Lin, 1998) shows entity = 0.395, because it was built with an older WordNet that had several separate noun top nodes. Correct for WordNet 3.0: all nouns sit under entity.n.01, so P(entity) = 1.
+- **Slide 22, "words(c) = children of c".** Correct: all **descendants** (children, grandchildren, …); the slide's own example puts *hill* and *coast* under geological formation, but they are grandchildren.
+- **Slide 25, Lin's formula.** "IC(description(A,B)-IC(common(A,B))" lacks a closing parenthesis (should be IC(description(A, B)) − IC(common(A, B))), and the final measure is never stated. Correct: sim_Lin(A, B) = IC(common(A, B)) / IC(description(A, B)) = 2·IC(LCS) / (IC(c₁) + IC(c₂)).
+- **Slides 37-38, PPMI vs raw counts.** Slide 37 defines Aᵢ, Bᵢ as PPMI values, but slide 38's example uses raw counts, from a different toy table (with a *large* column) than slide 34's. Its arithmetic is right for its own table (0.16, 0.58, 0).
+- **Slides 7-8, "H₂0".** Written with a digit zero. Correct: H₂O (letter O).
+- **Slide 3, numbering and kinds of homonym.** The list jumps from the unnumbered definition to "2. Homographs" and "3. Homophones", and never says that a pair can be one without the other (*bass*/*bass* is a homograph but not a homophone).
+- **Slide 26, "Malapropism (spelling error) detection".** A malapropism is a **real-word** error (*flamingo* for *flamenco*), not an ordinary non-word typo (*teh*). Slide 39 drops the word "malapropism".
 
 ---
 
