@@ -48,6 +48,11 @@ Class examples: [neural networks from scratch](Introduction-To-Generative-AI/Not
 2. [Lexical Processing, Part 1](Introduction-To-SNLP/Notes/02-Lexical-Processing-Part-1.md) · [notebook](Introduction-To-SNLP/Notes/code/02_lexical_deep_dive.ipynb)
 3. [Lexical Processing, Part 2: Minimum Edit Distance](Introduction-To-SNLP/Notes/03-Minimum-Edit-Distance.md) · [notebook](Introduction-To-SNLP/Notes/code/03_edit_distance_deep_dive.ipynb)
 4. [Syntactic Processing: Constituency & Dependency Parsing](Introduction-To-SNLP/Notes/04-Syntactic-Processing-Parsing.md) · [notebook](Introduction-To-SNLP/Notes/code/04_parsing_deep_dive.ipynb)
+5. [Semantic Processing: Word Senses, WordNet & Word Similarity](Introduction-To-SNLP/Notes/05-Semantic-Processing.md) · [notebook](Introduction-To-SNLP/Notes/code/05_semantic_deep_dive.ipynb)
+6. [Speech Processing: Motivation, Applications & Speech Production](Introduction-To-SNLP/Notes/06-Speech-Processing-Motivation-and-Production.md) · [notebook](Introduction-To-SNLP/Notes/code/06_speech_production_deep_dive.ipynb)
+7. [Designing Spoken LLMs](Introduction-To-SNLP/Notes/07-Designing-Spoken-LLMs.md) · [notebook](Introduction-To-SNLP/Notes/code/07_spoken_llm_deep_dive.ipynb)
+8. [Speech Acquisition & the Nature of the Speech Signal](Introduction-To-SNLP/Notes/08-Speech-Acquisition-and-Signal-Nature.md) · [notebook](Introduction-To-SNLP/Notes/code/08_speech_acquisition_deep_dive.ipynb)
+9. [Speech Feature Extraction: Spectrograms, Mel Scale & MFCC](Introduction-To-SNLP/Notes/09-Speech-Feature-Extraction.md) · [notebook](Introduction-To-SNLP/Notes/code/09_feature_extraction_deep_dive.ipynb)
 
 Class examples: [lexical processing, hands-on](Introduction-To-SNLP/Notes/code/lexical_processing_hands_on.ipynb)
 
