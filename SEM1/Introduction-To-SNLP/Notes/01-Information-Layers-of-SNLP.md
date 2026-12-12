@@ -2,13 +2,11 @@
 
 > **Course:** Introduction to Speech & Natural Language Processing (1-credit elective) · Dr. Krishnendu Ghosh · IIIT Dharwad
 >
-> **Lectures:** Lecture 0 (course intro) and Lecture 1 (Information Layers of SNLP), Sep 2026
->
-> **Sources:** `Lecture 0.pdf`, `Lecture 1.pdf`. No transcript for these two; the 30 Sep transcript (Note 02) refers back to them.
+> **Topic:** Course overview, the history of SNLP, and the seven information layers of language
 >
 > **Notebooks:** [`code/01_language_layers_deep_dive.ipynb`](code/01_language_layers_deep_dive.ipynb) (Parts A–M: plural rules on CMUdict, morphology, a CKY parser from scratch, WordNet, Lesk, first-order logic, formants, minimal pairs, speech acts, centering, practice checks) · [`code/lexical_processing_hands_on.ipynb`](code/lexical_processing_hands_on.ipynb), Parts H–I (syntax tree, word senses). Figures: [`code/figures_01.py`](code/figures_01.py).
 >
-> **Level tags:** 🟢 core (slides) · 🟡 standard depth expected in quizzes/assignments · 🔴 beyond syllabus (for depth and interviews)
+> **Level tags:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 
 ---
 
@@ -40,7 +38,7 @@
 
 ## 1. Big Picture
 
-**About the course (Lecture 0):** a **high-level** introduction to speech and NLP that focuses on **applications, pipelines and intuition**: how machines process speech and text, and how systems like **voice assistants** and **chatbots** work. Big picture plus small hands-on toy models; **not deep theory**.
+**About the course:** a **high-level** introduction to speech and NLP that focuses on **applications, pipelines and intuition**: how machines process speech and text, and how systems like **voice assistants** and **chatbots** work. Big picture plus small hands-on toy models; **not deep theory**.
 
 **Objectives:** know what SNLP can do · learn the **speech → text → meaning** pipeline · build intuition · know the key components before building models · explore common tasks · build small toy models.
 
@@ -59,26 +57,26 @@ flowchart LR
 | 4 | Speech applications: ASR pipeline, Whisper / wav2vec, TTS pipeline | 2 | |
 | 6 | NLP applications: text classification, sentiment, POS, NER, dependency parsing, semantic ambiguity, LLMs, challenges | 3 | |
 
-*(The slides jump from Unit 4 to Unit 6; there is no Unit 5 listed.)*
+*(The syllabus jumps from Unit 4 to Unit 6; there is no Unit 5 listed.)*
 
 ### Assessment & key dates
 
 | Component | Weight | Date |
 |---|---|---|
 | Theoretical assignments (2) | 24% | A1: **14 Oct** · A2: **9 Dec** |
-| **Quizzes (12)** | **36%** | One per class, open about a week (e.g. the 30 Sep quiz was due before the next Tuesday) |
+| **Quizzes (12)** | **36%** | One per class, open about a week (each quiz stays open for about a week) |
 | Project formulation | 20% | Presentation: **23 Dec** |
 | Attendance | 20% / 10% | Semester ends 27 Dec |
 
 > 💡 12 quizzes make up 36% of the grade, so **don't miss weekly quizzes**. The cheat sheets at the end of each note are built for quiz revision.
 
-**Electives rule (from the 30 Sep class):** the "Introduction to …" courses are all **1-credit**; you can **credit two** and audit the rest. Your specialisation vertical later can be different.
+**Electives rule:** the "Introduction to …" courses are all **1-credit**; you can **credit two** and audit the rest. Your specialisation vertical later can be different.
 
 **Books:** Jurafsky & Martin, *Speech and Language Processing* (3rd ed. draft, free online) · Benesty, Sondhi & Huang, *Springer Handbook of Speech Processing* · Bird, Klein & Loper, *NLTK Book* · Huang, Acero & Hon, *Spoken Language Processing* · Rabiner & Juang, *Fundamentals of Speech Recognition*.
 
 ### How to read this note
 
-Sections 1–5 are the slide content (definitions, history, the layer stack). Sections 6–12 take one layer each and go deeper than the slides: the theory behind each layer, the standard algorithm that works at that layer (formant analysis, rewrite rules, morphological segmentation, CKY parsing, Lesk WSD, speech-act classification, centering), and fully worked examples. Section 14 collects the ambiguity found at each layer, section 15 has industry case studies, and section 19 is a 24-problem practice bank with full solutions. Every computable number in this note is produced by the companion notebook.
+Sections 1–5 cover the basics (definitions, history, the layer stack). Sections 6–12 take one layer each and go deeper: the theory behind each layer, the standard algorithm that works at that layer (formant analysis, rewrite rules, morphological segmentation, CKY parsing, Lesk WSD, speech-act classification, centering), and fully worked examples. Section 14 collects the ambiguity found at each layer, section 15 has industry case studies, and section 19 is a 24-problem practice bank with full solutions. Every computable number in this note is produced by the companion notebook.
 
 ---
 
@@ -152,12 +150,12 @@ flowchart BT
     P1[Phonetics: speech sounds] --> P2[Phonology: phonemes] --> M[Morphology: words] --> S[Syntax: phrases & sentences] --> SE[Semantics: literal meaning] --> PR[Pragmatics: meaning in context] --> D[Discourse: across sentences]
 ```
 
-**Two directions (slide diagram):**
+**Two directions:**
 
 - **Analyse** (understand) = go **up**: sounds → … → intended meaning (ASR + NLU).
 - **Generate** (produce) = go **down**: intent → … → sounds (NLG + TTS).
 
-The slide also draws this as an **onion**: each outer ring contains everything inside it.
+The stack can also be drawn as an **onion**: each outer ring contains everything inside it.
 
 > 💡 **Ambiguity exists at every layer.** That's why NLP is hard. Each section below has an example, and section 14 collects them.
 
@@ -294,7 +292,7 @@ The notebook (Part I) runs **LPC** (linear predictive coding) on the synthetic w
 
 Phonetics is universal (all possible sounds); phonology is **language-specific** (which sound differences *matter* in this language).
 
-**Slide examples:**
+**Examples:**
 
 - **right / light**, **arrive / alive**: /r/ vs /l/ distinguishes words in English (they are separate **phonemes**). In Japanese they're not distinct, which is why native Japanese speakers find this pair hard.
 - **Bengaluru**: the pronunciation and spelling of names vary by language and region (Bangalore → Bengaluru); phonological rules differ across Kannada and English.
@@ -499,7 +497,7 @@ Index of synthesis for these 8 words = (3 + 5 + 3 + 3 + 3 + 4 + 2 + 1) / 8 = 24 
 
 S = sentence, NP = noun phrase, VP = verb phrase, PP = prepositional phrase. Words group into nested **constituents**.
 
-> 🔴 **Ambiguity!** The notebook's grammar finds **2 parses**: "strawberries-with-chocolate" (PP attached to the noun, as on the slide) vs "eats … with chocolate" (PP attached to the verb, like "eats with a fork"). This **PP-attachment ambiguity** is a classic problem. Compare "I saw the man with the telescope."
+> 🔴 **Ambiguity!** The notebook's grammar finds **2 parses**: "strawberries-with-chocolate" (PP attached to the noun, as in the standard textbook example) vs "eats … with chocolate" (PP attached to the verb, like "eats with a fork"). This **PP-attachment ambiguity** is a classic problem. Compare "I saw the man with the telescope."
 
 **(b) Dependency tree.** Example: *Rolls-Royce said it expects its U.S. sales to remain steady.* Each word points to its **head** with a labelled relation:
 
@@ -516,7 +514,7 @@ said (ROOT)
                             └── xcomp ─▶ steady
 ```
 
-(Universal Dependencies v2 labels; the slide's figure may use the older Stanford label set.)
+(Universal Dependencies v2 labels; older material may use the Stanford label set.)
 Dependency trees show **who did what to whom** directly (subject, object, modifiers), and are popular because they work similarly across languages ([Universal Dependencies](https://universaldependencies.org/) covers 100+ languages including Hindi, Tamil, Telugu, Marathi).
 
 | Constituency | Dependency |
@@ -549,7 +547,7 @@ Every CFG that does not generate the empty string can be converted to an equival
 3. **Replace terminals inside long rules** by new pre-terminals (A → *to* B becomes A → T B, T → *to*).
 4. **Binarise** rules with three or more children: A → B C D becomes A → B X and X → C D.
 
-The notebook (Part C) converts the slide's grammar (which has VP → V NP PP and NP → N) with NLTK: the result has `VP -> V VP@$@V`, `VP@$@V -> NP PP` and `NP -> 'Alice'` etc., and the parse count stays **2** both before and after conversion.
+The notebook (Part C) converts the grammar (which has VP → V NP PP and NP → N) with NLTK: the result has `VP -> V VP@$@V`, `VP@$@V -> NP PP` and `NP -> 'Alice'` etc., and the parse count stays **2** both before and after conversion.
 
 ### 9.2 The CKY algorithm 🟡
 
@@ -680,7 +678,7 @@ Common representations of meaning:
 - Core for **word embeddings** (Word2Vec, GloVe: Unit 3), **translation**, **chatbots**, **question answering**.
 - Resolves **word sense disambiguation (WSD)**. Example: **"bank"** → *financial institution* or *river bank* (WordNet lists **18** senses; notebook Part I).
 
-From the 30 Sep class: "blood **bank**" (repository), "my money is in the **bank**" (account/institution), "the **bank** declared a strike" (its employees/union), "**river bank**" (geography). Choosing the sense needs context from the semantic level, not the lexical level.
+Examples: "blood **bank**" (repository), "my money is in the **bank**" (account/institution), "the **bank** declared a strike" (its employees/union), "**river bank**" (geography). Choosing the sense needs context from the semantic level, not the lexical level.
 
 ### 10.1 First-order logic as a meaning representation 🟡
 
@@ -704,7 +702,7 @@ FOL has **constants** (alice, nlp), **variables** (x, y), **predicates** (studen
 
 *Sanity check:* `nltk.sem` evaluates all six formulas in the same model and returns True, True, True, True, True, False. Sentence 5 shows **quantifier-scope ambiguity**: one English sentence, two logical forms, different truth values. Note that 5b entails 5a but not the other way round.
 
-**Event semantics** (the slide's form, $`\exists e.\ \text{Eating}(e) \land \dots`$) introduces an event variable e so that any number of modifiers can be added as extra conjuncts (… ∧ Time(e, yesterday) ∧ Instrument(e, fork)) without changing the arity of the predicate.
+**Event semantics** (the standard form, $`\exists e.\ \text{Eating}(e) \land \dots`$) introduces an event variable e so that any number of modifiers can be added as extra conjuncts (… ∧ Time(e, yesterday) ∧ Instrument(e, fork)) without changing the arity of the predicate.
 
 ### 10.2 Lexical semantics and WordNet 🟡
 
@@ -988,7 +986,7 @@ Modern end-to-end neural models (Whisper + an LLM) learn many of these layers im
 - **Morphology + syntax:** subject–verb agreement ("The list of items **are** long" → *is*; the head noun is *list*, not *items*, so the checker needs the parse, not the nearest noun); wrong verb forms (*have went*).
 - **Semantics / lexical choice:** confusables (*their/there/they're*, *affect/effect*), which share pronunciation (a phonology fact) but differ in meaning.
 - **Pragmatics:** tone and formality suggestions (rewriting a blunt request as an indirect one is exactly Searle's direct → indirect speech act).
-- **Rules vs learning:** LanguageTool is open source and largely built on hand-written error **patterns** (symbolic era methods, still useful for precision), complemented by statistical/neural models; commercial checkers rely mostly on neural sequence-to-sequence correction. The slide's robustness requirement is front and centre: the input is by definition ungrammatical, and the system must still parse it well enough to propose a fix.
+- **Rules vs learning:** LanguageTool is open source and largely built on hand-written error **patterns** (symbolic era methods, still useful for precision), complemented by statistical/neural models; commercial checkers rely mostly on neural sequence-to-sequence correction. The robustness requirement is front and centre: the input is by definition ungrammatical, and the system must still parse it well enough to propose a fix.
 
 ---
 
@@ -1035,7 +1033,7 @@ def plural_suffix(singular_phones):
     return ["Z"]                               # elsewhere: underlying /z/
 ```
 
-The older shared notebook [`code/lexical_processing_hands_on.ipynb`](code/lexical_processing_hands_on.ipynb) (Parts H–I) draws the slide's syntax tree and lists the WordNet senses of *bank*.
+The older shared notebook [`code/lexical_processing_hands_on.ipynb`](code/lexical_processing_hands_on.ipynb) (Parts H–I) draws the syntax tree and lists the WordNet senses of *bank*.
 
 ---
 

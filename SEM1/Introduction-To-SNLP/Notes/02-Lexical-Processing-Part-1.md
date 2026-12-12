@@ -2,15 +2,13 @@
 
 > **Course:** Introduction to Speech & Natural Language Processing · Dr. Krishnendu Ghosh · IIIT Dharwad
 >
-> **Lecture:** Lecture 2, 30 Sep 2026 (46 + 15 min). Sentence segmentation onwards continues next class.
+> **Topic:** Lexical processing: morphemes, lexemes, tokens and types, stemming, lemmatization, segmentation, tokenization and normalisation
 >
-> **Sources:** `Lecture 2.pdf` + both 30 Sep transcript parts
+> **Notebooks:** [`code/lexical_processing_hands_on.ipynb`](code/lexical_processing_hands_on.ipynb), Parts A–G (basic demos) · [`code/02_lexical_deep_dive.ipynb`](code/02_lexical_deep_dive.ipynb), Parts A–J (every number in the deep-dive sections, worked examples and practice solutions of this note). Figures: [`code/figures_02.py`](code/figures_02.py). Course Colab code: [Lexical processing Colab](https://colab.research.google.com/drive/1I5S7q_jiuAACft0xSXBos0qJwvWnYGKn?usp=sharing)
 >
-> **Notebooks:** [`code/lexical_processing_hands_on.ipynb`](code/lexical_processing_hands_on.ipynb), Parts A–G (class-level demos) · [`code/02_lexical_deep_dive.ipynb`](code/02_lexical_deep_dive.ipynb), Parts A–J (every number in the deep-dive sections, worked examples and practice solutions of this note). Figures: [`code/figures_02.py`](code/figures_02.py). The professor's own Colab code: [Lecture 2 Colab](https://colab.research.google.com/drive/1I5S7q_jiuAACft0xSXBos0qJwvWnYGKn?usp=sharing)
+> **Assessment:** Theoretical Assignment 1 is due **14 Oct** and is based on this topic; the quiz stays open for about a week.
 >
-> **Assessment:** the quiz for this lecture was due before the next Tuesday. Theoretical Assignment 1 is due **14 Oct** and is (per class) based on this lecture.
->
-> **Difficulty tags:** 🟢 core/syllabus · 🟡 needs practice · 🔴 beyond the slides (deep dive or bridge to later lectures)
+> **Difficulty tags:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 
 ---
 
@@ -31,13 +29,14 @@
 13. [Text Normalization, Case Folding, Unicode & Stop Words](#13-text-normalization-case-folding-unicode--stop-words-)
 14. [Bridge: Edit Distance (Levenshtein)](#14-bridge-edit-distance-levenshtein-)
 15. [Real-World Case Studies](#15-real-world-case-studies-)
-16. [Class Q&A: Code-Mixed Social Media Text](#16-class-qa-code-mixed-social-media-text-)
-17. [Professor Emphasised](#17--professor-emphasised)
+16. [Code-Mixed Social Media Text](#16-code-mixed-social-media-text-)
+17. [Key Takeaways](#17--key-takeaways)
 18. [Common Confusions](#18-️-common-confusions)
 19. [Quiz-Style Questions](#19--quiz-style-questions)
 20. [Practice Problems](#20--practice-problems)
 21. [Cheat Sheet](#21--cheat-sheet)
 22. [Go Deeper](#22--go-deeper-curated-links)
+23. [Appendix: Errors in the Class Slides](#appendix-errors-in-the-class-slides)
 
 ---
 
@@ -75,7 +74,7 @@ flowchart LR
 | **Affix** | A morpheme that **adheres to the stem**, often with a **grammatical function** |
 | **Morphological parser** | Splits a word into its morphemes: **cats → cat + s** |
 
-**Professor's explanation:** in *unhappy*, both **un** and **happy** carry meaning (negation; a pleasant state). Splitting further ("u", "n", "hap") destroys the meaning, so the morphemes are un + happy.
+**Why these are the morphemes:** in *unhappy*, both **un** and **happy** carry meaning (negation; a pleasant state). Splitting further ("u", "n", "hap") destroys the meaning, so the morphemes are un + happy.
 
 **Morpheme is the umbrella term:**
 
@@ -94,7 +93,7 @@ flowchart LR
 
 Notebook Part C has a toy parser: `unhappiness → un- + happy + -ness`, `drawings → draw + -ing + -s`, `unavailable → un- + available`.
 
-### Inflection vs derivation (beyond slides) 🟡
+### Inflection vs derivation 🟡
 
 Affixes come in two flavours, and the distinction explains why stemmers and lemmatizers behave differently:
 
@@ -130,11 +129,11 @@ So a lemmatizer maps **inflected** forms to one lemma, while a stemmer also stri
 | **Stemming** | **Rule-based truncation** to a stem | computing → comput |
 
 ### Lexeme vs word vs lemma (the most confusing trio)
-**Professor's analogy:** you're watching someone running and want to describe it. In your mind there's the **concept** RUN: that's the **lexeme**. When you write *"He is running"*, the form that appears on paper is the **word**. A computer needs a **string** to stand for the concept: that's the **lemma** "run".
+**Analogy:** you're watching someone running and want to describe it. In your mind there's the **concept** RUN: that's the **lexeme**. When you write *"He is running"*, the form that appears on paper is the **word**. A computer needs a **string** to stand for the concept: that's the **lemma** "run".
 
-> 🇮🇳 **Sanskrit analogy (professor):** remember **शब्दरूप (śabda-rūpa)** and **धातुरूप (dhātu-rūpa)** from school? A lexeme is like the root (धातु/शब्द) together with its whole table of forms. The dictionary lists only **run**, not run/runs/ran/running.
+> 🇮🇳 **Sanskrit analogy:** remember **शब्दरूप (śabda-rūpa)** and **धातुरूप (dhātu-rūpa)** from school? A lexeme is like the root (धातु/शब्द) together with its whole table of forms. The dictionary lists only **run**, not run/runs/ran/running.
 
-**Class Q:** *Is every word a lexeme?* **Answer:** a lexeme is the **conceptual** form; a word is its **realisation** in text. While the idea is in your mind it's a lexeme; once you use it in a sentence it becomes a word.
+**Q:** *Is every word a lexeme?* **Answer:** a lexeme is the **conceptual** form; a word is its **realisation** in text. While the idea is in your mind it's a lexeme; once you use it in a sentence it becomes a word.
 
 ### Lexeme vs morpheme: opposite directions
 
@@ -146,7 +145,7 @@ So a lemmatizer maps **inflected** forms to one lemma, while a stemmer also stri
 
 They can coincide: in *ran*, the only morpheme is "ran" itself, while the lexeme is RUN.
 
-### Types vs tokens: the slide's examples
+### Types vs tokens: examples
 **"Data is the new oil. Data drives decisions."**
 
 - **Tokens = 8**: Data, is, the, new, oil., Data, drives, decisions.
@@ -166,13 +165,13 @@ They can coincide: in *ran*, the only morpheme is "ran" itself, while the lexeme
 - *"All terms are words (or multi-word phrases), but not all words are terms."*
 - A term can be a single token or **several tokens together** ("myocardial infarction", "machine learning").
 
-**Class Q: is "domain" the same as language?** No. Domain = **application area** (legal, medical, physics, chemistry), not English vs Hindi.
+**Q: is "domain" the same as language?** No. Domain = **application area** (legal, medical, physics, chemistry), not English vs Hindi.
 
 ---
 
 ## 4. Four Perspectives: Grouping the Terms 🟢
 
-The professor stressed that these terms aren't redundant. **Each comes from a different perspective/application:**
+These terms are not redundant. **Each comes from a different perspective/application:**
 
 | Group | Terms | Perspective | Typical use |
 |---|---|---|---|
@@ -181,7 +180,7 @@ The professor stressed that these terms aren't redundant. **Each comes from a di
 | **3. Morpheme – Stem – Affix** | How is the word **built**? | **Morphological** (word-building) | Stemming, morphological parsing |
 | **4. Term** | Which **domain concepts** are present? | **Domain-specific** | Summarisation, information extraction |
 
-**Example of group 4 (from class):** summarising a 10-page **patient history** for a busy doctor. Whether the **medical terms** (symptoms, diagnoses) appear in the summary matters; which city or month the patient visited doesn't. Similarly for **legal** summarisation, the legal terms matter, not the addresses.
+**Example of group 4 :** summarising a 10-page **patient history** for a busy doctor. Whether the **medical terms** (symptoms, diagnoses) appear in the summary matters; which city or month the patient visited doesn't. Similarly for **legal** summarisation, the legal terms matter, not the addresses.
 
 ---
 
@@ -199,7 +198,7 @@ The professor stressed that these terms aren't redundant. **Each comes from a di
 | Handling unseen words, LLMs | **Sub-word** | See below and §12 |
 | Morphological parsing | Word (input) → morphemes (output) | |
 
-### Sub-word tokens (the professor's *unavailable* example) 🔴
+### Sub-word tokens (the *unavailable* example) 🔴
 If training data contains *un-* and *available* but never *unavailable*, then treating *unavailable* as one token gives an **out-of-vocabulary (OOV)** word with no meaning. Splitting it into **un + available** recovers the meaning from known pieces.
 
 This is exactly what modern tokenizers do:
@@ -207,21 +206,21 @@ This is exactly what modern tokenizers do:
 - **BPE** (Byte-Pair Encoding: GPT family, byte-level), **WordPiece** (BERT and its descendants), **Unigram LM** via the **SentencePiece** toolkit (T5, ALBERT, XLNet, mBART). SentencePiece can also train BPE models (LLaMA's tokenizer is a SentencePiece BPE model).
 - They learn sub-word pieces automatically from frequency. Notebook Part G implements BPE from scratch: `unavailable → [un, available]`, `undoable → [un, do, able]`. The full algorithm, with a hand-worked example, is in §12.
 
-**Class Q:** *Are word, sub-word and character tokens all in one library?* **A:** It depends on the application. In machine translation you may need word level **and** sub-word level (e.g. plural markers differ between languages). But **at any single step, you work with one kind of token.**
+**Q:** *Are word, sub-word and character tokens all in one library?* **A:** It depends on the application. In machine translation you may need word level **and** sub-word level (e.g. plural markers differ between languages). But **at any single step, you work with one kind of token.**
 
 ---
 
 ## 6. Types, Tokens & Vocabulary Richness 🟡
 
-**Professor's motivation:** to judge **how rich** a language or an author's vocabulary is. A person who knows 100 words reuses them constantly (low type count); an author who knows 1,000 words has many more types for the same number of tokens.
+**Motivation:** to judge **how rich** a language or an author's vocabulary is. A person who knows 100 words reuses them constantly (low type count); an author who knows 1,000 words has many more types for the same number of tokens.
 
-**Type–Token Ratio (TTR)** (beyond slides). With $`N`$ tokens and $`V`$ types,
+**Type–Token Ratio (TTR)**. With $`N`$ tokens and $`V`$ types,
 
 ```math
 \text{TTR} = \frac{V}{N}, \qquad 0 < \text{TTR} \le 1 .
 ```
 
-TTR = 1 means no word repeats; a small TTR means heavy repetition. Notebook Part A of the class notebook, first 20,000 alphabetic tokens:
+TTR = 1 means no word repeats; a small TTR means heavy repetition. Notebook Part A, first 20,000 alphabetic tokens:
 
 | Text | Types | TTR |
 |---|---|---|
@@ -232,9 +231,9 @@ TTR = 1 means no word repeats; a small TTR means heavy repetition. Notebook Part
 
 ⚠️ TTR always falls as the text gets longer, so compare equal-length samples. **Why?** Every new token is either a new type (V grows by 1) or a repeat (V unchanged), so V grows at most as fast as N, and in practice much more slowly (Heaps' law, §7): $`V \approx kN^{\beta}`$ gives $`\text{TTR} \approx kN^{\beta-1}`$, which decreases because $`\beta < 1`$. Comparing a 1,000-word essay with a 100,000-word novel by raw TTR is meaningless.
 
-**Heaps' law (beyond slides):** vocabulary size grows with corpus size as $`V \approx kN^{\beta}`$ with $`\beta \approx 0.4`$–$`0.6`$. **New words never stop appearing** (names, typos, new slang). That's why fixed word vocabularies fail and sub-word tokenization (§5, §12) is needed. Full treatment with fitted parameters in §7.
+**Heaps' law:** vocabulary size grows with corpus size as $`V \approx kN^{\beta}`$ with $`\beta \approx 0.4`$–$`0.6`$. **New words never stop appearing** (names, typos, new slang). That's why fixed word vocabularies fail and sub-word tokenization (§5, §12) is needed. Full treatment with fitted parameters in §7.
 
-**Morphologically rich languages** (in the professor's sense: one word with many derivations) have many more types per token than English. A Kannada or Tamil corpus has a much larger type count than an English one of the same size.
+**Morphologically rich languages** (one word with many derivations) have many more types per token than English. A Kannada or Tamil corpus has a much larger type count than an English one of the same size.
 
 ### Worked example 6.1: types, tokens and TTR under different normalisations 🟢
 
@@ -264,7 +263,7 @@ Four pipelines, each adding one normalisation step (notebook Part B):
 
 ## 7. Zipf's Law & Heaps' Law 🟡
 
-*Beyond the slides, but the reason why stop words, sub-word tokenizers and smoothing exist.* Figures: [`code/figures_02.py`](code/figures_02.py); numbers: deep-dive notebook Part A.
+*Advanced material, but the reason why stop words, sub-word tokenizers and smoothing exist.* Figures: [`code/figures_02.py`](code/figures_02.py); numbers: deep-dive notebook Part A.
 
 ### 7.1 Zipf's law: the rank–frequency law
 
@@ -393,14 +392,14 @@ Two ways to reduce word variants to a common base:
 
 (Real outputs: NLTK Porter vs WordNet lemmatizer in notebook Part B.)
 
-**Professor's key points:**
+**Key points:**
 
 - Stemming: *"we don't think much; we see the longest possible suffix or prefix and take it out. Whatever remains is the stem."* Crude, but fast, and *"in most cases mistakes don't change application performance too much."*
 - Lemmatization: *"not fast, needs a dictionary lookup"*. It checks that the resulting pieces are valid dictionary words.
 
-> 📝 **Slide vs reality:** the slides list "Better, best → lemma: good". WordNet's lemmatizer returns **good** for *better* but **best** for *best* (it treats "best" as its own lemma). Dictionaries differ; linguistically, both are forms of GOOD.
+> 📝 **Dictionary differences:** a common textbook claim is "better, best → lemma: good". ⚠️ The class slides state this (see Appendix). WordNet's lemmatizer returns **good** for *better* but **best** for *best* (it treats "best" as its own lemma). Dictionaries differ; linguistically, both are forms of GOOD.
 
-### The stemming slide example (Treasure Island)
+### Stemming example: Treasure Island
 > *This was not the map we found in Billy Bones's chest, but an accurate copy, complete in all things-names and heights and soundings-with the single exception of the red crosses and the written notes.*
 
 → *thi wa not the map we found in billi bone s chest but an accur copi complet in all thing name and height and sound with the singl except of the red cross and the written note*
@@ -497,7 +496,7 @@ The most famous stemming algorithm (Martin Porter, 1980).
 - A **series of rewrite rules run in series**.
 - A **cascade**: the output of each pass feeds the next pass.
 
-**Sample rules (slide):**
+**Sample rules:**
 
 | Rule | Example |
 |---|---|
@@ -507,9 +506,9 @@ The most famous stemming algorithm (Martin Porter, 1980).
 
 The vowel condition stops "sing" from becoming "s". Rules always have **exceptions**, so mistakes happen.
 
-> 📝 NLTK's Porter implementation gives *relational → relat*, because later passes in the cascade remove more (step 5a drops the final "-e" of *relate*). The slide shows the result of one rule in isolation. Notebook Part B.
+> 📝 NLTK's Porter implementation gives *relational → relat*, because later passes in the cascade remove more (step 5a drops the final "-e" of *relate*). The table shows the result of one rule in isolation. Notebook Part B.
 
-The professor asked the class to *"explore what rules Porter has created"*. The complete algorithm follows; the deep-dive notebook Part C re-implements it with a rule-by-rule trace and checks it against NLTK on all 41,487 word types in the Gutenberg corpus (identical except for words of length ≤ 2, which Porter's reference code leaves untouched).
+Worth exploring: what rules Porter created. The complete algorithm follows; the deep-dive notebook Part C re-implements it with a rule-by-rule trace and checks it against NLTK on all 41,487 word types in the Gutenberg corpus (identical except for words of length ≤ 2, which Porter's reference code leaves untouched).
 
 ### 9.1 Consonants, vowels and the measure m 🟡
 
@@ -620,8 +619,6 @@ For each step we find the longest matching suffix, compute m of the **remaining 
 
 ## 10. Sentence Segmentation 🟡
 
-*Started at the end of 30 Sep; continues next class.*
-
 - **"!" and "?"** are mostly **unambiguous** sentence boundaries.
 - **"." is very ambiguous**:
   - Abbreviations: *Dr.*, *Inc.*, *Mr.*, *Rs.*
@@ -634,14 +631,14 @@ For each step we find the longest matching suffix, compute m of the **remaining 
 2. An **abbreviation dictionary** helps.
 3. Then sentence segmentation can often be done with simple rules on top of the tokenization.
 
-**Q (professor): what is the token for this task?** **Word.** You need to know *what word the period belongs to* ("Dr" is a known abbreviation; "4.3" is a number).
+**Q: what is the token for this task?** **Word.** You need to know *what word the period belongs to* ("Dr" is a known abbreviation; "4.3" is a number).
 
 Notebook Part D on *"Dr. Rao joined IIIT Dharwad in 2020. The fee rose by .02% to Rs. 4.3 lakh! …"*:
 
 - A naive split on ". " gives 10 broken "sentences" (*"Dr."*, *"Mr."* alone…).
 - NLTK **Punkt** (learned abbreviations) fixes *Dr.*, *Mr.*, *Inc.*, *p.m.*, but still breaks after **"Rs."**. It has never seen Indian currency abbreviations, so domain-specific abbreviation lists matter.
 
-### 10.1 Sentence segmentation as classification (beyond slides) 🟡
+### 10.1 Sentence segmentation as classification 🟡
 
 Every candidate boundary character (".", "!", "?") gets a binary label **EOS / not-EOS**. Useful features for a period at the end of token *w* followed by token *w′*:
 
@@ -673,7 +670,7 @@ Every candidate boundary character (".", "!", "?") gets a binary label **EOS / n
 
 1. "a.m. on Monday" is correctly kept together by Punkt because the next word is lower-case.
 2. The URL *www.iiitdwd.ac.in.* contains three internal periods; only the last one is a boundary. A tokenizer that recognises URLs first (§11) solves this for any method.
-3. Adding five domain abbreviations fixed every error. **Domain-specific abbreviation lists are cheap and effective**, exactly the professor's point.
+3. Adding five domain abbreviations fixed every error. **Domain-specific abbreviation lists are cheap and effective**, a general lesson.
 
 **Sanity check:** 12 naive pieces − 7 false splits + 1 missed boundary = 6 = the gold count. ✔
 
@@ -765,7 +762,7 @@ TOKEN_RE = re.compile(r'''
 
 ## 12. Sub-word Tokenization: BPE, WordPiece, Unigram 🔴
 
-*Beyond the slides; extends the professor's* unavailable *example (§5). Deep-dive notebook Part F.*
+*Advanced material; extends the* unavailable *example (§5). Deep-dive notebook Part F.*
 
 **The problem (from Heaps' law, §7):** a word-level vocabulary is never complete. **Character-level** tokens never go out of vocabulary but make sequences 5–6× longer and force the model to learn spelling. **Sub-word** tokens sit in between: frequent words stay whole, rare words are split into frequent pieces.
 
@@ -937,7 +934,7 @@ Put words/tokens into a **standard format**:
 
 **A common compromise ("truecasing"):** lower-case only the **first word of each sentence** (whose capital is purely positional) and keep mid-sentence capitals. *"Apple released…"* keeps *Apple*; *"Apples are…"* becomes *apples*. A better version predicts the most likely case of each word from corpus statistics.
 
-### 13.1 Unicode normalisation (beyond slides) 🟡
+### 13.1 Unicode normalisation 🟡
 
 Text is a sequence of **code points** (U+0000 … U+10FFFF), stored as bytes in UTF-8 (1 byte for ASCII, 2 for Latin accents, **3 for Indic scripts**, 4 for emoji). The trap: **the same visible text can have several code-point sequences.**
 
@@ -1004,7 +1001,7 @@ A practical Indic pipeline therefore does: NFC → remove or standardise ZWJ/ZWN
 
 ## 14. Bridge: Edit Distance (Levenshtein) 🔴
 
-*Beyond this lecture; it appears with spelling correction and string similarity, and it is the first dynamic-programming algorithm of the course. Deep-dive notebook Part G.*
+*Advanced material; it appears with spelling correction and string similarity, and it is the first dynamic-programming algorithm of the course. Deep-dive notebook Part G.*
 
 **Minimum edit distance** between strings $`a`$ (length $`n`$) and $`b`$ (length $`m`$): the minimum total cost of **insertions**, **deletions** and **substitutions** that turn $`a`$ into $`b`$. **Levenshtein distance** uses cost 1 for each. (Jurafsky & Martin's textbook variant uses substitution cost 2, i.e. a substitution counts as a deletion plus an insertion.)
 
@@ -1069,11 +1066,11 @@ Rows = *kitten* (with # for the empty prefix), columns = *sitting*.
 
 ## 15. Real-World Case Studies 🔴
 
-### 15.1 Elasticsearch analyzers: the whole lecture as a config file
+### 15.1 Elasticsearch analyzers: the whole pipeline as a config file
 
 Elasticsearch (and OpenSearch, Solr; all built on Apache Lucene) runs every document **and every query** through an **analyzer** = character filters → one **tokenizer** → a chain of **token filters**. The same chain must be used at index time and query time, otherwise "Running" in a query would never match "run" in the index.
 
-| Analyzer | Chain (from the official docs) | Lecture concept |
+| Analyzer | Chain (from the official docs) | Concept |
 |---|---|---|
 | `standard` (default) | standard tokenizer (Unicode Text Segmentation, UAX #29) → lowercase; stop filter **disabled by default** | tokenization, case folding |
 | `english` | standard tokenizer → possessive stemmer (removes 's) → lowercase → English stop list → keyword marker (protects listed words from stemming) → **Porter** stemmer | stop words, stemming, §9 |
@@ -1083,7 +1080,7 @@ The stemmer filter's documented example: *"the foxes jumping quickly"* → **the
 
 ### 15.2 LLM token counts: cost, context and language disparity
 
-An LLM never sees words; it sees tokenizer output (§12). Three consequences follow directly from this lecture:
+An LLM never sees words; it sees tokenizer output (§12). Three consequences follow directly from this chapter:
 
 1. **Cost.** APIs bill per token. *Illustrative arithmetic* (hypothetical price of USD 2.50 per million input tokens and a typical English rate of 1.3 tokens per word): 1,000,000 documents × 500 words × 1.3 = 650 million tokens → **USD 1,625**. If another language needs 4× as many tokens for the same content, the same job costs **USD 6,500**.
 2. **Context window.** A fixed window of, say, 128k tokens holds 4× less content in a language that is tokenized 4× less efficiently.
@@ -1110,7 +1107,7 @@ The deep-dive notebook rebuilds it on the Gutenberg corpus: *speling → spellin
 
 ### 15.4 Tokenizing Indian languages
 
-India's languages stress every component of this lecture at once:
+India's languages stress every component of this chapter at once:
 
 - **Unicode hygiene first:** nukta composition exclusions, ZWJ/ZWNJ and spelling variants (§13.2) mean that two visually identical words often fail a string comparison. Normalise before anything else.
 - **Script-aware tokenization:** naive regexes shred Devanagari and Kannada words (§11.1); the danda "।" is the sentence-final mark, not ".".
@@ -1120,24 +1117,24 @@ India's languages stress every component of this lecture at once:
 
 ---
 
-## 16. Class Q&A: Code-Mixed Social Media Text 🔴
+## 16. Code-Mixed Social Media Text 🔴
 
 **A student's question:** *Indian social media mixes Hindi/regional words written in English letters ("transliterated"). How would I detect anti-social content?*
 
-**Professor's approach:**
+**Approach:**
 
 1. **Tokenize**: Indian languages are space-delimited, so split on spaces and punctuation.
 2. **Language identification** per token. In native scripts, **Unicode ranges** reveal the language (Devanagari vs Latin).
 3. Run **morphological parsers for each candidate language** (e.g. Hindi and English). The parser for the correct language returns valid morphemes; the other returns nothing.
-4. Combine the word-level information into sentence-level meaning, which is the **semantic level** (later classes).
+4. Combine the word-level information into sentence-level meaning, which is the **semantic level** (later notes).
 
-**Extra (beyond class):** romanised Hindi ("kya kar rahe ho") has **no Unicode signal**, so language ID needs character n-gram models or a transliteration step back to Devanagari ([AI4Bharat IndicXlit](https://ai4bharat.iitm.ac.in/), [Indic NLP Library](https://github.com/anoopkunchukuttan/indic_nlp_library)).
+**Extra:** romanised Hindi ("kya kar rahe ho") has **no Unicode signal**, so language ID needs character n-gram models or a transliteration step back to Devanagari ([AI4Bharat IndicXlit](https://ai4bharat.iitm.ac.in/), [Indic NLP Library](https://github.com/anoopkunchukuttan/indic_nlp_library)).
 
 **Another Q: same spelling, different meaning across languages?** In written text, spelling settles most cases ("hare" vs "here" sound alike but are spelled differently). True **polysemy** (bank) is resolved at the **semantic** level, not the lexical level.
 
 ---
 
-## 17. 🎓 Professor Emphasised
+## 17. 🎓 Key Takeaways
 
 1. Lexical = **word level**; we don't look beyond the word yet.
 2. **Morpheme** is the umbrella term; it splits into **stem** (core meaning) and **affix** (no meaning alone, grammatical function).
@@ -1149,7 +1146,7 @@ India's languages stress every component of this lecture at once:
 8. Explore the **Porter stemmer** rules yourself.
 9. **"." is ambiguous** for sentence segmentation; tokenize first.
 10. Run the **Colab codebase** (token/type counts, lemmas, stems).
-11. Quiz uploaded; **Assignment 1 (14 Oct)** is based on this lecture.
+11. **Assignment 1 (14 Oct)** is based on this topic.
 
 ---
 
@@ -1526,22 +1523,29 @@ Same information, 4× the bill, and each document also uses 4× more of the cont
 
 | Topic | Why | Link |
 |---|---|---|
-| Textbook chapter for this lecture | "Words and Tokens": tokenization, normalization, morphology, BPE, edit distance | [Jurafsky & Martin SLP3 — Ch. 2](https://web.stanford.edu/~jurafsky/slp3/2.pdf) |
+| Textbook chapter on this topic | "Words and Tokens": tokenization, normalization, morphology, BPE, edit distance | [Jurafsky & Martin SLP3 — Ch. 2](https://web.stanford.edu/~jurafsky/slp3/2.pdf) |
 | NLTK book (course reference) | Ch. 3: processing raw text, stemming, lemmatization, segmentation | [NLTK Book — Ch. 3](https://www.nltk.org/book/ch03.html) |
 | Porter stemmer | The algorithm, by its author; the full rule list | [Martin Porter — The Porter Stemming Algorithm](https://tartarus.org/martin/PorterStemmer/) · [rule definitions](https://tartarus.org/martin/PorterStemmer/def.txt) |
 | Snowball | Porter2 and stemmers for many languages | [snowballstem.org](https://snowballstem.org/) |
 | Zipf's law | An entertaining tour of the mystery | [Vsauce — The Zipf Mystery](https://www.youtube.com/watch?v=fCn8zs912OE) |
 | Heaps' and Zipf's laws in IR | Parameter estimates on a real collection | [IR Book — Heaps' law](https://nlp.stanford.edu/IR-book/html/htmledition/heaps-law-estimating-the-number-of-terms-1.html) · [IR Book — Zipf's law](https://nlp.stanford.edu/IR-book/html/htmledition/zipfs-law-modeling-the-distribution-of-terms-1.html) |
-| Professor's code | Run this; the assignment builds on it | [Lecture 2 Colab notebook](https://colab.research.google.com/drive/1I5S7q_jiuAACft0xSXBos0qJwvWnYGKn?usp=sharing) |
+| Course code | Run this; the assignment builds on it | [Lexical processing Colab notebook](https://colab.research.google.com/drive/1I5S7q_jiuAACft0xSXBos0qJwvWnYGKn?usp=sharing) |
 | Sub-word tokenization | BPE, WordPiece and Unigram step by step | [Hugging Face — BPE](https://huggingface.co/learn/nlp-course/chapter6/5) · [WordPiece](https://huggingface.co/learn/nlp-course/chapter6/6) · [Unigram](https://huggingface.co/learn/nlp-course/chapter6/7) |
 | Original sub-word papers | BPE for NMT; Unigram LM; SentencePiece; WordPiece in GNMT | [Sennrich et al. 2016](https://arxiv.org/abs/1508.07909) · [Kudo 2018](https://arxiv.org/abs/1804.10959) · [Kudo & Richardson 2018](https://arxiv.org/abs/1808.06226) · [Wu et al. 2016](https://arxiv.org/abs/1609.08144) |
 | How GPT tokenizes | Why LLMs struggle with spelling/arithmetic | [Karpathy — Let's build the GPT Tokenizer](https://www.youtube.com/watch?v=zduSFxRajkE) · [Tiktokenizer playground](https://tiktokenizer.vercel.app/) |
 | Tokenizer unfairness | Up to 15× token-length differences across languages | [Petrov et al. 2023](https://arxiv.org/abs/2305.15425) |
 | Unicode | Normal forms; text segmentation rules | [UAX #15 — Normalization Forms](https://unicode.org/reports/tr15/) · [UAX #29 — Text Segmentation](https://unicode.org/reports/tr29/) |
 | Spelling correction | Edit distance + word frequencies in half a page | [Norvig — How to Write a Spelling Corrector](https://norvig.com/spell-correct.html) |
-| Search-engine analyzers | The lecture's pipeline as configuration | [Elasticsearch — language analyzers](https://www.elastic.co/docs/reference/text-analysis/analysis-lang-analyzer) · [standard analyzer](https://www.elastic.co/docs/reference/text-analysis/analysis-standard-analyzer) · [stemmer filter](https://www.elastic.co/docs/reference/text-analysis/analysis-stemmer-tokenfilter) |
+| Search-engine analyzers | The pipeline as configuration | [Elasticsearch — language analyzers](https://www.elastic.co/docs/reference/text-analysis/analysis-lang-analyzer) · [standard analyzer](https://www.elastic.co/docs/reference/text-analysis/analysis-standard-analyzer) · [stemmer filter](https://www.elastic.co/docs/reference/text-analysis/analysis-stemmer-tokenfilter) |
 | Indian-language tokenization | Indic scripts, normalization, transliteration | [Indic NLP Library](https://github.com/anoopkunchukuttan/indic_nlp_library) · [AI4Bharat](https://ai4bharat.iitm.ac.in/) |
 | Stanford NLP course | Word vectors (Unit 3 preview) | [CS224N Lecture 1](https://www.youtube.com/watch?v=rmVRLeJRkl4) |
+
+---
+
+## Appendix: Errors in the Class Slides
+
+- The slides list "better, best → lemma: good". WordNet's lemmatizer returns **good** for *better* but **best** for *best*, because it treats "best" as its own lemma (see §8).
+- The slides present *relational → relate* as the Porter result. The slides show one rule in isolation; the full Porter algorithm (and NLTK) gives *relational → relat* (see §9).
 
 ---
 ⬅️ [01 · Information Layers](01-Information-Layers-of-SNLP.md) · [SNLP Index](README.md)

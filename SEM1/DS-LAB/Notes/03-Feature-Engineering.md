@@ -2,11 +2,11 @@
 
 > **Course:** Data Analytics Laboratory · Dept. of DS & AI · IIIT Dharwad
 >
-> **Lab manual:** Experiment 4, *Feature Engineering*. This note follows the manual's order (load → explore → missing values → new features → encoding → scaling → drop columns → split → model), fixes its errors (see [§12 Manual errata](#12--manual-errata)) and adds what the manual leaves out: *why* each step is done, data leakage, and pipelines. **Assignment 4** (*Titanic preprocessing + Logistic Regression*) practises the same steps with `LabelEncoder`, `MinMaxScaler` and `LogisticRegression`.
+> **Topic:** Feature engineering on the Titanic data (Experiment 4 of the lab manual). This note follows the manual's order (load → explore → missing values → new features → encoding → scaling → drop columns → split → model), fixes its errors (see the [Appendix](#appendix-errors-in-the-class-material)) and adds what the manual leaves out: *why* each step is done, data leakage, and pipelines. **Assignment 4** (*Titanic preprocessing + Logistic Regression*) practises the same steps with `LabelEncoder`, `MinMaxScaler` and `LogisticRegression`.
 >
 > **Notebook:** [`code/03_feature_engineering_deep_dive.ipynb`](code/03_feature_engineering_deep_dive.ipynb), Parts A–I. Every number in this note comes from it (pandas 3.0.3, scikit-learn 1.9.0). Figures: [`code/figures_03.py`](code/figures_03.py). Data: [`code/titanic.csv`](code/titanic.csv) (Kaggle `train.csv`, 891 rows).
 >
-> **Difficulty tags:** 🟢 core / in the manual · 🟡 needs practice · 🔴 beyond the manual (good to know, interview-level)
+> **Difficulty tags:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus (good to know, interview-level)
 
 ---
 
@@ -23,13 +23,12 @@
 9. [Pipelines & ColumnTransformer](#9-pipelines--columntransformer-)
 10. [Building & Evaluating a Model](#10-building--evaluating-a-model-)
 11. [Does Feature Engineering Help?](#11-does-feature-engineering-help-)
-12. [Manual Errata](#12--manual-errata)
-13. [Real-World Case Studies](#13-real-world-case-studies-)
-14. [Common Confusions](#14-️-common-confusions)
-15. [Quiz-Style Questions](#15--quiz-style-questions)
-16. [Practice Problems](#16-️-practice-problems)
-17. [Cheat Sheet](#17--cheat-sheet)
-18. [Go Deeper](#18--go-deeper-curated-links)
+12. [Real-World Case Studies](#12-real-world-case-studies-)
+13. [Common Confusions](#13-️-common-confusions)
+14. [Quiz-Style Questions](#14--quiz-style-questions)
+15. [Practice Problems](#15-️-practice-problems)
+16. [Cheat Sheet](#16--cheat-sheet)
+17. [Go Deeper](#17--go-deeper-curated-links)
 
 ---
 
@@ -346,7 +345,7 @@ Trees split on one feature at a time ("Fare > 52?"), and a monotone rescaling do
 
 | Column | Why drop | Before dropping, consider… |
 |---|---|---|
-| `PassengerId` | an ID: unique per row, no meaning | nothing; an ID that **predicts** the target is a leak (§13.1) |
+| `PassengerId` | an ID: unique per row, no meaning | nothing; an ID that **predicts** the target is a leak (§12.1) |
 | `Name` | unique text | extracting `Title` first (§4) |
 | `Ticket` | near-unique code | `TicketGroup` (shared tickets) |
 | `Cabin` | 77 % missing | `HasCabin`, `Deck` |
@@ -472,44 +471,27 @@ What to read from it:
 
 ---
 
-## 12. 📝 Manual Errata
+## 12. Real-World Case Studies 🔴
 
-| Manual | Problem | Correct |
-|---|---|---|
-| `train_df['Age'].fillna(..., inplace=True)` (and the same for Embarked, Fare) | pandas 3: chained in-place call raises `ChainedAssignmentError` and **does nothing**; all 177 ages stay missing | `train_df["Age"] = train_df["Age"].fillna(...)` |
-| `train_df['Fare'].fillna(...)` | `train.csv` has **no** missing Fare (only `test.csv` has one); harmless but suggests the code was written for the test file | keep it if you also process `test.csv`; otherwise remove |
-| loads `test_df = pd.read_csv('test.csv')` | never used; Kaggle's `test.csv` has **no `Survived` column**, so it cannot evaluate anything. The evaluation is the 80:20 split of `train.csv` | load only `train.csv`, or apply the *same fitted* transformations to `test.csv` for a Kaggle submission |
-| "Label Encoding: For ordinal features" applied to `Title` | `Title` is **nominal**; label codes give it a fake order | one-hot (`OneHotEncoder` / `get_dummies`) |
-| `label_encoder.fit_transform(train_df['AgeGroup'])` | alphabetical codes **scramble** the age order (Adult 0, Child 1, Senior 2, Teen 3, YoungAdult 4) | `df["AgeGroup"].cat.codes` or `OrdinalEncoder(categories=[[...]])` |
-| `get_dummies(..., columns=[..., 'AgeGroup'])` after label-encoding AgeGroup | redundant: the label encoding is immediately replaced, and the dummies are named `AgeGroup_0…4` with the scrambled meaning | one-hot the original labels (`AgeGroup_Child` …) or keep ordered codes, not both |
-| one `label_encoder` object reused for Title and AgeGroup | the second `fit` overwrites the first: `inverse_transform` on Title is now impossible | one encoder per column |
-| `StandardScaler` fitted on all rows, then split | **preprocessing leak** (§8) | split first; fit on train, transform both (or a `Pipeline`, §9) |
-| AgeGroup computed after median-filling Age | all 177 unknown ages land in `YoungAdult` (270 → 447) | impute by title first, or add `AgeMissing` |
-| "One-Hot Encodin", "Drop Unnecessary Columns**", stray ` ``` ` lines | typos / leftover Markdown fences; ` ``` ` is a syntax error if pasted into Python | delete them |
-
----
-
-## 13. Real-World Case Studies 🔴
-
-### 13.1 KDD Cup 2008: the patient ID that predicted cancer
+### 12.1 KDD Cup 2008: the patient ID that predicted cancer
 
 In the KDD Cup 2008 breast-cancer detection challenge, the **patient ID** turned out to be strongly predictive of the label, an artefact of how the data had been assembled from different sources. Kaufman, Rosset, Perlich & Stitelman use it as a headline example in *Leakage in Data Mining: Formulation, Detection, and Avoidance* (ACM TKDD, 2012). A model using the ID would score well and be useless on new patients. **Lesson:** drop IDs (§7), and be suspicious of any feature that is "too good".
 
-### 13.2 COVID-19 X-ray models that learned the hospital, not the disease
+### 12.2 COVID-19 X-ray models that learned the hospital, not the disease
 
 Roberts et al. (*Nature Machine Intelligence*, 2021) screened over 2,000 papers on machine learning for COVID-19 diagnosis from chest images, assessed 62 in detail and found **none** ready for clinical use; a recurring problem was that models picked up shortcuts such as which dataset/hospital an image came from, patient positioning or text markers on the image, rather than the lungs. DeGrave, Janizek & Lee (same journal, 2021) showed such shortcut learning directly. **Lesson:** a feature correlated with the label *in your dataset* is not necessarily a cause; check what the model relies on (feature importances, §11).
 
-### 13.3 Recruiting model that penalised a word
+### 12.3 Recruiting model that penalised a word
 
 Reuters reported in 2018 that Amazon abandoned an experimental CV-screening model after finding it downgraded résumés containing the word "women's" (as in "women's chess club captain"): it had learned from ten years of mostly male hires. **Lesson:** features carry the history of how the data was produced. On Titanic, `Sex` is *supposed* to predict survival because of the evacuation rule; in a hiring or lending model the same kind of feature is a fairness problem (course objective vii, ethics).
 
-### 13.4 Titanic itself: the leak hiding in the full dataset
+### 12.4 Titanic itself: the leak hiding in the full dataset
 
 The complete Titanic passenger list (1,309 people, e.g. `titanic3` from Vanderbilt) includes `boat` (lifeboat number) and `body` (body identification number). Both are recorded *after* the outcome, and a model given `boat` is nearly perfect. The Kaggle files do not include them, which is why `train.csv` has 12 columns. **Lesson:** for every feature ask *when* its value becomes known (§8).
 
 ---
 
-## 14. ⚠️ Common Confusions
+## 13. ⚠️ Common Confusions
 
 | Confusion | Clarification |
 |---|---|
@@ -528,7 +510,7 @@ The complete Titanic passenger list (1,309 people, e.g. `titanic3` from Vanderbi
 
 ---
 
-## 15. ❓ Quiz-Style Questions
+## 14. ❓ Quiz-Style Questions
 
 1. Why is the median preferred over the mean for imputing `Fare`?
    <details><summary>Answer</summary>Fare is strongly right-skewed (skewness 4.79). The mean (32.20) is pulled up by a few very expensive tickets; the median (14.45) is a typical fare.</details>
@@ -562,7 +544,7 @@ The complete Titanic passenger list (1,309 people, e.g. `titanic3` from Vanderbi
 
 ---
 
-## 16. 🏋️ Practice Problems
+## 15. 🏋️ Practice Problems
 
 Problems 1–6 are solved in notebook Part I with output; 7–12 are by hand.
 
@@ -640,7 +622,7 @@ Accuracy (50 + 99) / 179 = **0.8324**. Precision 50 / 60 = **0.8333**. Recall 50
 
 ---
 
-## 17. 📋 Cheat Sheet
+## 16. 📋 Cheat Sheet
 
 ```python
 import numpy as np, pandas as pd
@@ -704,7 +686,7 @@ cross_val_score(pipe, X, y, cv=StratifiedKFold(5, shuffle=True, random_state=42)
 
 ---
 
-## 18. 🔗 Go Deeper (curated links)
+## 17. 🔗 Go Deeper (curated links)
 
 * [scikit-learn user guide: Preprocessing data](https://scikit-learn.org/stable/modules/preprocessing.html): every scaler and encoder, with the formulas.
 * [scikit-learn: Column Transformer with Mixed Types](https://scikit-learn.org/stable/auto_examples/compose/plot_column_transformer_mixed_types.html): the §9 pipeline on the Titanic data.
@@ -714,3 +696,22 @@ cross_val_score(pipe, X, y, cv=StratifiedKFold(5, shuffle=True, random_state=42)
 * Kaufman, Rosset, Perlich & Stitelman, ["Leakage in Data Mining: Formulation, Detection, and Avoidance"](https://dl.acm.org/doi/10.1145/2382577.2382579), *ACM TKDD* 6(4), 2012: case study 13.1.
 * Roberts et al., ["Common pitfalls and recommendations for using machine learning to detect and prognosticate for COVID-19 using chest radiographs and CT scans"](https://www.nature.com/articles/s42256-021-00307-0), *Nature Machine Intelligence* 3, 2021: case study 13.2.
 * Alice Zheng & Amanda Casari, *Feature Engineering for Machine Learning* (O'Reilly, 2018): a whole book on the topic.
+
+---
+
+## Appendix: Errors in the Class Material
+
+Errors in the lab manual's code and text:
+
+| Manual | Problem | Correct |
+|---|---|---|
+| `train_df['Age'].fillna(..., inplace=True)` (and the same for Embarked, Fare) | pandas 3: chained in-place call raises `ChainedAssignmentError` and **does nothing**; all 177 ages stay missing | `train_df["Age"] = train_df["Age"].fillna(...)` |
+| `train_df['Fare'].fillna(...)` | `train.csv` has **no** missing Fare (only `test.csv` has one); harmless but suggests the code was written for the test file | keep it if you also process `test.csv`; otherwise remove |
+| loads `test_df = pd.read_csv('test.csv')` | never used; Kaggle's `test.csv` has **no `Survived` column**, so it cannot evaluate anything. The evaluation is the 80:20 split of `train.csv` | load only `train.csv`, or apply the *same fitted* transformations to `test.csv` for a Kaggle submission |
+| "Label Encoding: For ordinal features" applied to `Title` | `Title` is **nominal**; label codes give it a fake order | one-hot (`OneHotEncoder` / `get_dummies`) |
+| `label_encoder.fit_transform(train_df['AgeGroup'])` | alphabetical codes **scramble** the age order (Adult 0, Child 1, Senior 2, Teen 3, YoungAdult 4) | `df["AgeGroup"].cat.codes` or `OrdinalEncoder(categories=[[...]])` |
+| `get_dummies(..., columns=[..., 'AgeGroup'])` after label-encoding AgeGroup | redundant: the label encoding is immediately replaced, and the dummies are named `AgeGroup_0…4` with the scrambled meaning | one-hot the original labels (`AgeGroup_Child` …) or keep ordered codes, not both |
+| one `label_encoder` object reused for Title and AgeGroup | the second `fit` overwrites the first: `inverse_transform` on Title is now impossible | one encoder per column |
+| `StandardScaler` fitted on all rows, then split | **preprocessing leak** (§8) | split first; fit on train, transform both (or a `Pipeline`, §9) |
+| AgeGroup computed after median-filling Age | all 177 unknown ages land in `YoungAdult` (270 → 447) | impute by title first, or add `AgeMissing` |
+| "One-Hot Encodin", "Drop Unnecessary Columns**", stray ` ``` ` lines | typos / leftover Markdown fences; ` ``` ` is a syntax error if pasted into Python | delete them |

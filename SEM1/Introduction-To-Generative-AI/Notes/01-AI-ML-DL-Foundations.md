@@ -2,15 +2,13 @@
 
 > **Course:** Introduction to Generative AI · M.Tech Sem 1
 >
-> **Deck:** `Intro_to_GenAI.pdf` ("Introduction to AI, ML and DL"), slides 1–17
->
-> **Status:** Based on the slides. Class discussion will be added after the lecture.
+> **Topic:** AI, machine learning and deep learning, and the formal setup of learning
 >
 > **Notebooks:** [`code/neural_networks_from_scratch.ipynb`](code/neural_networks_from_scratch.ipynb), Part A · deep dive: [`code/01_foundations_deep_dive.ipynb`](code/01_foundations_deep_dive.ipynb) (Parts A–J, every number in §7–§12 and the practice problems is recomputed there) · figures: [`code/figures_01.py`](code/figures_01.py)
 >
 > **Overlap:** the paradigms are covered in depth in [MLP Note 01](../../Machine-Learning-Paradigms/Notes/01-Introduction-to-ML-Paradigms.md). This note focuses on what's **new** here: the formal maths of learning, and why deep learning (and therefore Gen AI) exists.
 >
-> **Difficulty tags:** 🟢 core / on the slides · 🟡 needs some maths · 🔴 beyond the syllabus (read for depth, interviews and research)
+> **Difficulty tags:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 
 ---
 
@@ -51,7 +49,7 @@ flowchart LR
 
 Each step removes one more thing humans had to hand-craft: first the **rules**, then the **features**, and finally the model learns to **create data itself**.
 
-### A short history, including the two AI winters (beyond slides)
+### A short history, including the two AI winters
 
 The ladder above was not climbed smoothly. The field has gone through two **"AI winters"**: periods when promises outran results, funding was cut and the term "AI" became unfashionable.
 
@@ -65,14 +63,14 @@ The ladder above was not climbed smoothly. The field has gone through two **"AI 
 | 1986 | Rumelhart, Hinton & Williams popularise **back-propagation** for multi-layer networks | Hidden layers can now be trained → XOR solvable |
 | ~1987–1993 | **Second AI winter.** The Lisp-machine market collapses; expert systems prove brittle and expensive to maintain | Rules do not adapt; the "knowledge acquisition bottleneck" |
 | 1990s–2000s | Statistical ML wins: SVMs, boosting, Naive Bayes spam filters, LeNet for cheques | Learning from data replaces writing rules |
-| 1997 | IBM Deep Blue beats Kasparov at chess (search + hand-tuned evaluation) | Slide 2's example of "rules-based success" |
+| 1997 | IBM Deep Blue beats Kasparov at chess (search + hand-tuned evaluation) | An example of "rules-based success" |
 | 2006 | Hinton et al.: layer-wise pre-training of deep belief networks | The term "deep learning" takes off |
 | 2012 | **AlexNet** wins ImageNet by a huge margin on GPUs (§13.2) | Deep learning becomes the default for perception |
 | 2016 | **AlphaGo** beats Lee Sedol 4–1 (§13.4) | Deep learning + RL beat humans at Go |
 | 2017 | "Attention Is All You Need": the **Transformer** | The architecture behind every modern LLM |
 | 2020–2022 | GPT-3 (175B parameters), then ChatGPT (Nov 2022) | Generative AI reaches the public |
 
-> 💡 **The pattern behind both winters:** each time, the approach depended on humans writing down knowledge (search heuristics, expert rules). Each recovery came from systems that **extract knowledge from data**, which is exactly slide 4's message: "AI systems need the ability to acquire their own knowledge, by extracting patterns from raw data."
+> 💡 **The pattern behind both winters:** each time, the approach depended on humans writing down knowledge (search heuristics, expert rules). Each recovery came from systems that **extract knowledge from data**, which is exactly the central message of ML: "AI systems need the ability to acquire their own knowledge, by extracting patterns from raw data."
 
 ---
 
@@ -80,7 +78,7 @@ The ladder above was not climbed smoothly. The field has gone through two **"AI 
 
 > **Artificial Intelligence** is the field concerned with building machines that can perform tasks that normally require **human intelligence**.
 
-**The surprising history (slide 2):**
+**The surprising history:**
 
 | Early AI was **good** at… | Early AI **struggled** with… |
 |---|---|
@@ -88,9 +86,9 @@ The ladder above was not climbed smoothly. The field has gone through two **"AI 
 | Solving maths problems, proving theorems | Recognising a face in an image |
 | Playing chess (Deep Blue beat Kasparov in 1997) | Understanding spoken language |
 
-This is **Moravec's paradox** (beyond slides): what's hard for humans (chess, calculus) is easy for computers, and what's easy for a 3-year-old (seeing, hearing, walking) is extremely hard to program. The reason is that we **can't write down the rules** for recognising a face. We do it unconsciously.
+This is **Moravec's paradox**: what's hard for humans (chess, calculus) is easy for computers, and what's easy for a 3-year-old (seeing, hearing, walking) is extremely hard to program. The reason is that we **can't write down the rules** for recognising a face. We do it unconsciously.
 
-> 💡 **The key question (slide 2):** *"Instead of explicitly programming rules for every situation, can a machine **learn** the required behaviour **from data**?"* That question is the birth of ML.
+> 💡 **The key question:** *"Instead of explicitly programming rules for every situation, can a machine **learn** the required behaviour **from data**?"* That question is the birth of ML.
 
 ### Why "just write the rules" fails: a back-of-envelope argument
 
@@ -121,7 +119,7 @@ A 100×100 greyscale image with 256 intensity levels can take $`256^{10000}`$ di
 | Credit-card fraud | Past transactions labelled fraud / genuine | Flag fraudulent transactions | Recall at a fixed false-alarm rate, money saved |
 | Machine translation | Parallel sentence pairs (English–Hindi) | Translate a sentence | BLEU score, human ratings |
 
-**How ML works (slide 4):** `Data → Learn patterns → Make predictions/decisions`. AI systems need to *acquire their own knowledge by extracting patterns from raw data*.
+**How ML works:** `Data → Learn patterns → Make predictions/decisions`. AI systems need to *acquire their own knowledge by extracting patterns from raw data*.
 
 > ⚠️ **Choosing P is a design decision with consequences.** For disease detection, **sensitivity (recall)** matters more than accuracy: missing a cancer (false negative) is far worse than a false alarm. (See confusion-matrix metrics in MLP Note 02.)
 
@@ -137,7 +135,7 @@ A disease affects 1% of patients. A "model" that always answers *healthy* has ac
 
 > **Deep Learning** is a branch of ML that uses **multi-layered neural networks** to automatically learn complex patterns and **representations** from data.
 
-Key points (slide 5):
+Key points:
 
 - "**Deep**" = **many layers** in the neural network.
 - It builds **complex concepts out of simpler concepts** (hierarchical).
@@ -198,7 +196,7 @@ Adding the first two: $`(w_1 + w_2 + b) + (-w_1 - w_2 + b) = 2b < 0`$. Adding th
 | Best for | Tabular data, small data | Images, audio, text, video |
 | Example | Word/noun/verb counts + logistic regression (MLP Note 02 demo) | Text → embedding → Transformer |
 
-### Applications (slide 6)
+### Applications
 
 | Domain | Examples |
 |---|---|
@@ -238,7 +236,7 @@ Adding the first two: $`(w_1 + w_2 + b) + (-w_1 - w_2 + b) = 2b < 0`$. Adding th
 | **Unsupervised** | Discover patterns; no output label | Clustering, dimensionality reduction |
 | **Reinforcement** | Agent acts in an environment and receives rewards/penalties; maximise **cumulative reward** | Games, robotics |
 
-**Example (slide 10): will a person buy a laptop?** The features are age, income, student status and purchase history; the label is *Buy / Not Buy*. The slide's plot shows the classes separated by a **curvy, non-linear boundary** (with a small loop around an outlier). That foreshadows why we need flexible models like neural networks, and also the risk of **over-fitting** to single odd points.
+**Example: will a person buy a laptop?** The features are age, income, student status and purchase history; the label is *Buy / Not Buy*. Plotting such data, the classes are typically separated by a **curvy, non-linear boundary** (with a small loop around an outlier). That foreshadows why we need flexible models like neural networks, and also the risk of **over-fitting** to single odd points.
 
 ➡️ Full treatment, with semi-/self-supervised learning and the ChatGPT paradigm stack: [MLP Note 01 §9](../../Machine-Learning-Paradigms/Notes/01-Introduction-to-ML-Paradigms.md).
 
@@ -276,12 +274,12 @@ This is the mathematical language the rest of the course (and research papers) w
 | Binary classification | $`\{0, 1\}`$ or $`\{-1, +1\}`$ | Spam (+1) vs not spam (−1) |
 | Multi-class classification | $`\{1, 2, \dots, K\}`$, $`K \ge 2`$ | Digit 0–9 ($`K = 10`$), cat/dog/horse |
 | Regression | $`\mathbb{R}`$ | Temperature, height, house price |
-| *(beyond slides)* Multi-label | $`\{0,1\}^K`$ | Movie genres (action **and** comedy) |
-| *(beyond slides)* Structured / generative | Sequences, images | Translation, **text generation** ← Gen AI |
+| Multi-label | $`\{0,1\}^K`$ | Movie genres (action **and** comedy) |
+| Structured / generative | Sequences, images | Translation, **text generation** ← Gen AI |
 
 > 💡 $`\{0,1\}`$ vs $`\{-1,+1\}`$ is a convenience choice. $`\{0,1\}`$ pairs naturally with probabilities and sigmoid; $`\{-1,+1\}`$ pairs naturally with SVMs and perceptrons ($`y\cdot h(x) > 0`$ means correct).
 
-### The basic pipeline (slide 11)
+### The basic pipeline
 
 ```mermaid
 flowchart LR
@@ -306,7 +304,7 @@ We cannot compute $`R(h)`$ because $`P`$ is unknown. **Empirical Risk Minimisati
 \hat{h} = \arg\min_{h \in \mathcal{H}} \hat{R}_n(h)
 ```
 
-The slides' $`L_{sq}(h)`$ (§8) is exactly $`\hat{R}_n(h)`$ with $`\ell(\hat{y},y) = (\hat{y}-y)^2`$.
+The squared loss $`L_{sq}(h)`$ (§8) is exactly $`\hat{R}_n(h)`$ with $`\ell(\hat{y},y) = (\hat{y}-y)^2`$.
 
 **Three more definitions:**
 
@@ -374,7 +372,7 @@ ERM over $`\mathcal{H} = \{h_{1.0}, h_{1.5}, h_{2.9}\}`$ returns a tie between $
 
 > A **loss function** evaluates a hypothesis $`h \in \mathcal{H}`$ on the training data and tells us **how bad it is**. Higher loss means worse; **zero loss means perfect predictions** (on that data).
 
-### Squared loss (slide 13)
+### Squared loss
 
 ```math
 L_{sq}(h) = \frac1n\sum_{i=1}^n \big(h(\mathbf{x}_i) - y_i\big)^2
@@ -393,7 +391,7 @@ Two effects of squaring:
 
 This is called **Empirical Risk Minimisation (ERM)**: "empirical" because we average over the training sample, not the true distribution. Notebook Part A tries 4 hypotheses on data from $`y = 3x + 2 + \text{noise}`$. The one with the lowest $`L_{sq}`$ is $`h(x) = 3x + 2`$ ✓.
 
-### Other common losses (beyond slides)
+### Other common losses
 
 | Loss | Formula | Used for | Note |
 |---|---|---|---|
@@ -533,7 +531,7 @@ The likelihood is $`0.8 \times 0.6 \times 0.3 \times 0.9 \times 0.4 \times 0.7 =
 
 ## 9. Generalisation: Test Sets, Hoeffding and Bias–Variance 🟡
 
-The slides end with the word **"Generalization"**. It's the whole point:
+The word to end on is **generalization**. It's the whole point:
 
 > **Zero training loss is easy. Just memorise.** A lookup table that returns $`y_i`$ for each $`\mathbf{x}_i`$ has $`L = 0`$ but is useless on new data.
 
@@ -551,7 +549,7 @@ We estimate the true risk with a held-out **test set**, and tune choices on a **
 | Good fit | Low | Low | ✓ |
 | Over-fitting | Very low | High | Memorised noise; $`\mathcal{H}`$ too flexible or data too small |
 
-The laptop-buyer plot (slide 10) shows a boundary that loops around a single red point. That's a hint of over-fitting.
+The laptop-buyer example above can produce a boundary that loops around a single odd point. That's a hint of over-fitting.
 
 ### How big must the test set be? Hoeffding's inequality 🔴
 
@@ -683,7 +681,7 @@ Polynomial fits to $`y = \sin(2\pi x) + \text{noise}`$ (noise variance 0.09), me
 
 ## 10. Unsupervised & Reinforcement Learning 🟢
 
-### Unsupervised (slides 14–15)
+### Unsupervised
 
 - The learner receives **only unlabelled** data: no $`y`$.
 - It discovers **patterns/structure**, and can then make predictions or identify structure for unseen points.
@@ -693,7 +691,7 @@ Polynomial fits to $`y = \sin(2\pi x) + \text{noise}`$ (noise variance 0.09), me
 
 > 🔗 **Link to Gen AI:** density estimation (learning $`P(\mathbf{x})`$ from unlabelled data) is also unsupervised learning, and it is exactly what a generative model does (§12). An LLM's pre-training is called **self-supervised**: the labels (next tokens) are cut out of the unlabelled text itself.
 
-### Reinforcement (slides 16–17)
+### Reinforcement
 
 **How did you learn to ride a bicycle?** Not supervised (nobody labelled the "correct" muscle movement each millisecond), not unsupervised: **trial and error**. Falling or wobbling is **negative feedback**; balancing and moving forward is **positive feedback**.
 
@@ -711,7 +709,7 @@ The usual objective is the **discounted return** $`G = \sum_{t=0}^{\infty}\gamma
 
 ## 11. The Probabilistic View: Bayes Rule, Bayes-Optimal Classifier, Naive Bayes 🟡
 
-*(Partly beyond the slides; it is the foundation for §12 and for every probabilistic model later in the course.)*
+*(This is the foundation for §12 and for every probabilistic model later in the course.)*
 
 ### Bayes' rule
 
@@ -825,7 +823,7 @@ P(\text{spam} \mid F{=}1, M{=}1) &= \frac{0.04500}{0.04500 + 0.12755} = 0.2608 .
 
 ## 12. 🔴 Bridge to Gen AI: Discriminative vs Generative Models
 
-*(Beyond these slides: the concept this course is named after.)*
+*(This is the concept this course is named after.)*
 
 Everything above **predicts $`y`$ from $`\mathbf{x}`$**. A **generative** model instead learns the **distribution of the data itself**, so it can **create new samples**.
 
@@ -1270,7 +1268,7 @@ Perplexity $`= e^{2.0} = 7.389`$. Uniform guesser: loss $`\ln 50257 = 10.825`$ n
 <details>
 <summary><b>P22 🟢.</b> What caused the two AI winters, and what common lesson do they teach?</summary>
 
-First winter (~1974–1980): early symbolic and search-based AI failed to scale beyond toy problems (combinatorial explosion); the Lighthill Report (1973) and DARPA cut funding. Second winter (~1987–1993): commercial expert systems proved brittle and costly to maintain; the Lisp-machine market collapsed. Common lesson: systems whose knowledge must be **hand-written** do not scale; the recoveries came from methods that **learn from data** (statistical ML, then deep learning), which is slide 4's message.
+First winter (~1974–1980): early symbolic and search-based AI failed to scale beyond toy problems (combinatorial explosion); the Lighthill Report (1973) and DARPA cut funding. Second winter (~1987–1993): commercial expert systems proved brittle and costly to maintain; the Lisp-machine market collapsed. Common lesson: systems whose knowledge must be **hand-written** do not scale; the recoveries came from methods that **learn from data** (statistical ML, then deep learning), which is the central message of ML.
 
 </details>
 
@@ -1331,7 +1329,7 @@ See Worked example 4.1. Correct classification would require $`2b < 0`$ (from th
 
 | Topic | Why | Link |
 |---|---|---|
-| Formal ML setup | The source of the $`\mathcal{D}`$, $`\mathcal{H}`$, label-space notation in these slides | [Cornell CS4780 (Kilian Weinberger) — Lecture note 1: ML setup](https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote01_MLsetup.html) |
+| Formal ML setup | The source of the $`\mathcal{D}`$, $`\mathcal{H}`$, label-space notation used here | [Cornell CS4780 (Kilian Weinberger) — Lecture note 1: ML setup](https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote01_MLsetup.html) |
 | Bayes classifier & Naive Bayes | Same course, same notation; §11 of this note | [Cornell CS4780 — Lecture 5: Bayes Classifier and Naive Bayes](https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote05.html) |
 | Bias–variance derivation | Full proof in the course's notation | [Cornell CS4780 — Lecture 12: Bias Variance Tradeoff](https://www.cs.cornell.edu/courses/cs4780/2018fa/lectures/lecturenote12.html) |
 | Learning theory (🔴) | ERM, Hoeffding, union bound, VC dimension; free PDF | [Shalev-Shwartz & Ben-David — Understanding Machine Learning](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/) |
@@ -1341,7 +1339,7 @@ See Worked example 4.1. Correct classification would require $`2b < 0`$ (from th
 | Representation learning | Survey behind §4 | [Bengio, Courville & Vincent — Representation Learning: A Review and New Perspectives (arXiv)](https://arxiv.org/abs/1206.5538) |
 | Discriminative vs generative | The paper behind §12's learning curves | [Ng & Jordan (NeurIPS 2001) — On Discriminative vs. Generative Classifiers](https://proceedings.neurips.cc/paper/2001/hash/7b7a53e239400a13bd6be6c91c4f6c4e-Abstract.html) |
 | Interactive DL textbook | Code in every chapter (PyTorch) | [Dive into Deep Learning (d2l.ai)](https://d2l.ai/) |
-| Indian DL course (NPTEL) | Matches the notation used in this deck's NN slides | [NPTEL — Deep Learning (Prof. Mitesh Khapra, IIT Madras)](https://nptel.ac.in/courses/106106201) |
+| Indian DL course (NPTEL) | Matches the notation used in these notes | [NPTEL — Deep Learning (Prof. Mitesh Khapra, IIT Madras)](https://nptel.ac.in/courses/106106201) |
 | Bias–variance / generalisation | Over-fitting intuition | [StatQuest — Bias and Variance](https://www.youtube.com/watch?v=EuBBz3bI-aA) |
 | Case study: spam | The essay that popularised Bayesian spam filtering | [Paul Graham — A Plan for Spam (2002)](https://paulgraham.com/spam.html) |
 | Case study: AlexNet | The 2012 ImageNet paper | [Krizhevsky, Sutskever & Hinton — ImageNet Classification with Deep CNNs](https://papers.nips.cc/paper/4824-imagenet-classification-with-deep-convolutional-neural-networks) |

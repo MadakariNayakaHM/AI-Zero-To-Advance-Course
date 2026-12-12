@@ -2,7 +2,9 @@
 
 > **Course:** Introduction to Research (I2R) · IIIT Dharwad · Prof. S. R. Mahadeva Prasanna & Dr. Muthusankar Eswaran
 >
-> **Sources:** `Class-PPT/Topic exploration and Lit review.pdf` (47 slides, "I2R-LR") and the class discussion of 6 Oct 2026 (my class summary). Material marked **(beyond slides)** is added to help with exams, Assignment 3 and the M.Tech project.
+> **Topic:** how to explore and choose a research topic, and how to plan, read for and write a literature review (for exams, Assignment 3 and the M.Tech project).
+>
+> **Difficulty:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 >
 > 🔗 **Builds on:** [02 · Assignments Guide & Research Toolkit](02-Assignments-Guide-and-Research-Toolkit.md). Boolean search, snowballing and PRISMA are in 02 §8, Keshav's 3-pass reading in 02 §4, the literature matrix template in 02 §5.3, IMRaD in 02 §12. This note does not repeat them; it links to them.
 
@@ -28,7 +30,7 @@
 16. [Types of Scientific and Technical Documents](#16-types-of-scientific-and-technical-documents)
 17. [Structure of a Research Article vs a Review Article](#17-structure-of-a-research-article-vs-a-review-article)
 18. [Reading Papers and Planning Your Time](#18-reading-papers-and-planning-your-time)
-19. [From the Class Q&A](#19-from-the-class-qa)
+19. [Common Questions and Answers](#19-common-questions-and-answers)
 20. [📝 Practice Problems](#20--practice-problems)
 21. [⚡ One-Page Revision Sheet](#21--one-page-revision-sheet)
 
@@ -51,17 +53,17 @@
                                    Problem statement → methodology → results
 ```
 
-The whole lecture in one sentence: **explore wide (topic exploration), then drill deep (literature review), and only then start experiments.** Together they form the *foundation* of the "research building"; without them you will always wonder whether your work is right or whether someone has already done it.
+The whole topic in one sentence: **explore wide (topic exploration), then drill deep (literature review), and only then start experiments.** Together they form the *foundation* of the "research building"; without them you will always wonder whether your work is right or whether someone has already done it.
 
 ---
 
 ## 2. What Topic Exploration Is
 
-> **Definition (slide 6).** Topic exploration is the process of **identifying, refining, and developing ideas into meaningful research or innovation directions.**
+> **Definition.** Topic exploration is the process of **identifying, refining, and developing ideas into meaningful research or innovation directions.**
 
 It bridges **Curiosity → Clarity → Contribution**, and operationally: **Broad area → sampling by breadth search → identifying subfield(s) of interest.**
 
-### 2.1 The four-step funnel (slide 7, renewable-energy example)
+### 2.1 The four-step funnel
 
 | Step | What you do | Example |
 |---|---|---|
@@ -70,9 +72,9 @@ It bridges **Curiosity → Clarity → Contribution**, and operationally: **Broa
 | ③ **Identify subfield(s) of interest** | Focus on subfield(s) with high potential and relevance | Energy storage → battery tech, supercapacitors, solid-state, Li–S, thermal storage |
 | ④ **Refined research direction** | A clear, focused, impactful direction | Defined problem, research gap, objectives, methodology, impact |
 
-**Where does curiosity come from?** Anywhere: an informal discussion, a blog, a conversation, a news item. It need not come from your supervisor. The professor's flow: *curiosity → area → 6–7 subfields → pick 1–2 subfields → go into the literature.*
+**Where does curiosity come from?** Anywhere: an informal discussion, a blog, a conversation, a news item. It need not come from your supervisor. The usual flow: *curiosity → area → 6–7 subfields → pick 1–2 subfields → go into the literature.*
 
-### 2.2 Why topic exploration matters (slide 8)
+### 2.2 Why topic exploration matters
 
 - Foundation of research and innovation
 - Enables problem identification
@@ -92,14 +94,14 @@ Topic exploration is part **art** (creativity, intuition, imagination) and part 
 | What each does | Asks: *Why is this important? What gaps exist? What if we approach it differently?* | Explores existing knowledge; breaks the problem down; assesses resources, constraints, opportunities; establishes methods to test and validate |
 | Mode of thought | Unfettered, like a poet: don't worry yet whether it's possible | Structured: checks feasibility and reality |
 
-**The four "art" skills in detail (slide 8):**
+**The four "art" skills in detail:**
 
 - **Curiosity-driven thinking:** ask meaningful questions.
 - **Interdisciplinary thinking:** combine domains (AI + agriculture, speech processing + semantics, sustainability + materials).
 - **Pattern recognition:** identify emerging trends, observe recurring problems, connect unrelated ideas.
 - **Divergent thinking:** generate multiple ideas, *avoid early narrowing*, encourage creativity.
 
-### 3.1 Worked example: smart energy management in buildings (slides 9–10)
+### 3.1 Worked example: smart energy management in buildings
 
 | Art (discovers possibilities) | Science (finds evidence & gaps) |
 |---|---|
@@ -111,16 +113,16 @@ Topic exploration is part **art** (creativity, intuition, imagination) and part 
 
 > **ART discovers possibilities + SCIENCE finds evidence and gaps = RESEARCH creates real impact.**
 
-### 3.2 What if you have only one of them? (slide 10)
+### 3.2 What if you have only one of them?
 
 | Only ART | Only SCIENCE |
 |---|---|
 | Great idea but **no evidence or research gap**; interesting but **not researchable yet** | Excellent literature knowledge but **no original direction** or research question |
 | Doesn't know if such systems exist, how they work, their limitations, what's missing | Knows many solutions, methods, algorithms and technologies |
 | **Outcome:** a good idea, interesting but not evidence-based and not research-ready | **Outcome:** high knowledge, no original contribution; "just a summary of what others have done" |
-| Class analogy: *wanting to fly without knowing how* | Class analogy: *designing a circuit without knowing where it will be used* |
+| Analogy: *wanting to fly without knowing how* | Analogy: *designing a circuit without knowing where it will be used* |
 
-> **Conclusion slide:** *Art fuels imagination; science ensures execution. Together → impactful innovation.* Imagine → Explore → Develop → Impact.
+> **In short:** *Art fuels imagination; science ensures execution. Together → impactful innovation.* Imagine → Explore → Develop → Impact.
 
 ---
 
@@ -133,9 +135,9 @@ Topic exploration is part **art** (creativity, intuition, imagination) and part 
 | **3. Refinement** | Define, design & plan | Clear problem statement · methodology & study design · data-collection & model-development plan · scope and limitations | Research blueprint ready for execution |
 | **4. Positioning** | Align, connect & impact | Align with national health/tech priorities · identify industry & hospital partners · explore funding · plan for scalability & real-world impact | Pathway to impact & implementation |
 
-> 💡 **Feasibility** was stressed in class: you cannot work on a problem that needs resources you don't have or that cannot be finished in the time you have.
+> 💡 **Feasibility** matters: you cannot work on a problem that needs resources you don't have or that cannot be finished in the time you have.
 
-### 4.1 Worked example: AI for early diabetes detection (slide 12)
+### 4.1 Worked example: AI for early diabetes detection
 
 | Stage | Diabetes example |
 |---|---|
@@ -144,7 +146,7 @@ Topic exploration is part **art** (creativity, intuition, imagination) and part 
 | 3 Refinement | Problem statement, methodology (data collection → preprocessing → model training → validation → deployment), work plan & timeline, ethical & regulatory plan. |
 | 4 Positioning | An "AI-powered early diabetes detection" system linked to national health mission, digital health, industry partners and funding. Outcomes: grants, industry collaboration, policy & healthcare integration, improved patient outcomes. |
 
-### 4.2 Worked example (beyond slides): the four stages on an M.Tech DS/AI topic
+### 4.2 Worked example: the four stages on an M.Tech DS/AI topic
 
 Broad interest: *speech technology for Indian languages*.
 
@@ -157,7 +159,7 @@ Broad interest: *speech technology for Indian languages*.
 
 ## 5. Positioning: National and International Missions
 
-Stage 4 asks you to connect your work to what society and funding agencies care about. Slide 13 lists:
+Stage 4 asks you to connect your work to what society and funding agencies care about. The usual national and international missions include:
 
 | National missions (India) | International missions / bodies |
 |---|---|
@@ -166,13 +168,13 @@ Stage 4 asks you to connect your work to what society and funding agencies care 
 | Smart Cities Mission · Startup India · Atmanirbhar Bharat Abhiyan | UN Sustainable Development Goals · Horizon Europe (EU) · Artemis (NASA Moon programme) · ESA ExoMars |
 | PM Gati Shakti (multi-modal connectivity) · National Solar Mission · Har Ghar Jal (Jal Jeevan Mission) | FAO (UN) · WHO (UN) · Green Climate Fund · GAVI (vaccine alliance) |
 
-**How to use this (beyond slides):** in your proposal's *Motivation* or *Impact* paragraph, write one or two sentences that link the problem to a mission, e.g. *"Early, low-cost diabetes screening supports Ayushman Bharat's goal of accessible primary care and SDG 3 (good health and well-being)."* Don't overclaim: say how your work *contributes to*, not that it *achieves*, the mission.
+**How to use this:** in your proposal's *Motivation* or *Impact* paragraph, write one or two sentences that link the problem to a mission, e.g. *"Early, low-cost diabetes screening supports Ayushman Bharat's goal of accessible primary care and SDG 3 (good health and well-being)."* Don't overclaim: say how your work *contributes to*, not that it *achieves*, the mission.
 
 ---
 
 ## 6. Tools, Evaluation Criteria and Pitfalls
 
-### 6.1 Tools (slide 14)
+### 6.1 Tools
 
 | Creative tools | Analytical tools |
 |---|---|
@@ -183,7 +185,7 @@ Creative tools help find problems; analytical tools check you are going in the r
 
 ### 6.2 Five evaluation criteria for a topic
 
-| Criterion | Meaning (slide) | Question to ask yourself |
+| Criterion | Meaning | Question to ask yourself |
 |---|---|---|
 | **Relevance** | Aligns with current needs and priorities | Does anyone need this solved now? |
 | **Novelty** | Offers new insights or unique perspectives | What will I know at the end that nobody knew before? |
@@ -200,7 +202,7 @@ Creative tools help find problems; analytical tools check you are going in the r
 | **Poor feasibility** | Over-ambitious ideas with limited resources or time | Check data, compute and timeline in Stage 2 |
 | **Weak problem definition** | Unclear problem → unclear research direction | Write a one-line problem statement (02 §5.4) and test it with your mentor |
 
-### 6.4 Worked example (beyond slides): a weighted decision matrix
+### 6.4 Worked example: a weighted decision matrix
 
 Use the five criteria to choose among shortlisted topics. Score 1–5, weight by importance (weights sum to 1).
 
@@ -221,7 +223,7 @@ Topic C is the classic "too broad, poor feasibility" pitfall: it wins on relevan
 
 ## 7. Topic Exploration vs Literature Review: the T and the Bore Well
 
-> *"Topic exploration and literature review are two faces of the same coin."* (slide 17)
+> *"Topic exploration and literature review are two faces of the same coin."*
 
 ### 7.1 Similar inputs, different focus
 
@@ -235,11 +237,11 @@ Topic C is the classic "too broad, poor feasibility" pitfall: it wins on relevan
 | Output | 2–3 shortlisted topics/subfields | Synthesis, gaps, research questions, problem statement |
 | In the **T** | The **horizontal** bar | The **vertical** bar |
 
-Together they give a **solid research foundation** (slide 18): TE = broad research-area identification; LR = in-depth analysis of existing research.
+Together they give a **solid research foundation** TE = broad research-area identification; LR = in-depth analysis of existing research.
 
 > ⚠️ Many people rush into experiments thinking reading is a waste of time. That is wrong. LR continues throughout the research journey, but a **sizeable portion must be done first**.
 
-### 7.2 The bore well analogy (slides 19–20)
+### 7.2 The bore well analogy
 
 | Bore well | Research process |
 |---|---|
@@ -255,7 +257,7 @@ Together they give a **solid research foundation** (slide 18): TE = broad resear
 
 ## 8. Using GenAI Tools for Exploration (Responsibly)
 
-### 8.1 The slide recipe (slides 21–22)
+### 8.1 The recipe
 
 Keep the bore well in mind: **your area is the farmland, you are the geologist, GenAI tools are the instruments.**
 
@@ -265,7 +267,7 @@ Keep the bore well in mind: **your area is the farmland, you are the geologist, 
 
 For the literature review itself there are GenAI tools **more tailor-made than generic chatbots** (e.g. Elicit, Consensus, Semantic Scholar, Research Rabbit; see the 02 tool directory and the course's [GenAI research tools hub](https://gen-ai-research-tools-hub.vercel.app/)). Use them by applying the principles of this lecture through good prompts.
 
-### 8.2 Good vs bad use (from class)
+### 8.2 Good vs bad use
 
 | ❌ Bad (outsourcing the thinking) | ✅ Good (accelerating your thinking) |
 |---|---|
@@ -276,7 +278,7 @@ For the literature review itself there are GenAI tools **more tailor-made than g
 
 > 🧭 **You own every statement** in your report or publication. GenAI tools themselves warn their output may be wrong. **GenAI is an accelerator of your work, not a replacement for your effort.** Stay in the loop.
 
-### 8.3 Prompt patterns (beyond slides)
+### 8.3 Prompt patterns
 
 ```text
 [Exploration]  "I am an M.Tech DS&AI student interested in <area>. List 8 active
@@ -300,7 +302,7 @@ Then **verify every paper title** in Google Scholar / Semantic Scholar before re
 
 ## 9. What a Literature Review Is (and Is Not)
 
-> **Definition (slide 23).** A literature review **discusses and analyses published information** in a particular subject area. It is **more than a summary**: its organisational pattern combines **summary and synthesis**.
+> **Definition.** A literature review **discusses and analyses published information** in a particular subject area. It is **more than a summary**: its organisational pattern combines **summary and synthesis**.
 
 | Summary | Synthesis |
 |---|---|
@@ -314,9 +316,9 @@ A synthesis may:
 - **trace the intellectual progression** of the field;
 - **evaluate sources** and advise the reader on the most pertinent ones.
 
-In class this was explained as splitting effort **50/50**: the first half understanding and summarising what each paper did; the second half **questioning** it (are results significant? is the methodology correct? is there a gap? is a simpler/alternative method possible?), "like an advocate interrogating a case". That argumentative process produces the synthesis. Questioning must be **positive and constructive** (is this the only way? is it optimal? are there new ways?), not criticism for its own sake.
+Effort splits **50/50**: the first half understanding and summarising what each paper did; the second half **questioning** it (are results significant? is the methodology correct? is there a gap? is a simpler/alternative method possible?), "like an advocate interrogating a case". That argumentative process produces the synthesis. Questioning must be **positive and constructive** (is this the only way? is it optimal? are there new ways?), not criticism for its own sake.
 
-### 9.1 Literature review vs academic research paper (slide 24)
+### 9.1 Literature review vs academic research paper
 
 | | Academic research paper | Literature review |
 |---|---|---|
@@ -327,7 +329,7 @@ In class this was explained as splitting effort **50/50**: the first half unders
 
 > **Which aspect is emphasised (argument or sources) determines the type of document.**
 
-### 9.2 Review article vs research article (from class)
+### 9.2 Review article vs research article
 
 - A **review article** connects papers from the last few years and tells **one story** of how the field evolved, with **no new experimental, simulation or theoretical work**. Usually written by experienced researchers in an authoritative position. A scholar may co-write one with a mentor after systematically reading ~100 papers, but it **does not count as a new research contribution** to a PhD thesis. (Class analogy: the same triangular love story retold with a different storyline.)
 - A **research article** reports **your own** work and results and argues that it is good.
@@ -337,7 +339,7 @@ In class this was explained as splitting effort **50/50**: the first half unders
 
 ## 10. Why Write One: the Google Maps Analogy and the Merits
 
-### 10.1 Need for a literature review (slide 25)
+### 10.1 Need for a literature review
 
 - A **handy guide** to a topic; an overview / stepping stone when time is short.
 - For **professionals**: keeps them up to date with what is current.
@@ -345,7 +347,7 @@ In class this was explained as splitting effort **50/50**: the first half unders
 - Provides a solid **background** for a research paper.
 - Comprehensive knowledge of the literature is **essential to identify gaps and hypothesise new directions**.
 
-### 10.2 "Literature review is like Google Maps for research" (slide 26)
+### 10.2 "Literature review is like Google Maps for research"
 
 | Google Maps | Literature review |
 |---|---|
@@ -361,7 +363,7 @@ On the map: *You are here* (current knowledge) → *Where others have been* (exi
 
 > *Without a map you may wander. With a literature review, you reach your destination with purpose.*
 
-### 10.3 Merits of a literature review (slides 30–31)
+### 10.3 Merits of a literature review
 
 Outcomes: **reliable resources, authentic knowledge, breadth and depth.** Beyond enlarging your knowledge, writing one trains two skills:
 
@@ -372,7 +374,7 @@ Outcomes: **reliable resources, authentic knowledge, breadth and depth.** Beyond
 
 Pipeline: **Search → Select → Analyse → Evaluate → Knowledge.**
 
-### 10.4 What must be done in a literature review (slide 32)
+### 10.4 What must be done in a literature review
 
 1. **Organise around, and relate directly to,** the thesis or research question you are developing.
 2. **Synthesise** results into a summary of what **is and is not known**.
@@ -399,7 +401,7 @@ How these map to tools you already have:
 - Step 5 = the **literature matrix** → [02 §5.3](02-Assignments-Guide-and-Research-Toolkit.md#5-templates)
 - Step 7 citations → [02 §10](02-Assignments-Guide-and-Research-Toolkit.md#10-citing-correctly-ieee-vs-apa); plagiarism → [02 §11](02-Assignments-Guide-and-Research-Toolkit.md#11-paraphrasing-plagiarism-and-disclosing-ai-use)
 
-### 11.1 Worked example (beyond slides): steps 1–4 with numbers
+### 11.1 Worked example: steps 1–4 with numbers
 
 RQ: *"How accurate are wearable non-invasive sensors for monitoring CKD biomarkers?"*
 
@@ -407,13 +409,13 @@ RQ: *"How accurate are wearable non-invasive sensors for monitoring CKD biomarke
 - Step 3: Scopus 212, PubMed 148, Google Scholar (first 200) → 560 records.
 - Step 4: remove 170 duplicates → 390. Title/abstract screen excludes 300 (not wearable, not CKD, animal-only) → 90 full texts. Full-text eligibility excludes 52 (no validation data, conference abstract only, inaccessible) → **38 included**.
 
-Check: 560 − 170 = 390; 390 − 300 = 90; 90 − 52 = 38 ✓. 38 sits inside the 20–50 band the slides recommend for an M.Tech-scale review.
+Check: 560 − 170 = 390; 390 − 300 = 90; 90 − 52 = 38 ✓. 38 sits inside the 20–50 band recommended for an M.Tech-scale review.
 
 ---
 
 ## 12. Review vs Critical Review
 
-> **Slide 29.** In a literature review the purpose is to convey to the reader **what knowledge and ideas have been established** on a topic (**review**), and **what their strengths and weaknesses are**, and accordingly the **scope for future work** (**critical review**).
+> In a literature review the purpose is to convey to the reader **what knowledge and ideas have been established** on a topic (**review**), and **what their strengths and weaknesses are**, and accordingly the **scope for future work** (**critical review**).
 
 | REVIEW: *what is known?* | CRITICAL REVIEW: *what is missing?* |
 |---|---|
@@ -425,13 +427,13 @@ Check: 560 − 170 = 390; 390 − 300 = 90; 90 − 52 = 38 ✓. 38 sits inside t
 - It is **not just a descriptive list** of material or a set of summaries.
 - Process: **Connect → Analyse → Evaluate → Argue.** *"A literature review builds an argument, not a list."*
 
-### 12.1 Slide example: wearable sensors for CKD
+### 12.1 Example: wearable sensors for CKD
 
 | Review (what is known) | Critical review (what is missing) | Research opportunity |
 |---|---|---|
 | Creatinine sensors exist · potassium sensors exist · sweat-sensing research exists · wearable prototypes exist | Few systems integrate **all** biomarkers · **long-term stability** is poor · **clinical validation** is limited · **real-world data** is scarce | Develop **integrated, stable, clinically validated** wearable sensing systems for CKD |
 
-### 12.2 Worked example (beyond slides): turning a descriptive paragraph into a critical one
+### 12.2 Worked example: turning a descriptive paragraph into a critical one
 
 ❌ **Descriptive (a list):**
 > *Paper A proposed a sweat-based creatinine sensor with 94% correlation to blood tests. Paper B developed a potassium patch. Paper C used a smartwatch to track hydration. Paper D built a multi-sensor prototype.*
@@ -445,7 +447,7 @@ What changed: grouped by theme, quantified the evidence, compared studies, named
 
 ## 13. The Questions to Ask
 
-### 13.1 About your whole literature review (slide 34)
+### 13.1 About your whole literature review
 
 - [ ] What research question does the review help define?
 - [ ] What is its **scope**?
@@ -456,7 +458,7 @@ What changed: grouped by theme, quantified the evidence, compared studies, named
 - [ ] Have I cited and discussed studies **contrary to my perspective**?
 - [ ] Will the reader find the review relevant, appropriate and useful?
 
-### 13.2 While reading each article (slide 35)
+### 13.2 While reading each article
 
 1. Has the author **formulated a problem/issue**? Is it clearly defined? Is its significance established?
 2. Could the problem have been approached from **another perspective**?
@@ -467,11 +469,11 @@ What changed: grouped by theme, quantified the evidence, compared studies, named
 7. How does the article **contribute** to understanding the problem? What are its **strengths and limitations**?
 8. How does it relate to **your** thesis or question?
 
-**ML-specific additions (beyond slides):** Are baselines strong and tuned? Is there test-set leakage? Are results averaged over seeds with variance reported? Is code/data released? Does the dataset match real deployment conditions? (More in 02 §7.)
+**ML-specific additions:** Are baselines strong and tuned? Is there test-set leakage? Are results averaged over seeds with variance reported? Is code/data released? Does the dataset match real deployment conditions? (More in 02 §7.)
 
-### 13.3 Before starting (slides 33, 36): five planning questions with the slide's answers
+### 13.3 Before starting: five planning questions with worked answers
 
-| Question | Process to follow | Slide example |
+| Question | Process to follow | Example |
 |---|---|---|
 | How many sources? | **20–50** high-quality, relevant sources | Review on AI in healthcare: 32 sources |
 | What types of sources? | Mix of books, journal articles, websites, reports, theses, conference papers | Journal articles, books, credible websites |
@@ -483,15 +485,15 @@ What changed: grouped by theme, quantified the evidence, compared studies, named
 
 ## 14. Planning: Sources, Narrowing and How Many Papers
 
-### 14.1 Before starting (slide 37, part 1)
+### 14.1 Before starting
 
 | Sources | Source types | Analysis | Evaluation | Structure |
 |---|---|---|---|---|
 | 20–50 quality papers; recent + relevant | Journals, reviews, books, patents | Summarise, synthesise, critique | Credibility, citations, quality | Themes, definitions, background |
 
-### 14.2 Narrow your topic (slides 37, 39)
+### 14.2 Narrow your topic
 
-There are hundreds or thousands of articles. **The narrower the topic, the fewer sources you need for a good survey.** Your instructor does not expect you to read everything, and **tap your professors' knowledge** of the field.
+There are hundreds or thousands of articles. **The narrower the topic, the fewer sources you need for a good survey.** Your instructor does not expect you to read everything, and **tap your supervisors' knowledge** of the field.
 
 ```
 Artificial Intelligence            ~5000+ papers
@@ -512,16 +514,16 @@ Narrow along four axes:
 
 Benefits: easier literature search, clearer gap identification, reduced reading burden, better research question, stronger publication potential.
 
-(Beyond slides: each narrowing level here keeps roughly a quarter to a third of the papers. 5000 → 30–50 is a 100–170× reduction, which is why narrowing comes *before* deep reading.)
+(Each narrowing level here keeps roughly a quarter to a third of the papers. 5000 → 30–50 is a 100–170× reduction, which is why narrowing comes *before* deep reading.)
 
-### 14.3 Read good review articles first (slide 38)
+### 14.3 Read good review articles first
 
 - Read other reviews in your area to see how a review article works.
 - They suggest **themes** to look for and ways to **organise** your own review.
 - Add the word **"review"** (or "survey") to your search terms.
 - The **bibliographies** of sources you've already read are excellent entry points (backward snowballing, 02 §8.4).
 
-### 14.4 How many articles to read and summarise? (slide 43)
+### 14.4 How many articles to read and summarise?
 
 | Level | Approx. articles |
 |---|---|
@@ -535,7 +537,7 @@ No hard rule. (Assignment 3 is a 5-paper *prototype* review; your project review
 
 ## 15. Writing and Organising a Review
 
-### 15.1 Six steps to write it (slide 40)
+### 15.1 Six steps to write it
 
 1. **Find a focus**: a theme or issue connecting your sources.
 2. **Convey it** to your reader (a thesis-like statement in the introduction).
@@ -544,7 +546,7 @@ No hard rule. (Assignment 3 is a 5-paper *prototype* review; your project review
 5. **Revise, revise, revise.**
 6. **Acknowledge works consulted** (cite everything).
 
-### 15.2 Organising (slide 41)
+### 15.2 Organising
 
 Skeleton: **Introduction → Main body → Critical review & discussion → Conclusions / recommendations.**
 
@@ -557,7 +559,7 @@ Main-body organisation options:
 | **Thematic** | Topics/issues | Most reviews; most synthesis-friendly |
 | **Methodological** | Methods/approaches (e.g. qualitative vs quantitative; CNN vs transformer) | Comparing *how* studies were done |
 
-### 15.3 Worked example (beyond slides): one set of papers, four organisations
+### 15.3 Worked example: one set of papers, four organisations
 
 Six hypothetical papers on speech emotion recognition (SER):
 
@@ -581,7 +583,7 @@ The **thematic** version exposes the gap best: five of six papers use **acted** 
 
 ## 16. Types of Scientific and Technical Documents
 
-**Primary types (slides 5, 44)**
+**Primary types**
 
 | Type | Length | Data | Purpose | Example venues |
 |---|---|---|---|---|
@@ -609,9 +611,9 @@ The **thematic** version exposes the gap best: five of six papers use **acted** 
 
 ## 17. Structure of a Research Article vs a Review Article
 
-### 17.1 Research article (slide 45)
+### 17.1 Research article
 
-Definitions recalled on the slide:
+Standard definitions:
 
 - Research is **systematic investigation** into and study of materials and sources to establish facts and reach new conclusions.
 - Research is **creative and systematic work** undertaken to increase the stock of knowledge.
@@ -629,7 +631,7 @@ Definitions recalled on the slide:
 
 (Full IMRaD anatomy in 02 §12.)
 
-### 17.2 Review article (slide 46)
+### 17.2 Review article
 
 | # | Section | Contents |
 |---|---|---|
@@ -653,7 +655,7 @@ Purpose of each section: logical flow · comprehensive overview · identify gaps
 
 ## 18. Reading Papers and Planning Your Time
 
-### 18.1 How to read a paper (from class)
+### 18.1 How to read a paper
 
 1. **First reading:** title → abstract (~150 words) → summary & conclusions. Decide whether it is worth reading fully.
 2. **Second reading:** a quick gist of the whole paper.
@@ -680,9 +682,9 @@ This lines up with Keshav's 3-pass method (02 §4, Step 4).
 
 ---
 
-## 19. From the Class Q&A
+## 19. Common Questions and Answers
 
-| Question | Answer given |
+| Question | Answer |
 |---|---|
 | Can M.Tech research be extended to a PhD without GATE? | The research process is the same for M.Tech(R) and PhD. GATE isn't a strict requirement (there are admissions without it). Choosing the theme and mentor carefully and doing the groundwork (LR + first module of work) during M.Tech can save **1–2 years** of a fresh PhD. |
 | A computer-vision + GenAI project in healthcare? | Fine. You need an **academic mentor** from the institute (for academics and grading) and should also involve a **doctor as a domain expert**. |
@@ -709,7 +711,7 @@ Difficulty: 🟢 basic · 🟡 exam-standard · 🔴 challenging.
 
 <details><summary>Solution</summary>
 
-**(c) topic exploration.** Careful: on slide 21 *you* are the geologist and GenAI tools are the *instruments*. The geologist's *activity* (surveying) is topic exploration; drilling is the literature review; the water is the results.
+**(c) topic exploration.** Careful: in the GenAI version of the analogy *you* are the geologist and GenAI tools are the *instruments*. The geologist's *activity* (surveying) is topic exploration; drilling is the literature review; the water is the results.
 
 </details>
 
@@ -761,7 +763,7 @@ Review = what is known: creatinine and potassium sensors exist, sweat-sensing re
 
 </details>
 
-**P9 🟡.** What happens with "only art" and with "only science"? Give the class analogy for each.
+**P9 🟡.** What happens with "only art" and with "only science"? Give the analogy for each.
 
 <details><summary>Solution</summary>
 
@@ -779,7 +781,7 @@ Only art: a good, interesting idea that is not evidence-based and not research-r
 
 </details>
 
-**P11 🟡 (numerical).** A search returns 820 records from three databases. 260 are duplicates. Title/abstract screening excludes 75% of the remaining records. Full-text review excludes 40% of what's left. How many studies are included? Is it within the slides' recommended range?
+**P11 🟡 (numerical).** A search returns 820 records from three databases. 260 are duplicates. Title/abstract screening excludes 75% of the remaining records. Full-text review excludes 40% of what's left. How many studies are included? Is it within the recommended range for an M.Tech-level review (about 20–50 included studies)?
 
 <details><summary>Solution</summary>
 
@@ -819,7 +821,7 @@ Example: *"Methods have moved from classical classifiers (Paper 1) through convo
 
 </details>
 
-**P16 🟡.** For a review on "LLMs for clinical note summarisation", answer the five "before starting" questions from slide 33.
+**P16 🟡.** For a review on "LLMs for clinical note summarisation", answer the five "before starting" questions from §13.3.
 
 <details><summary>Solution</summary>
 
@@ -861,7 +863,7 @@ Observations (sample): (1) Near-saturated accuracy on a single lab dataset with 
 
 </details>
 
-**P21 🔴.** "Topic exploration is a waste of time; I'll pick the hottest topic and start coding." Argue against this using at least three ideas from the lecture.
+**P21 🔴.** "Topic exploration is a waste of time; I'll pick the hottest topic and start coding." Argue against this using at least three ideas from this note.
 
 <details><summary>Solution</summary>
 
@@ -869,7 +871,7 @@ Observations (sample): (1) Near-saturated accuracy on a single lab dataset with 
 
 </details>
 
-**P22 🔴.** Design the outline (section headings with one line each) of a review article on "Self-supervised learning for low-resource speech recognition", following slide 46.
+**P22 🔴.** Design the outline (section headings with one line each) of a review article on "Self-supervised learning for low-resource speech recognition", following the review-article structure in §17.2.
 
 <details><summary>Solution</summary>
 

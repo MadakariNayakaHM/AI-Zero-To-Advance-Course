@@ -2,15 +2,13 @@
 
 > **Course:** Introduction to Speech & Natural Language Processing · Dr. Krishnendu Ghosh · IIIT Dharwad
 >
-> **Lecture:** Lecture 3, *Lexical Processing in NLP Part 2*
->
-> **Sources:** `Lecture 3.pdf` (26 slides). No transcript for this lecture.
+> **Topic:** Lexical processing in NLP, part 2: minimum edit distance
 >
 > **Notebook:** [`code/03_edit_distance_deep_dive.ipynb`](code/03_edit_distance_deep_dive.ipynb), Parts A–J. Every number in this note is printed by a cell there. Figures: [`code/figures_03.py`](code/figures_03.py).
 >
-> **Difficulty tags:** 🟢 core/syllabus · 🟡 needs practice · 🔴 beyond the slides
+> **Difficulty tags:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 >
-> **Builds on:** Note 02 §14 introduced Levenshtein distance as a preview. This note is the full lecture version: the table, the backtrace, the costs and the weighted variant.
+> **Builds on:** Note 02 §14 introduced Levenshtein distance as a preview. This note is the full treatment: the table, the backtrace, the costs and the weighted variant.
 
 ---
 
@@ -26,13 +24,13 @@
 8. [Backtrace: Getting the Alignment Back](#8-backtrace-getting-the-alignment-back-)
 9. [Performance](#9-performance-)
 10. [Weighted Edit Distance](#10-weighted-edit-distance-)
-11. [Three Applications from the Slides](#11-three-applications-from-the-slides-)
-12. [Worth Knowing About the Slides](#12-️-worth-knowing-about-the-slides)
-13. [Common Confusions](#13-️-common-confusions)
-14. [Quiz-Style Questions](#14--quiz-style-questions)
-15. [Practice Problems](#15--practice-problems)
-16. [Cheat Sheet](#16--cheat-sheet)
-17. [Go Deeper](#17--go-deeper)
+11. [Three Applications](#11-three-applications-)
+12. [Common Confusions](#12-️-common-confusions)
+13. [Quiz-Style Questions](#13--quiz-style-questions)
+14. [Practice Problems](#14--practice-problems)
+15. [Cheat Sheet](#15--cheat-sheet)
+16. [Go Deeper](#16--go-deeper)
+17. [Appendix: Errors in the Class Slides](#appendix-errors-in-the-class-slides)
 
 ---
 
@@ -64,14 +62,14 @@ There are only three operations:
 
 Everyday analogy: you are editing a word in a text box and each keystroke that changes a letter costs ₹1. Edit distance is the cheapest bill that gets you from the first word to the second.
 
-**How much does each operation cost?** Two conventions appear on the slides:
+**How much does each operation cost?** Two conventions are in common use:
 
 | Convention | insert | delete | substitute | intention → execution |
 |---|:-:|:-:|:-:|:-:|
 | all operations cost 1 | 1 | 1 | 1 | **5** |
-| **Levenshtein** (as the slides use the name) | 1 | 1 | **2** | **8** |
+| **Levenshtein** (the sub-cost-2 convention used in many textbooks) | 1 | 1 | **2** | **8** |
 
-Why would a substitution cost 2? Because replacing a letter is the same as deleting it and inserting another, so it is counted as two steps. (Many textbooks and libraries call the all-1 version "Levenshtein distance"; see §12. On an exam, just state which costs you use.)
+Why would a substitution cost 2? Because replacing a letter is the same as deleting it and inserting another, so it is counted as two steps. (Many textbooks and libraries call the all-1 version "Levenshtein distance"; see the Appendix. On an exam, just state which costs you use.)
 
 **Copying a matching letter is free.** If both strings have the same letter at a position in the alignment, cost 0.
 
@@ -86,7 +84,7 @@ An **alignment** writes the two strings one above the other, using `*` for a gap
 - a letter on top over `*` (deletion, `d`)
 - `*` on top over a letter (insertion, `i`)
 
-The slide's alignment of *intention* and *execution*:
+The standard alignment of *intention* and *execution*:
 
 ```
 I N T E * N T I O N
@@ -100,13 +98,13 @@ Count the edits: 1 deletion, 3 substitutions, 1 insertion = **5 operations**.
 - Cost if everything costs 1: 1 + 3 + 1 = **5**
 - Cost if substitution costs 2: 1 + 3×2 + 1 = **8**
 
-Both numbers match the slide. The slide also shows the first step as a search tree: from *intention* you could delete (→ *ntention*), insert (→ *eintention*), or substitute (→ *entention*), and each of those branches again.
+The first step can also be drawn as a search tree: from *intention* you could delete (→ *ntention*), insert (→ *eintention*), or substitute (→ *entention*), and each of those branches again.
 
 ---
 
 ## 4. Why Not Try Every Edit Sequence? 🟡
 
-Think of it as a **search problem** (slide 6):
+Think of it as a **search problem** (a graph of states):
 
 - **Start state:** the word we are transforming (*intention*)
 - **Operators:** insert, delete, substitute
@@ -126,7 +124,7 @@ The trouble is the number of possible paths. If both words have length *n*, the 
 
 ![Edit paths grow exponentially while the DP table grows only quadratically](images/03_paths_vs_cells.png)
 
-The slide's key observation is that **many different paths reach the same intermediate state**. For example, "first 3 letters of *intention* turned into first 2 letters of *execution*" can be reached in many ways, but we only care about the **cheapest** way to get there. Keep one number per state and throw the rest away. That is exactly what dynamic programming does.
+The key observation is that **many different paths reach the same intermediate state**. For example, "first 3 letters of *intention* turned into first 2 letters of *execution*" can be reached in many ways, but we only care about the **cheapest** way to get there. Keep one number per state and throw the rest away. That is exactly what dynamic programming does.
 
 ---
 
@@ -182,7 +180,7 @@ Bottom-up: small prefixes first, so the three neighbours are always ready. In pr
 
 ## 6. Worked Example: leda → deal, Row by Row 🟢
 
-This is the slide's step-by-step example (all costs 1). Source X = *leda* (rows), target Y = *deal* (columns).
+This is a step-by-step example (all costs 1). Source X = *leda* (rows), target Y = *deal* (columns).
 
 **Step 0: fill the edges.** Row 0 is 0 1 2 3 4, column 0 is 0 1 2 3 4.
 
@@ -234,7 +232,7 @@ substitute l → d, keep *e*, delete *d*, keep *a*, insert *l*: 1 + 1 + 1 = 3. W
 
 ## 7. The Big Table: intention → execution 🟡
 
-The slides show the full 10 × 10 table with substitution cost 2, drawn with row 0 (`#`) at the **bottom**. The notebook (Part B) prints exactly the same numbers:
+Here is the full 10 × 10 table with substitution cost 2, drawn with row 0 (`#`) at the **bottom**. The notebook (Part B) prints exactly the same numbers:
 
 ![Edit distance table for intention to execution with substitution cost 2, the backtrace path highlighted](images/03_intention_execution_table.png)
 
@@ -252,7 +250,7 @@ Look at the top-right corner: the last three letters *ION* match, so the value s
 
 ## 8. Backtrace: Getting the Alignment Back 🟢
 
-The number 8 tells us *how far apart* the strings are, but spell checkers, biologists and WER scripts also need *which letters line up*. The slide's recipe:
+The number 8 tells us *how far apart* the strings are, but spell checkers, biologists and WER scripts also need *which letters line up*. The recipe:
 
 1. Every time you fill a cell, **remember which neighbour gave the minimum** (a pointer).
 2. When the table is full, start at D(n, m) and **follow the pointers back** to D(0, 0).
@@ -264,7 +262,7 @@ The number 8 tells us *how far apart* the strings are, but spell checkers, biolo
 | from the **previous row**, D(i−1, j) | delete X_i |
 | from the **left**, D(i, j−1) | insert Y_j |
 
-> ⚠️ The slide's table says LEFT = Delete and DOWN = Insert. With the slide's own layout (source letters up the side, target letters along the bottom), it's the other way round: coming from the **left** means **insert** and coming from the row below (**DOWN**) means **delete**. See §12.
+> ⚠️ The class slides label LEFT = Delete and DOWN = Insert (see the Appendix). With source letters up the side and target letters along the bottom, it is the other way round: coming from the **left** means **insert** and coming from the row below (**DOWN**) means **delete**.
 
 Following the pointers on the intention/execution table (notebook Part C) gives:
 
@@ -276,7 +274,7 @@ d s s   i s
 cost = 1 + 2 + 2 + 0 + 1 + 2 + 0 + 0 + 0 + 0 = 8
 ```
 
-the same alignment as the slide.
+the same alignment as the one in §3.
 
 **There can be more than one best alignment.** When two neighbours tie for the minimum, either pointer is fine. The notebook counts optimal paths: *intention → execution* has **7** optimal paths with sub = 1 and **134** with sub = 2 (with sub = 2, a substitution costs exactly the same as delete + insert, so many more ties appear). *leda → deal* has 2 with sub = 1.
 
@@ -292,7 +290,7 @@ the same alignment as the slide.
 
 Notebook Part I times random strings: doubling the length takes about **4×** as long (200 letters: 5 ms, 400: 23 ms, 800: 104 ms), exactly what O(nm) predicts.
 
-🔴 **Beyond the slides:** if you only want the *distance* and not the alignment, you only need the previous row to compute the current one, so memory drops to O(m) ("two-row" version, notebook Part I). Getting the alignment in linear memory is possible with Hirschberg's algorithm.
+🔴 **Beyond the syllabus:** if you only want the *distance* and not the alignment, you only need the previous row to compute the current one, so memory drops to O(m) ("two-row" version, notebook Part I). Getting the alignment in linear memory is possible with Hirschberg's algorithm.
 
 ---
 
@@ -305,7 +303,7 @@ Not all mistakes are equally likely:
 - **Spell correction:** people often hit a **neighbouring key** (*e* and *r* sit next to each other) or confuse similar sounds. A typo *thw* is much more likely to be *the* (w is right next to e) than *thy*.
 - **Biology:** some insertions, deletions and mutations happen far more often in nature than others.
 
-The slide shows a keyboard and a **confusion matrix for spelling errors**, `sub[X, Y]`, which counts how often letter X was typed when Y was meant (from Kernighan, Church & Gale, 1990). Frequent confusions should be **cheap**, rare ones **expensive**.
+The costs can come from a keyboard layout or from a **confusion matrix for spelling errors**, `sub[X, Y]`, which counts how often letter X was typed when Y was meant (from Kernighan, Church & Gale, 1990). Frequent confusions should be **cheap**, rare ones **expensive**.
 
 ### 10.2 The weighted recurrence
 
@@ -349,7 +347,7 @@ With plain costs, *the* and *thy* tie; the weights break the tie the way a human
 
 ---
 
-## 11. Three Applications from the Slides 🟡
+## 11. Three Applications 🟡
 
 ### 11.1 Spell correction: the *graffe* question
 
@@ -380,27 +378,22 @@ $$
 \text{WER} = \frac{S + D + I}{\text{words in the reference}} = \frac{4}{7} = 57.1\%
 $$
 
-The notebook finds 3 different optimal alignments, all with 4 edits. Its backtrace picks "3 substitutions + 1 insertion"; the slide's alignment (S, I, D, I) is another one of the three. WER can exceed 100% if the system inserts lots of extra words.
+The notebook finds 3 different optimal alignments, all with 4 edits. Its backtrace picks "3 substitutions + 1 insertion"; the alignment shown above (S, I, D, I) is another one of the three. WER can exceed 100% if the system inserts lots of extra words.
 
 ### 11.3 Biology: aligning DNA
 
-The slide's two sequences (31 and 32 letters) have unit-cost edit distance **13**, and the slide's gapped alignment also scores 13, so it is optimal (notebook Part G). Biologists usually flip the idea around: instead of minimising a cost they **maximise a similarity score** (reward matches, penalise gaps). That is the Needleman–Wunsch algorithm (global alignment) and Smith–Waterman (local alignment), both built on the same table.
+Take the two sequences `AGGCTATCACCTGACCTCCAGGCCGATGCCC` (31 letters) and `TAGCTATCACGACCGCGGTCGATTTGCCCGAC` (32 letters). Their unit-cost edit distance is **13**, and the gapped alignment
+
+```
+-AGGCTATCACCTGACCTCCAGGCCGA--TGCCC---
+TAG-CTATCAC--GACCGC--GGTCGATTTGCCCGAC
+```
+
+also has 13 mismatching columns (gap or different letter), so it is optimal (notebook Part G). Biologists usually flip the idea around: instead of minimising a cost they **maximise a similarity score** (reward matches, penalise gaps). That is the Needleman–Wunsch algorithm (global alignment) and Smith–Waterman (local alignment), both built on the same table.
 
 ---
 
-## 12. ⚠️ Worth Knowing About the Slides
-
-| Slide | What it says | What's right |
-|---|---|---|
-| *Defining MED* | "For each i = 1…M, for each j = 1…N … D(N,M) is distance", after defining X with length n and Y with length m | The letters are mixed up. With X of length n and Y of length m: i = 1…n, j = 1…m, answer D(n, m). |
-| *Adding Backtrace* | LEFT = Delete, DOWN = Insert | Swapped for the slide's own table layout. Coming from the **left** (same source letter, one more target letter) = **insert**; coming from **below** (one more source letter) = **delete**. DIAG = substitute/copy is right. |
-| *Weighted MED* | D(i,0) for "1 < i ≤ N" | Should be **1 ≤ i ≤ N** (and 1 ≤ j ≤ M); i = 1 also uses this rule. |
-| *Minimum Edit Distance* | calls the sub-cost-2 version "Levenshtein" | Common in Jurafsky & Martin's slides. Most libraries (`python-Levenshtein`, `nltk.edit_distance`) and Wikipedia use **cost 1** for substitution under that name. Always state your costs. |
-| *Dynamic Programming for MED* | compute D(i,j) for "0 < i < n" | Should include the end points: 0 ≤ i ≤ n, 0 ≤ j ≤ m. |
-
----
-
-## 13. ⚠️ Common Confusions
+## 12. ⚠️ Common Confusions
 
 | Confusion | Clear-up |
 |---|---|
@@ -413,7 +406,7 @@ The slide's two sequences (31 and 32 letters) have unit-cost edit distance **13*
 
 ---
 
-## 14. 📝 Quiz-Style Questions
+## 13. 📝 Quiz-Style Questions
 
 <details>
 <summary><b>Q1.</b> Name the three edit operations.</summary>
@@ -473,7 +466,7 @@ The number of edit sequences grows exponentially (1.46 million paths for two 9-l
 
 ---
 
-## 15. 📝 Practice Problems
+## 14. 📝 Practice Problems
 
 20 problems, 🟢 easy · 🟡 medium · 🔴 hard. All numbers are checked in notebook Part J.
 
@@ -642,28 +635,38 @@ Take any optimal alignment of X[1..i] and Y[1..j] and look at its last column. I
 
 ---
 
-## 16. 🧾 Cheat Sheet
+## 15. 🧾 Cheat Sheet
 
 - **MED** = minimum number (or cost) of insertions, deletions and substitutions turning X into Y.
-- **Costs:** unit (1, 1, 1), or the slides' "Levenshtein" (ins 1, del 1, sub 2). Matching letters cost 0.
+- **Costs:** unit (1, 1, 1), or the textbook "Levenshtein" (ins 1, del 1, sub 2). Matching letters cost 0.
 - **D(i, j)** = distance between X[1..i] and Y[1..j]. Answer: **D(n, m)**.
 - **Init:** D(i, 0) = i, D(0, j) = j.
 - **Recurrence:** D(i,j) = min( D(i−1,j)+1 [delete], D(i,j−1)+1 [insert], D(i−1,j−1)+(0 if same else sub) ).
 - **Backtrace:** store a pointer per cell, follow from D(n, m) to D(0, 0). Diagonal = copy/sub, from previous row = delete, from left = insert.
 - **Complexity:** time O(nm), space O(nm), backtrace O(n+m); distance only: O(m) space.
 - **Weighted:** replace +1 with del[x], ins[y], sub[x, y] (e.g. from a spelling confusion matrix or keyboard layout).
-- **Key numbers:** leda→deal 3 · intention→execution 5 (sub 1) / 8 (sub 2) · graffe→giraffe 1 · slide WER example 4/7 = 57.1%.
+- **Key numbers:** leda→deal 3 · intention→execution 5 (sub 1) / 8 (sub 2) · graffe→giraffe 1 · WER example 4/7 = 57.1%.
 - **Applications:** spell correction, DNA alignment, WER for ASR/MT.
 
 ---
 
-## 17. 📚 Go Deeper
+## 16. 📚 Go Deeper
 
 | What | Why | Link |
 |---|---|---|
 | Textbook section | Edit distance with the same intention/execution example | [Jurafsky & Martin SLP3, Ch. 2 (minimum edit distance section)](https://web.stanford.edu/~jurafsky/slp3/2.pdf) |
 | Spelling & noisy channel | How edit distance + word frequencies make a real spell checker | [J&M SLP3, Appendix B: Spelling Correction and the Noisy Channel](https://web.stanford.edu/~jurafsky/slp3/B.pdf) |
 | Half-page spell checker | Edit-distance candidates ranked by frequency | [Norvig, How to Write a Spelling Corrector](https://norvig.com/spell-correct.html) |
-| The confusion matrix on the slide | Where the spelling-error counts come from | Kernighan, Church & Gale (1990), *A Spelling Correction Program Based on a Noisy Channel Model*, [ACL Anthology C90-2036](https://aclanthology.org/C90-2036/) |
+| Spelling confusion matrix | Where the spelling-error counts come from | Kernighan, Church & Gale (1990), *A Spelling Correction Program Based on a Noisy Channel Model*, [ACL Anthology C90-2036](https://aclanthology.org/C90-2036/) |
 | Biology version | Needleman–Wunsch global alignment | [Wikipedia: Needleman–Wunsch algorithm](https://en.wikipedia.org/wiki/Needleman%E2%80%93Wunsch_algorithm) |
 | WER in practice | Library used in speech-recognition evaluation | [`jiwer` on PyPI](https://pypi.org/project/jiwer/) |
+
+---
+
+## Appendix: Errors in the Class Slides
+
+- **Defining MED:** the slide says "For each i = 1…M, for each j = 1…N … D(N,M) is distance", after defining X with length n and Y with length m. Correct: the letters are mixed up. With X of length n and Y of length m: i = 1…n, j = 1…m, answer D(n, m).
+- **Adding Backtrace:** the slide says LEFT = Delete, DOWN = Insert. Correct: swapped for the slide's own table layout. Coming from the **left** (same source letter, one more target letter) = **insert**; coming from **below** (one more source letter) = **delete**. DIAG = substitute/copy is right.
+- **Weighted MED:** the slide says D(i,0) for "1 < i ≤ N". Correct: should be **1 ≤ i ≤ N** (and 1 ≤ j ≤ M); i = 1 also uses this rule.
+- **Minimum Edit Distance:** the slide calls the sub-cost-2 version "Levenshtein". Correct: this is common in Jurafsky & Martin's slides. Most libraries (`python-Levenshtein`, `nltk.edit_distance`) and Wikipedia use **cost 1** for substitution under that name. Always state your costs.
+- **Dynamic Programming for MED:** the slide says compute D(i,j) for "0 < i < n". Correct: should include the end points: 0 ≤ i ≤ n, 0 ≤ j ≤ m.

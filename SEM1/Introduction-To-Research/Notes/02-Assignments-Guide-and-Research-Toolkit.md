@@ -2,7 +2,9 @@
 
 > **Course:** Introduction to Research (I2R) · IIIT Dharwad
 >
-> **Sources:** assignment slides 36–38 of `PPT-1.pdf` and the 29 Sep discussion. Everything else is a **practical toolkit (beyond slides)** to help you do the assignments and your M.Tech project well.
+> **Topic:** the three course assignments (research plan, GenAI tools, literature review) and a practical toolkit of methods, templates and references for them and for your M.Tech project.
+>
+> **Difficulty:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 >
 > ⚠️ **This note gives structure, methods and templates, not answers.** The assignments are graded individual work, and the course has an ethics & plagiarism component. Use these as scaffolding and write your own content.
 >
@@ -38,7 +40,7 @@
 | # | Topic | Time | Weight | Core deliverable |
 |---|---|---|---|---|
 | **A1** | **How to plan your research work**: focus of Phase I, II, III, IV | 4 weeks | 10% | A phased plan for your M.Tech research |
-| **A2** | **How to use GenAI tools for research**: literature review, research exploration, slide decks, reports | 8 weeks | 10% | Tool evaluation / case study across 4 stages |
+| **A2** | **How to use GenAI tools for research**: literature review, research exploration, presentations, reports | 8 weeks | 10% | Tool evaluation / case study across 4 stages |
 | **A3** | **Topic exploration & literature review** (prototype study): pick a problem (with a supervisor or your own), find **5 papers**, write a **literature review report** | 10 weeks | 10% | A literature review report on 5 papers |
 
 > 💡 A1 → A3 → your semester-1 project evaluation all point the same way: **problem statement + literature review by the end of semester 1**. Do the assignments **on your actual M.Tech topic**: one effort, three payoffs.
@@ -47,16 +49,16 @@
 
 ## 2. Assignment 1: Planning Your Research (Phases I–IV)
 
-The slide asks for the **focus of Phases I–IV**. A natural mapping onto the 4-semester M.Tech, consistent with the lecture:
+The assignment asks for the **focus of Phases I–IV**. A natural mapping onto the 4-semester M.Tech:
 
-| Phase | Semester | Credits / hours | Focus (from lecture) | Typical outputs |
+| Phase | Semester | Credits / hours | Focus | Typical outputs |
 |---|---|---|---|---|
 | **I** | 1 | 3 cr · ~75 h | Broad area → sub-field → **literature review & critical review** → list questions → **finalise the problem statement** | Problem statement, literature review, (maybe a review paper with your mentor) |
 | **II** | 2 | 6 cr · ~150 h | Hypothesise solutions; explore; **first novel result** | Conference paper / arXiv preprint |
 | **III** | 3 | 9 cr · ~225 h | **Second novel result**; extend toward a **journal-quality** study; **one research article** | Journal / conference paper, poster at the Research Conclave |
 | **IV** | 4 | 12 cr · ~300 h | **Third novel result**, consolidation, **thesis writing & defence**, future scope | Thesis, defence, final paper/patent |
 
-(The lecture's *supervisor phases*, I defined → II fuzzy → III independent, run alongside: you should become more independent each semester.)
+(The *supervisor phases*, I defined → II fuzzy → III independent, run alongside: you should become more independent each semester.)
 
 **What a strong plan includes (checklist):**
 
@@ -83,19 +85,19 @@ The slide asks for the **focus of Phases I–IV**. A natural mapping onto the 4-
 | I | "Literature matrix of ≥ 15 papers; problem statement approved by mentor by week 14" |
 | II | "Baseline reproduced within 1 point of the published number; first improvement tested over 3 seeds" |
 | III | "Second contribution evaluated; paper submitted to a named venue" |
-| IV | "Thesis chapters drafted by month 3 of the semester; defence slides reviewed" |
+| IV | "Thesis chapters drafted by month 3 of the semester; defence presentation reviewed" |
 
 ---
 
 ## 3. Assignment 2: GenAI Tools for Research
 
-The slide lists **four stages**. For each, evaluate tools on **what they do well, failure modes, and responsible use**.
+The assignment covers **four stages**. For each, evaluate tools on **what they do well, failure modes, and responsible use**.
 
 | Stage | Tool categories | Example tools (verify each yourself) |
 |---|---|---|
 | **Literature review** | Semantic search, citation graphs, paper Q&A, summarisation | Semantic Scholar, Connected Papers, Research Rabbit, Elicit, Consensus, NotebookLM, ChatGPT/Claude with uploaded PDFs |
 | **Research exploration** | Brainstorming, code assistants, experiment design, data analysis | Claude/ChatGPT/Gemini, GitHub Copilot / Claude Code, Jupyter AI, Hugging Face Papers (papers + code) |
-| **Slide-deck preparation** | Outline → slides, figure generation | Gamma, Copilot in PowerPoint, Canva Magic, Beamer + LLM help |
+| **Presentation preparation** | Outline → presentation, figure generation | Gamma, Copilot in PowerPoint, Canva Magic, Beamer + LLM help |
 | **Report preparation** | Drafting, editing, LaTeX, references | Overleaf (+ AI assist), Grammarly, Zotero / Mendeley for references, LLMs for language polishing |
 
 **A strong A2 report goes beyond listing tools:**
@@ -259,7 +261,7 @@ Things reviewers check in DS/AI papers (and your M.Tech committee will too):
 
 ## 8. Systematic Searching: Boolean Queries, Snowballing and PRISMA
 
-> *Beyond slides:* this section makes "search 5 papers" (slide 38) reproducible. A search that cannot be repeated by someone else is an anecdote, not a method.
+> This section makes the Assignment 3 task "search 5 papers" reproducible. A search that cannot be repeated by someone else is an anecdote, not a method.
 
 ### 8.1 Boolean logic as set algebra
 
@@ -403,7 +405,7 @@ For A3, a full systematic review is not required, but a **mini-PRISMA** paragrap
 
 ## 9. Bibliometrics: Measuring Papers, People and Venues
 
-> *Beyond slides:* the lecture's advice to target good venues ("check CORE / SCImago") depends on these numbers. Knowing how they are computed protects you from over-reading them.
+> The standard advice to target good venues ("check CORE / SCImago") depends on these numbers. Knowing how they are computed protects you from over-reading them.
 
 ### 9.1 The h-index
 
@@ -515,13 +517,13 @@ A journal can be Q1 in one category and Q2 in another, so always quote the categ
 - **Field dependence.** Typical citation rates differ by field (biomedicine vs. mathematics vs. CS), so compare only within a subject category, which is exactly what quartiles do.
 - **Conferences.** In CS, top conferences (NeurIPS, CVPR, ACL) often carry more weight than journals; JIF does not cover them. Use the CORE ranking for conferences.
 - **Gaming.** Citation cartels, coercive citation and excessive self-citation exist. The **San Francisco Declaration on Research Assessment (DORA, 2012)** asks institutions not to use journal metrics as a surrogate for the quality of individual articles or researchers.
-- **Database dependence.** Google Scholar counts more sources (theses, preprints, slides), so a researcher's Scholar h-index is usually higher than the Scopus or Web of Science value. Always name the source and date.
+- **Database dependence.** Google Scholar counts more sources (theses, preprints, presentations), so a researcher's Scholar h-index is usually higher than the Scopus or Web of Science value. Always name the source and date.
 
 ---
 
 ## 10. Citing Correctly: IEEE vs APA
 
-> Slide 38 asks for a literature review *report*; a consistent reference style is part of that report. IEEE is the norm in electrical engineering and much of CS; APA is common in psychology, education and many interdisciplinary venues. Use whatever the venue (or the instructor) specifies, and **let a reference manager (Zotero) generate it**.
+> Assignment 3 asks for a literature review *report*; a consistent reference style is part of that report. IEEE is the norm in electrical engineering and much of CS; APA is common in psychology, education and many interdisciplinary venues. Use whatever the venue (or the instructor) specifies, and **let a reference manager (Zotero) generate it**.
 
 | Aspect | IEEE | APA (7th edition) |
 |---|---|---|
@@ -672,7 +674,7 @@ Most empirical papers follow **IMRaD**: Introduction, Methods, Results and Discu
 
 ## 13. Anatomy of a Patent (with the Indian Process)
 
-> *Beyond slides (🔴 beyond syllabus in detail):* the lecture lists patents as a possible Phase IV output. This section explains the document and the Indian procedure so that a researcher does not destroy patent rights by publishing too early.
+> *(🔴 beyond the syllabus in detail)* Patents are a possible Phase IV output. This section explains the document and the Indian procedure so that a researcher does not destroy patent rights by publishing too early.
 
 ### 13.1 The three tests
 

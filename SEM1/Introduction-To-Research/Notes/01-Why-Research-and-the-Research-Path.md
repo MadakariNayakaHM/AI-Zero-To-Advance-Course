@@ -2,9 +2,9 @@
 
 > **Course:** Introduction to Research (I2R) · Dr. Muthusankar Eswaran (Asst. Prof., ECE) & Prof. S. R. Mahadeva Prasanna (Director, IIIT Dharwad)
 >
-> **Deck:** `PPT-1.pdf` (dated 22 Sep 2026, 39 slides). Taught over the first sessions; **29 Sep** (Prof. Prasanna) continued from "Qualifications for research".
+> **Topic:** why research, how it differs from coursework, the supervisor-scholar path, and research methodology (types, design, validity, hypothesis testing, reproducibility, TRL).
 >
-> **Sources:** PPT + both 29 Sep transcripts (7:42 pm and 8:16 pm parts, including a long Q&A)
+> **Difficulty:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 >
 > **Companion:** [02 · Assignments Guide & Research Toolkit](02-Assignments-Guide-and-Research-Toolkit.md) · **Notebook:** [code/01_research_methods_hands_on.ipynb](code/01_research_methods_hands_on.ipynb)
 
@@ -29,7 +29,7 @@
 13. [Learning to Do Research & Gauging Progress](#13-learning-to-do-research--gauging-progress-)
 14. [The M.Tech Project Timeline (Credits & Hours)](#14-the-mtech-project-timeline-credits--hours)
 15. [Time Allocation & Working with Others](#15-time-allocation--working-with-others-)
-16. [Publishing: Q&A Insights from Class](#16-publishing-qa-insights-from-class-)
+16. [Publishing: Common Questions and Answers](#16-publishing-common-questions-and-answers-)
 
 **Part B · Research methodology in depth**
 
@@ -48,7 +48,7 @@
 
 **Part C · Revision**
 
-29. [Professor Emphasised](#29--professor-emphasised)
+29. [Key Takeaways](#29--key-takeaways)
 30. [Common Misconceptions](#30-️-common-misconceptions)
 31. [Reflection / Exam Questions](#31--reflection--exam-questions)
 32. [Practice Problems](#32--practice-problems)
@@ -67,7 +67,7 @@ The M.Tech's real value comes from the **4-semester project** (30 of 60 credits)
 | Structured syllabus | Open-ended, uncertain |
 | Become a **consumer** of knowledge | Become a **creator** of knowledge |
 
-**Why now?** *"We are already talking about super-intelligence, not general intelligence… intelligence will become a commodity."* (Prof. Prasanna). Routine development work (even coding) is being automated. The most valued human skill is **problem solving**: taking a problem and getting to a solution, which *is* research.
+**Why now?** *"We are already talking about super-intelligence, not general intelligence… intelligence will become a commodity."* Routine development work (even coding) is being automated. The most valued human skill is **problem solving**: taking a problem and getting to a solution, which *is* research.
 
 > *"As a human, I give specs and see outputs coming, and check whether it is according to me."* Concepts still matter, because **you must be able to verify what an AI system produces.**
 
@@ -90,7 +90,7 @@ The M.Tech's real value comes from the **4-semester project** (30 of 60 credits)
 
 Grades: A (10), A− (9), B (8), B− (7), C (6), C− (5), D (4).
 
-> 💡 **Easy marks:** keep your **video on** in at least 10 sessions and **submit class notes within 24 hours**. That's 20% of the grade from habits alone. A ready template is in §20.
+> 💡 **Easy marks:** keep your **video on** in at least 10 sessions and **submit class notes within 24 hours**. That's 20% of the grade from habits alone. A ready template is in §33.
 
 **Books:** DePoy, *Introduction to Research* (7th ed.) · Baijal, *Introduction to Research* · C. R. Kothari, *Research Methodology* · K. V. Raja Subramanian, *Generative AI for PhD Scholars: Ethical Use of AI in Research* (2025) · Mihir Bellare, [*The Ph.D Experience*](https://cseweb.ucsd.edu/~mihir/phd.html) (many slides on the research experience are adapted from it).
 
@@ -114,7 +114,7 @@ Grades: A (10), A− (9), B (8), B− (7), C (6), C− (5), D (4).
 
 **Two mindsets:** **social** (contribute to society) vs **profit** (inventions, patents, royalties). Both are valid.
 
-### Case study: COVID-19 (slides 13–14)
+### Case study: COVID-19
 
 | Research helped to… | Without research… |
 |---|---|
@@ -141,7 +141,7 @@ AI is disrupting every area and automating development work. Skills that keep yo
 
 ## 4. Definitions & Terminology 🟢
 
-Three definitions of research (slide 16):
+Three definitions of research:
 
 1. *Systematic investigation into and study of materials and sources in order to **establish facts and reach new conclusions**.*
 2. *Creative and systematic work undertaken to **increase the stock of knowledge**.* (This is the OECD Frascati Manual definition.)
@@ -188,7 +188,7 @@ Three definitions of research (slide 16):
 | Guidance | Many instructors, defined subjects | **One-to-one** with a supervisor/mentor |
 | Purpose | Build foundational knowledge & skills | Advance knowledge, solve real problems, contribute to society |
 
-**Three crisp contrasts (slide 19):**
+**Three crisp contrasts:**
 
 | Course-based | Research-based |
 |---|---|
@@ -198,7 +198,7 @@ Three definitions of research (slide 16):
 
 > In a research degree, *"a set of good courses are only **prerequisites**."* The real work is the literature review, seminars, exploration, papers/patents, presentations, thesis and defence.
 
-**Prof. Prasanna on grades:** *"7.5–8 CPI is a good grade. As a working professional looking for a career change, nobody looks at 9 or 9.5 CPI. What matters is the work you have done."* **Don't equate scoring in theory courses with project success. They are different dimensions.**
+**On grades:** *"7.5–8 CPI is a good grade. As a working professional looking for a career change, nobody looks at 9 or 9.5 CPI. What matters is the work you have done."* **Don't equate scoring in theory courses with project success. They are different dimensions.**
 
 ---
 
@@ -211,7 +211,7 @@ Three definitions of research (slide 16):
 - Have **patience** when results don't come.
 - ***"Walking slow is fine, but stopping completely is dangerous."***
 
-**On uncertainty (29 Sep):** online posts make research sound mentally crushing. It isn't. Research is an **uncertain activity, like daily life**: you plan your day, surprises happen, and you handle them without fear. If your hypothesised result doesn't come, that's normal.
+**On uncertainty:** online posts make research sound mentally crushing. It isn't. Research is an **uncertain activity, like daily life**: you plan your day, surprises happen, and you handle them without fear. If your hypothesised result doesn't come, that's normal.
 
 ---
 
@@ -222,11 +222,11 @@ Three definitions of research (slide 16):
 - **Keep questioning:** *"How will this course's knowledge benefit my research?"*
 - **Grasp the core concepts**, even if you can't solve every hard problem.
 
-**Example (Prof. Prasanna):** if your project is in **healthcare**, take healthcare-related electives in semesters 2–4. *"Your transcript will then describe your interest; you won't have to stress it."* Courses can even come from other institutes (online) and be credited.
+**Example:** if your project is in **healthcare**, take healthcare-related electives in semesters 2–4. *"Your academic record will then describe your interest; you won't have to stress it."* Courses can even come from other institutes (online) and be credited.
 
 **This semester:** *Mathematical foundations (Applied Math), Machine Learning Paradigms and Introduction to Research are highly relevant to everyone's project.* Of the five 1-credit "Introduction to…" breadth courses, you credit **two**. Most students take **Gen AI** plus one application area (healthcare, SNLP, financial analytics…).
 
-> 🔗 Prof. Prasanna's example: *"Applied Math gives you comfort with the equations you meet when reading research papers. 'I've studied this already' makes reading articles easier."*
+> 🔗 Example: *"Applied Math gives you comfort with the equations you meet when reading research papers. 'I've studied this already' makes reading articles easier."*
 
 ---
 
@@ -254,11 +254,11 @@ flowchart LR
     R -. "unexpected ≠ failure" .-> Q
 ```
 
-**Key lessons (slides 23–24, from Bellare's *The Ph.D Experience*):**
+**Key lessons (from Bellare's *The Ph.D Experience*):**
 
 - **When you have novelty, publish.**
 - After finding a novel solution, you'll wonder why nobody did it before. *They didn't ask that question, or didn't look at it that way.*
-- ***"Don't look down on simplicity; good research is often simple."*** Prof. Prasanna: when your solution turns out simple, you may doubt yourself (*"Is this proper? Why didn't others see it?"*). Simple ≠ trivial; others didn't look *through your lens*.
+- ***"Don't look down on simplicity; good research is often simple."*** When your solution turns out simple, you may doubt yourself (*"Is this proper? Why didn't others see it?"*). Simple ≠ trivial; others didn't look *through your lens*.
 - Your first project likely won't be a famous hard problem; it'll be something where progress is step by step.
 - ***"Don't start by thinking about a thesis. Your goal is to produce papers initially."*** The scope narrows semester by semester until the thesis is clear.
 
@@ -279,7 +279,7 @@ Beyond technical depth:
 - **Appreciation of creativity** in others and in all areas of life.
 - Being **constructively critical**.
 
-> ⚠️ **Be positively critical, not negatively critical (Prof. Prasanna).** Don't write *"previous work is poor; I have a magic wand."* Everyone contributed according to their ability and context. Say *"this could be improved like this"*, then build your question on it.
+> ⚠️ **Be positively critical, not negatively critical.** Don't write *"previous work is poor; I have a magic wand."* Everyone contributed according to their ability and context. Say *"this could be improved like this"*, then build your question on it.
 
 **Learning the "nuts and bolts" (the research lifecycle)** is the real goal, so that after the M.Tech, if you change sectors, you can turn any new problem into research questions and solve it.
 
@@ -319,7 +319,7 @@ Beyond technical depth:
 - Prepare a clear presentation; plan the **order** of what you'll say.
 - Being well prepared → faster communication and **better feedback**. Being fuzzy → lower-quality feedback.
 - Structure: **brief recap of the last meeting → progress → questions / seek suggestions.**
-- Treat it as **practice for larger audiences**. But not every meeting needs slides; *"don't go overboard."*
+- Treat it as **practice for larger audiences**. But not every meeting needs a formal presentation; *"don't go overboard."*
 
 ### Research diary
 
@@ -347,7 +347,7 @@ Beyond technical depth:
 
 - Measures: **understanding → knowledge creation → publications**. Quality publications matter.
 - *"Research work is not a job."* You should be **convinced internally** of phase-by-phase improvement.
-- **Suggested M.Tech milestones (slide 32):**
+- **Suggested M.Tech milestones:**
 
 | End of | Milestone |
 |---|---|
@@ -396,11 +396,11 @@ Beyond technical depth:
 
 ---
 
-## 16. Publishing: Q&A Insights from Class 🟡
+## 16. Publishing: Common Questions and Answers 🟡
 
 ### "Should I publish early? What if someone copies my idea?"
 
-- **Publish as soon as you have novelty.** In 3 decades, Prof. Prasanna hasn't seen idea theft happen except in rare cases.
+- **Publish as soon as you have novelty.** In three decades of research careers, idea theft is rare.
 - Others may **simultaneously** solve the same problem, but **their journey won't be identical to yours**. That's where uniqueness lies.
 - **The big advantage:** a publication is **independently vetted by anonymous reviewers**. If an external thesis examiner later says "not novel", your peer-reviewed papers are the evidence.
 
@@ -408,7 +408,7 @@ Beyond technical depth:
 
 | | Conference paper | Journal paper |
 |---|---|---|
-| Prof. Prasanna's analogy | **"0–90° work"**: one quadrant explored, enough to show significant novelty | **"360° work"**: exhaustive, all scenarios explored |
+| Analogy | **"0–90° work"**: one quadrant explored, enough to show significant novelty | **"360° work"**: exhaustive, all scenarios explored |
 | Presentation | An author presents in person and can answer "what about the other quadrants?" | No author present; everything must be on paper |
 | Time | ~3 months of work | ~1 year |
 | Strategy | **Register the idea early** (get a priority date) | Extend the conference version significantly → journal |
@@ -430,7 +430,7 @@ Traditionally written by researchers with **5–10 years** in the field, who can
 
 - If you prefer a product or startup, **file a patent instead of (or before) publishing**. **A patent counts as a publication for grading.**
 - You can file a **provisional patent** and then publish (describing the process without revealing everything).
-- The institute will arrange a session with a **Professor of Practice from an IPR organisation**; there's also a **research park** to incubate startups.
+- The institute will arrange a session with a **Prof. of Practice from an IPR organisation**; there's also a **research park** to incubate startups.
 
 ### Big players already in my area?
 Dreaming big is good, but check **practical feasibility of demonstrating novelty** within your time. If you have something valuable, **safeguard it with IP** before big players notice.
@@ -442,7 +442,7 @@ Dreaming big is good, but check **practical feasibility of demonstrating novelty
 
 ## 17. The Scientific Method & the Detailed Research Lifecycle 🟡
 
-> **Scope.** Sections 17–28 deepen the course's "research lifecycle" (slides on research questions, hypotheses and exploration) with standard research-methodology theory from the course books (Kothari; DePoy). The statistics in §22–§24 is 🔴 **beyond syllabus**, but it is exactly what an M.Tech project report needs when claiming "my model is better".
+> **Scope.** Sections 17–28 deepen the course's "research lifecycle" (research questions, hypotheses and exploration) with standard research-methodology theory from the course books (Kothari; DePoy). The statistics in §22–§24 is 🔴 **beyond syllabus**, but it is exactly what an M.Tech project report needs when claiming "my model is better".
 
 ### 17.1 The scientific-method cycle
 
@@ -983,7 +983,7 @@ TRLs measure the **maturity** of a technology on a 1–9 scale. The scale origin
 | 8 | Actual system completed and qualified | Qualified product | Passes load, security and accessibility tests |
 | 9 | Actual system proven in successful operations | Deployed at scale | Running for a year with 1 million users |
 
-**Why it matters for research:** an M.Tech project typically moves an idea from **TRL 2–3 to TRL 4–5**. Funding agencies and industry partners ask for the TRL, and it marks the boundary between **research** (TRL 1–4: uncertainty about *whether* it works) and **development** (TRL 6–9: uncertainty about *cost, scale and reliability*). The professor's point that "obvious improvements are engineering" (§9) maps onto this: high-TRL work is valuable but usually not new knowledge.
+**Why it matters for research:** an M.Tech project typically moves an idea from **TRL 2–3 to TRL 4–5**. Funding agencies and industry partners ask for the TRL, and it marks the boundary between **research** (TRL 1–4: uncertainty about *whether* it works) and **development** (TRL 6–9: uncertainty about *cost, scale and reliability*). The point that "obvious improvements are engineering" (§9) maps onto this: high-TRL work is valuable but usually not new knowledge.
 
 ---
 ## 27. Real-World Case Studies 🟢
@@ -1062,7 +1062,7 @@ print(paired.pvalue, d.mean(), ci)                       # report all three, not
 
 ---
 
-## 29. 🎓 Professor Emphasised
+## 29. 🎓 Key Takeaways
 
 1. I2R = the **theory of your M.Tech project**; the project is half your degree.
 2. **Problem solving** is the human skill that stays valuable in the AI era.
@@ -1366,8 +1366,8 @@ Let $`E_i`$ = "test i gives a false positive", with $`P(E_i) \le \alpha/k`$. By 
 - k tests: 1 − (1 − α)ᵏ; Bonferroni α/k. PPV = (1 − β)R / ((1 − β)R + α).
 - TRL 1–9: research ≈ TRL 1–4; M.Tech moves TRL 2–3 → 4–5.
 
-**Class-note template (50–150 words, 29 Sep example):**
-> *Today Prof. Prasanna explained that the I2R course is the theoretical backbone of our 4-semester M.Tech project, which carries half of our credits. Anyone with common sense can do research if they invest time weekly and stay patient: "walking slow is fine, stopping is dangerous". Research means significant and non-obvious novelty, and good research is often simple. We should choose courses aligned with our research area, own our problem statement, be positively critical of earlier work, and meet our mentor weekly even without progress. The supervisor relationship moves from defined problems (Phase I) to fuzzy ones (II) to independence (III). In Q&A we learned to publish when we have novelty (arXiv gives a priority date), that conference papers precede journals, and that venues are ranked Q1–Q4 / CORE A\*–C; patents also count as publications.*
+**Class-note template (50–150 words, worked example):**
+> *Today we learned that the I2R course is the theoretical backbone of our 4-semester M.Tech project, which carries half of our credits. Anyone with common sense can do research if they invest time weekly and stay patient: "walking slow is fine, stopping is dangerous". Research means significant and non-obvious novelty, and good research is often simple. We should choose courses aligned with our research area, own our problem statement, be positively critical of earlier work, and meet our mentor weekly even without progress. The supervisor relationship moves from defined problems (Phase I) to fuzzy ones (II) to independence (III). We also learned to publish when we have novelty (arXiv gives a priority date), that conference papers precede journals, and that venues are ranked Q1–Q4 / CORE A\*–C; patents also count as publications.*
 
 ---
 
@@ -1375,8 +1375,8 @@ Let $`E_i`$ = "test i gives a false positive", with $`P(E_i) \le \alpha/k`$. By 
 
 | Topic | Why | Link |
 |---|---|---|
-| Source of many slides | Bellare's reflections on the research life, advisor relationship, expectations | [Mihir Bellare — The Ph.D Experience](https://cseweb.ucsd.edu/~mihir/phd.html) |
-| Classic talk on doing important research | Must-read for any researcher | [Richard Hamming — "You and Your Research" (transcript)](https://www.cs.virginia.edu/~robins/YouAndYourResearch.html) · [video](https://www.youtube.com/watch?v=a1zDuOPkMSw) |
+| Source of many course examples | Bellare's reflections on the research life, advisor relationship, expectations | [Mihir Bellare — The Ph.D Experience](https://cseweb.ucsd.edu/~mihir/phd.html) |
+| Classic talk on doing important research | Must-read for any researcher | [Richard Hamming — "You and Your Research" (text)](https://www.cs.virginia.edu/~robins/YouAndYourResearch.html) · [video](https://www.youtube.com/watch?v=a1zDuOPkMSw) |
 | How to read papers | The 3-pass method (useful for Assignment 3) | [S. Keshav — How to Read a Paper](https://web.stanford.edu/class/ee384m/Handouts/HowtoReadPaper.pdf) |
 | Conference rankings | A*/A/B/C ratings for CS venues | [CORE Conference Portal](https://portal.core.edu.au/conf-ranks/) |
 | Journal quartiles | Q1–Q4 by subject | [SCImago Journal Rank](https://www.scimagojr.com/) |

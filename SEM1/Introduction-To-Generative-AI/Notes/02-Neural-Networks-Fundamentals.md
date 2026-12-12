@@ -2,9 +2,7 @@
 
 > **Course:** Introduction to Generative AI · M.Tech Sem 1
 >
-> **Deck:** `Intro_to_GenAI.pdf`, slides 18–26
->
-> **Status:** Based on the slides. Class discussion will be added after the lecture.
+> **Topic:** why neural networks, what they are, and how they compute and learn
 >
 > **Notebooks:**
 >
@@ -37,6 +35,7 @@
 18. [Exam / Interview Questions & Practice Problems](#18--exam--interview-questions--practice-problems)
 19. [Cheat Sheet](#19--cheat-sheet)
 20. [Go Deeper](#20--go-deeper-curated-links)
+21. [Appendix: Errors in the Class Slides](#appendix-errors-in-the-class-slides)
 
 ---
 
@@ -50,22 +49,22 @@ Supervised learning wants $`y \approx f(\mathbf{x})`$. Linear models can only dr
 
 Stack enough of them and you can approximate essentially any function. Every model in this course (CNNs, Transformers, GPT, diffusion) is built from this unit.
 
-The lecture (slides 18–26) answers three questions, and this note adds the fourth that the slides only preview:
+This note answers four questions:
 
 | Question | Answer in one line | Section |
 |---|---|---|
 | **Why** do we need neural networks? | Linear models cannot represent non-linear relationships such as XOR | 2–3 |
 | **What** is a neural network? | A composition of layers $`\mathbf{h} = g(W\mathbf{x} + \mathbf{b})`$ with learnable $`\theta`$ | 4–5, 10 |
 | **How** does it compute $`f(\mathbf{x};\theta)`$? | Forward pass: pre-activation, activation, output unit | 6–9 |
-| **How** does it learn $`\theta`$? *(beyond slides)* | Backpropagation (chain rule) + gradient descent, made stable by good activations and initialisation | 11–13 |
+| **How** does it learn $`\theta`$? | Backpropagation (chain rule) + gradient descent, made stable by good activations and initialisation | 11–13 |
 
 ---
 
 ## 2. Why Neural Networks? The Limits of Linear Models 🟢
 
-**Setup (slide 18):** given $`\{(\mathbf{x}_i, y_i)\}_{i=1}^N`$, learn $`y \approx f(\mathbf{x})`$. *But what if the relationship between $`\mathbf{x}`$ and $`y`$ is complex and cannot be represented by a simple linear model?*
+**Setup:** given $`\{(\mathbf{x}_i, y_i)\}_{i=1}^N`$, learn $`y \approx f(\mathbf{x})`$. *But what if the relationship between $`\mathbf{x}`$ and $`y`$ is complex and cannot be represented by a simple linear model?*
 
-**Definition (slide 19):** Neural networks are ML models **inspired by how the brain processes information**. They consist of **interconnected neurons arranged in layers** that learn patterns from data.
+**Definition:** Neural networks are ML models **inspired by how the brain processes information**. They consist of **interconnected neurons arranged in layers** that learn patterns from data.
 
 **The need:**
 
@@ -107,7 +106,7 @@ A linear model computes a score $`s(\mathbf{x}) = \mathbf{w}^\top\mathbf{x} + b`
 | 1 | 0 | 1 |
 | 1 | 1 | 0 |
 
-**Slide 20:** *Can a single linear decision boundary correctly classify all four points?* **No.** XOR is a **non-linear** classification problem. That motivates non-linear models.
+*Can a single linear decision boundary correctly classify all four points?* **No.** XOR is a **non-linear** classification problem. That motivates non-linear models.
 
 ![xor](images/02_xor.png)
 
@@ -173,7 +172,7 @@ History: Minsky & Papert (1969) showed single-layer perceptrons can't learn XOR,
 
 ## 4. Anatomy of a Neural Network 🟢
 
-From slide 21's diagram (2 inputs → 2 hidden → 1 output):
+For a small network (2 inputs → 2 hidden → 1 output):
 
 ```mermaid
 flowchart BT
@@ -200,7 +199,7 @@ flowchart BT
 | **Parameters** $`\theta`$ | **All** weights and biases: what's learned |
 | $`a`$ (pre-activation) | Weighted sum + bias, **before** the non-linearity |
 | $`h`$ (activation) | Output **after** the non-linearity, $`h = g(a)`$ |
-| **Hyper-parameters** *(beyond slides)* | Choices made before training: number of layers, widths, activation, learning rate, batch size. Not learned by gradient descent |
+| **Hyper-parameters** | Choices made before training: number of layers, widths, activation, learning rate, batch size. Not learned by gradient descent |
 
 Each neuron in the diagram is drawn split into $`a`$ (bottom) and $`h`$ (top): first compute $`a`$, then squash it to $`h`$.
 
@@ -210,7 +209,7 @@ Each neuron in the diagram is drawn split into $`a`$ (bottom) and $`h`$ (top): f
 
 ## 5. A Network is a Composition of Functions 🟢
 
-**Slide 21:**
+The setting:
 
 - In supervised learning there is a true (unknown) function $`y = f^*(\mathbf{x})`$.
 - The network learns an **approximation** $`y \approx f(\mathbf{x};\theta)`$, where $`\theta`$ = weights and biases.
@@ -220,9 +219,9 @@ Each neuron in the diagram is drawn split into $`a`$ (bottom) and $`h`$ (top): f
 f(\mathbf{x}) = f^{(3)}\Big(f^{(2)}\big(f^{(1)}(\mathbf{x})\big)\Big)
 ```
 
-> 🎯 **Key sentence (slide 21):** *"A neural network does not directly learn $`f^*`$. It learns the parameters $`\theta`$ so that $`f(\mathbf{x};\theta)`$ approximates $`f^*(\mathbf{x})`$."*
+> 🎯 **Key sentence:** *"A neural network does not directly learn $`f^*`$. It learns the parameters $`\theta`$ so that $`f(\mathbf{x};\theta)`$ approximates $`f^*(\mathbf{x})`$."*
 
-**Slide 22, layer by layer:**
+**Layer by layer:**
 
 ```math
 \begin{aligned}
@@ -236,7 +235,7 @@ f(\mathbf{x}) = f^{(3)}\Big(f^{(2)}\big(f^{(1)}(\mathbf{x})\big)\Big)
 
 **Analogy: an assembly line.** Raw material ($`\mathbf{x}`$) passes through stations. Each station does one simple transformation; the final product emerges at the end. No station is smart, but the line as a whole builds a car.
 
-### 5.1 🟡 Computational graphs *(beyond slides)*
+### 5.1 🟡 Computational graphs
 
 Composition is what makes networks trainable. Write every elementary operation (multiply, add, activation, loss) as a node in a directed acyclic graph. The **forward pass** evaluates the graph from inputs to the loss and stores every intermediate value. The **backward pass** walks the graph in reverse and applies the **chain rule** at each node: a node $`v`$ that feeds into nodes $`u_1, \dots, u_m`$ receives
 
@@ -278,7 +277,7 @@ $`L = (ab + c)^2`$ with $`a = 2,\ b = -3,\ c = 4`$.
 
 ## 6. The Forward Pass: How f(x; θ) is Computed 🟡
 
-**Slide 23**, for hidden neuron $`i`$ in layer $`l`$:
+For hidden neuron $`i`$ in layer $`l`$:
 
 **Pre-activation** (weighted sum + bias):
 
@@ -306,7 +305,7 @@ a_i^{(out)} = \sum_j W_{ij}^{(out)}h_j + c_i^{(out)}, \qquad \hat{y}_i = g_{out}
 
 Row $`i`$ of $`W`$ holds the weights **into** neuron $`i`$. So $`W`$ has shape (neurons in this layer) × (neurons in the previous layer).
 
-> 📝 **Notation check:** slide 23 says "$`W_{ji}`$ is the weight connecting input $`j`$ to hidden neuron $`i`$" while the formula uses $`W_{ij}x_j`$. Read it as **$`W_{ij}`$ = weight from input $`j`$ to neuron $`i`$** (row = destination, column = source). That matches $`\mathbf{a} = W\mathbf{x}`$. Different textbooks use the transpose convention; always check.
+> 📝 **Notation check:** $`W_{ij}`$ means the weight from input $`j`$ to neuron $`i`$ (row = destination, column = source). That matches $`\mathbf{a} = W\mathbf{x}`$. Different textbooks use the transpose convention; always check.
 
 > 🔗 **This is linear algebra from Applied Math!** $`W\mathbf{x}`$ is a **linear combination of the columns of $`W`$** weighted by the inputs (Applied Math Note 04). Each layer maps $`\mathbb{R}^{n_{in}}`$ to $`\mathbb{R}^{n_{out}}`$, and its rank and null space determine what information can pass through.
 
@@ -408,7 +407,7 @@ Consider a neuron with $`a = \sum_j w_jh_j + b`$ receiving inputs $`h_j`$ from a
 
 **ReLU's weakness: "dying ReLU".** If $`z < 0`$ always, the gradient is 0 forever. Fixes: Leaky ReLU ($`\max(0.01z, z)`$), ELU. Modern LLMs use smooth variants: **GELU** (GPT, BERT) and **SwiGLU** (LLaMA).
 
-| Variant *(beyond slides)* | Formula | Where used |
+| Variant | Formula | Where used |
 |---|---|---|
 | Leaky ReLU | $`\max(\alpha z, z)`$, $`\alpha \approx 0.01`$ | GAN discriminators, CNNs |
 | ELU | $`z`$ if $`z>0`$, else $`\alpha(e^{z}-1)`$ | Some CNNs |
@@ -503,14 +502,14 @@ The **tent map** $`t(x) = 2\,\text{ReLU}(x) - 4\,\text{ReLU}(x - 0.5)`$ on $`[0,
 
 ## 9. Output Units: Linear, Sigmoid, Softmax 🟢
 
-> *"The hidden layers may be the same, but the **output layer depends on what we are trying to predict**."* (slide 25)
+> *"The hidden layers may be the same, but the **output layer depends on what we are trying to predict**."*
 
-| Problem | Output activation | Output | Example | Loss to pair with *(beyond slides)* |
+| Problem | Output activation | Output | Example | Loss to pair with |
 |---|---|---|---|---|
 | **Regression** | **Linear** $`\hat{y} = \mathbf{w}^\top\mathbf{h} + b`$ | Any real number $`(-\infty, \infty)`$ | House price, temperature, height | Mean squared error |
 | **Binary classification** | **Sigmoid** $`\hat{y} = \sigma(z)`$ | $`(0, 1)`$, read as $`P(y=1\mid\mathbf{x})`$ | Spam / not spam | Binary cross-entropy |
 | **Multi-class classification** | **Softmax** | $`K`$ probabilities summing to 1 | Cat / dog / horse | Categorical cross-entropy |
-| **Multi-label** *(beyond slides)* | **Sigmoid per output** | $`K`$ independent probabilities | Tags of a photo (beach, sunset, people) | BCE summed over labels |
+| **Multi-label** | **Sigmoid per output** | $`K`$ independent probabilities | Tags of a photo (beach, sunset, people) | BCE summed over labels |
 
 ### Softmax
 
@@ -578,7 +577,7 @@ Logits $`\mathbf{z} = (2.0,\ 1.0,\ 0.1)`$, true class = **class 2**, so $`\mathb
 
 ## 10. Feed-Forward Networks: Shapes & Parameter Count 🟡
 
-**Slide 26:**
+The general feed-forward network:
 
 - Input: an $`n`$-dimensional vector (the **0-th layer**).
 - $`L - 1`$ **hidden layers** (2 in the figure), each with $`n`$ neurons.
@@ -588,31 +587,31 @@ Logits $`\mathbf{z} = (2.0,\ 1.0,\ 0.1)`$, true class = **class 2**, so $`\mathb
 
 "Feed-forward" = information flows **one way**, input → output, with **no loops** (unlike RNNs). Also called a **multi-layer perceptron (MLP)**.
 
-> 📝 **Shape check:** the slide writes $`W_L \in \mathbb{R}^{n\times k}`$. With the $`\mathbf{a} = W\mathbf{h} + \mathbf{b}`$ convention (slide 22), the output weight matrix must be **$`k\times n`$** ($`k`$ outputs, $`n`$ inputs). $`n\times k`$ is correct for the row-vector convention $`\mathbf{a} = \mathbf{h}^\top W`$. The hidden $`W_i`$ are $`n\times n`$ either way. **Rule:** $`W`$ has shape (out × in) when it multiplies a column vector on the left.
+> 📝 **Shape check:** with the $`\mathbf{a} = W\mathbf{h} + \mathbf{b}`$ convention, the output weight matrix must be **$`k\times n`$** ($`k`$ outputs, $`n`$ inputs). $`n\times k`$ is correct for the row-vector convention $`\mathbf{a} = \mathbf{h}^\top W`$. The hidden $`W_i`$ are $`n\times n`$ either way. **Rule:** $`W`$ has shape (out × in) when it multiplies a column vector on the left.
 
 ### Counting parameters
 Each layer: $`(\text{in} \times \text{out})`$ weights $`+ \text{out}`$ biases.
 
 | Network | Computation | Total θ |
 |---|---|---|
-| 2–2–1 (slide 21) | $`(2·2+2) + (2·1+1)`$ | **9** |
+| 2–2–1 | $`(2·2+2) + (2·1+1)`$ | **9** |
 | 2–4–1 (notebook XOR) | $`(2·4+4) + (4·1+1)`$ | **17** |
 | 64–64–10 (deep-dive notebook, digits) | $`(64·64+64) + (64·10+10)`$ | **4,810** |
 | 784–128–64–10 (MNIST) | $`100{,}480 + 8{,}256 + 650`$ | **109,386** |
 | 784–300–100–10 (classic MNIST MLP) | $`235{,}500 + 30{,}100 + 1{,}010`$ | **266,610** |
-| Slide 26: $`n`$ inputs, 2 hidden of $`n`$, $`k`$ outputs | $`2(n^2 + n) + (nk + k)`$ | $`n=100, k=10`$: **21,210** |
+| $`n`$ inputs, 2 hidden of $`n`$, $`k`$ outputs | $`2(n^2 + n) + (nk + k)`$ | $`n=100, k=10`$: **21,210** |
 | GPT-3 | Same idea, 96 Transformer layers wide enough | **175 billion** |
 
 ### ✍️ Worked example: what dominates the count?
 For 784–128–64–10, the first layer alone holds $`784 \times 128 + 128 = 100{,}480`$ of the 109,386 parameters (91.9%). **Rule of thumb:** the widest *input × output* product dominates; biases are negligible (here 202 in total). This is why image models replaced the first dense layer with **convolutions** (weight sharing), and why LLM parameter counts are dominated by $`d_{model}^2`$-sized matrices (Section 16).
 
-**Sanity check of the slide-26 formula:** with $`n = 2`$, $`k = 1`$ it gives $`2(4 + 2) + (2 + 1) = 15`$, which matches a 2–2–2–1 network: $`6 + 6 + 3 = 15`$ ✓.
+**Sanity check of this formula:** with $`n = 2`$, $`k = 1`$ it gives $`2(4 + 2) + (2 + 1) = 15`$, which matches a 2–2–2–1 network: $`6 + 6 + 3 = 15`$ ✓.
 
 ---
 
 ## 11. How the Parameters are Learned: Backpropagation 🟡
 
-The slides stop at the forward pass. Training follows the same recipe as linear regression (MLP Note 03):
+So far we have only the forward pass. Training follows the same recipe as linear regression (MLP Note 03):
 
 ```mermaid
 flowchart LR
@@ -688,7 +687,7 @@ L &= -\frac{1}{B}\sum_{b=1}^{B}\sum_{k=1}^{K} Y_{kb}\log \hat{Y}_{kb}
 
 **Why the sum over the batch appears automatically.** $`(\Delta_2H_1^\top)_{ij} = \sum_b (\Delta_2)_{ib}(H_1)_{jb}`$: the matrix product sums the per-example outer products, which is exactly the chain rule's "sum over all paths" for a weight shared by all $`B`$ examples. The factor $`1/B`$ comes from the mean in $`L`$; forgetting it makes the effective learning rate $`B`$ times too large. These eight lines are precisely `MLP.backward` in notebook Part A.
 
-### ✍️ 11.3 Worked example A: backward pass of the slide-23 network
+### ✍️ 11.3 Worked example A: backward pass of a small network
 Continue worked example 1 of Section 6 ($`\hat{y} = 0.2689`$) with true label $`y = 1`$ and BCE loss.
 
 | Step | Computation | Result |
@@ -1292,13 +1291,19 @@ See Section 11.1–11.2. (1) $`\Delta_2 = (\hat{Y} - Y)/B`$ from the softmax-CE 
 | Depth efficiency | The tent-map result (Section 8.3) | [Telgarsky (2016) — Benefits of depth in neural networks](https://arxiv.org/abs/1602.04485) |
 | Textbook chapter | Ch. 6 "Deep Feedforward Networks" (XOR example is from here) | [Goodfellow et al. — Deep Learning, Ch. 6](https://www.deeplearningbook.org/contents/mlp.html) |
 | Course notes | Neurons, activations, architectures | [Stanford CS231n — Neural Networks Part 1](https://cs231n.github.io/neural-networks-1/) |
-| Indian course, same notation ($`a`$, $`h`$, $`W`$, $`c`$, layer $`L`$) | Matches slide 26 exactly | [NPTEL — Deep Learning (Prof. Mitesh Khapra)](https://nptel.ac.in/courses/106106201) |
+| Indian course, same notation ($`a`$, $`h`$, $`W`$, $`c`$, layer $`L`$) | Matches this note's notation exactly | [NPTEL — Deep Learning (Prof. Mitesh Khapra)](https://nptel.ac.in/courses/106106201) |
 | Case study: 1989 zip-code network | Reproduction of the first backprop application (Section 15.1) | [Karpathy — Deep Neural Nets: 33 years ago and 33 years from now](https://karpathy.github.io/2022/03/14/lecun1989/) · [MNIST database](http://yann.lecun.com/exdb/mnist/) |
 | Case study: card fraud | The dataset used in Section 15.2 | [Kaggle — Credit Card Fraud Detection (ULB)](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) |
 | Case study: recommenders | Section 15.4 | [Wide & Deep (2016)](https://arxiv.org/abs/1606.07792) · [YouTube DNN recommendations (2016)](https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/) · [DLRM (2019)](https://arxiv.org/abs/1906.00091) |
 | MLPs inside Transformers | Section 15.3 | [Geva et al. (2021) — Transformer Feed-Forward Layers Are Key-Value Memories](https://arxiv.org/abs/2012.14913) |
 | Where it leads | Transformers & attention | [3Blue1Brown — Transformers](https://www.youtube.com/watch?v=wjZofJX0v4M) · [Attention](https://www.youtube.com/watch?v=eMlx5fFNoYc) · [How LLMs store facts (MLPs!)](https://www.youtube.com/watch?v=9-Jl0dxWQs8) |
 | scikit-learn MLP | Quick practical use | [sklearn — Neural network models](https://scikit-learn.org/stable/modules/neural_networks_supervised.html) |
+
+## Appendix: Errors in the Class Slides
+
+- Slide 23 says "$`W_{ji}`$ is the weight connecting input $`j`$ to hidden neuron $`i`$" while its formula uses $`W_{ij}x_j`$. Correct: $`W_{ij}`$ is the weight from input $`j`$ to neuron $`i`$ (row = destination, column = source).
+- Slide 26 writes the output weight matrix as $`W_L \in \mathbb{R}^{n\times k}`$. With the column-vector convention $`\mathbf{a} = W\mathbf{h} + \mathbf{b}`$ it must be $`k\times n`$ ($`n\times k`$ only fits the row-vector convention).
+
 
 ---
 ⬅️ [01 · AI, ML, DL Foundations](01-AI-ML-DL-Foundations.md) · [Gen AI Index](README.md)

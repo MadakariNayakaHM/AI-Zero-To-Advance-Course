@@ -2,15 +2,13 @@
 
 > **Course:** Introduction to Speech & Natural Language Processing · Dr. Krishnendu Ghosh · IIIT Dharwad
 >
-> **Lecture:** Lecture 4, *Syntactic Processing in NLP*
+> **Topic:** Syntactic processing: constituency and dependency parsing
 >
-> **Sources:** `Lecture 4.pdf` (48 slides). No transcript for this lecture.
+> **Notebook:** [`code/04_parsing_deep_dive.ipynb`](code/04_parsing_deep_dive.ipynb), Parts A–K. Every number in this note is printed by a cell there, including the full CKY chart and the arc-eager trace. Figures: [`code/figures_04.py`](code/figures_04.py).
 >
-> **Notebook:** [`code/04_parsing_deep_dive.ipynb`](code/04_parsing_deep_dive.ipynb), Parts A–K. Every number in this note is printed by a cell there, including the full CKY chart and the arc-eager trace from the slides. Figures: [`code/figures_04.py`](code/figures_04.py).
+> **Difficulty tags:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 >
-> **Difficulty tags:** 🟢 core/syllabus · 🟡 needs practice · 🔴 beyond the slides
->
-> **Builds on:** Note 01 §9 (syntax layer, a first CKY with a plain CFG). This lecture adds **probabilities** to the grammar, **binarization**, **evaluation**, and the whole **dependency** side.
+> **Builds on:** Note 01 §9 (syntax layer, a first CKY with a plain CFG). This note adds **probabilities** to the grammar, **binarization**, **evaluation**, and the whole **dependency** side.
 
 ---
 
@@ -31,18 +29,18 @@
 13. [Transition-Based Parsing (MaltParser)](#13-transition-based-parsing-maltparser-)
 14. [Evaluating Dependency Parsers: UAS and LAS](#14-evaluating-dependency-parsers-uas-and-las-)
 15. [Projectivity](#15-projectivity-)
-16. [Worth Knowing About the Slides](#16-️-worth-knowing-about-the-slides)
-17. [Common Confusions](#17-️-common-confusions)
-18. [Quiz-Style Questions](#18--quiz-style-questions)
-19. [Practice Problems](#19--practice-problems)
-20. [Cheat Sheet](#20--cheat-sheet)
-21. [Go Deeper](#21--go-deeper)
+16. [Common Confusions](#16-️-common-confusions)
+17. [Quiz-Style Questions](#17--quiz-style-questions)
+18. [Practice Problems](#18--practice-problems)
+19. [Cheat Sheet](#19--cheat-sheet)
+20. [Go Deeper](#20--go-deeper)
+21. [Appendix: Errors in the Class Slides](#appendix-errors-in-the-class-slides)
 
 ---
 
 ## 1. Big Picture: Two Ways to Draw a Sentence's Structure 🟢
 
-**Syntax** is about how words combine into sentences. A **parser** takes a sentence and outputs its structure as a tree. The lecture covers the two standard kinds of tree:
+**Syntax** is about how words combine into sentences. A **parser** takes a sentence and outputs its structure as a tree. There are two standard kinds of tree:
 
 | | **Constituency (phrase structure)** | **Dependency** |
 |---|---|---|
@@ -50,7 +48,7 @@
 | Nodes | words **plus** phrase labels | **only the words** |
 | Edges | "this phrase is made of these parts" | "this word modifies / is an argument of that word" |
 | Picture for *The boy put the tortoise on the rug* | `(S (NP The boy) (VP put (NP the tortoise) (PP on (NP the rug))))` | *put* → *boy*, *put* → *tortoise*, *put* → *on*, *on* → *rug*, … |
-| Classic algorithm in this lecture | **PCFG + CKY** | **transition-based parsing (MaltParser)** |
+| Classic algorithm | **PCFG + CKY** | **transition-based parsing (MaltParser)** |
 | Evaluation | labeled precision / recall / F1 of brackets | UAS / LAS (fraction of correct heads) |
 
 Both trees describe the same sentence. Constituency is good for "what are the phrases?", dependency for "who did what to whom?". Most modern NLP tools (spaCy, Stanza) output **dependencies** because they are simpler and work well across languages with free word order.
@@ -68,7 +66,7 @@ flowchart LR
 
 ## 2. Constituents: Which Words Belong Together? 🟢
 
-A **constituent** is a group of words that behaves like **one unit**. Phrase structure arranges words into nested constituents. How do we know a group is a unit? The slide gives tests (linguists argue about some edge cases, but these work most of the time):
+A **constituent** is a group of words that behaves like **one unit**. Phrase structure arranges words into nested constituents. How do we know a group is a unit? Here are some tests (linguists argue about some edge cases, but these work most of the time):
 
 **1. Distribution (it can move around as a block).**
 
@@ -82,13 +80,13 @@ A **constituent** is a group of words that behaves like **one unit**. Phrase str
 
 All three fill the same slot, so *on the box* is one unit (a PP).
 
-**3. Others** listed on the slide: **coordination** (*[the boy] and [the girl]*), regular internal structure, no intrusion, it can stand alone as a **fragment** (answer to a question: *"Where did you sit?" "On the box."*), and it has a single meaning.
+**3. Others:** **coordination** (*[the boy] and [the girl]*), regular internal structure, no intrusion, it can stand alone as a **fragment** (answer to a question: *"Where did you sit?" "On the box."*), and it has a single meaning.
 
 ---
 
 ## 3. Phrase-Structure Grammar = Context-Free Grammar 🟢
 
-### 3.1 The slide's grammar
+### 3.1 The example grammar
 
 ```
 S  → NP VP          N → people     V → people
@@ -117,7 +115,7 @@ Tree: `(S (NP (N people)) (VP (V fish) (NP (N tanks))))`, meaning "people catch 
 
 A CFG is a 4-tuple **G = (T, N, S, R)**:
 
-| Symbol | Name | In the slide's grammar |
+| Symbol | Name | In the example grammar |
 |---|---|---|
 | **T** | terminal symbols (the actual words) | people, fish, tanks, rods, with |
 | **N** | non-terminal symbols (categories) | S, NP, VP, PP, N, V, P |
@@ -152,7 +150,7 @@ $$
 
 Read P(VP → V NP) = 0.6 as: *"when we expand a VP, 60% of the time it becomes V NP."*
 
-### 4.2 The slide's PCFG
+### 4.2 The example PCFG
 
 ```
 S  → NP VP     1.0        N → people  0.5        V → people  0.1
@@ -182,7 +180,7 @@ So a PCFG is also a **language model**: it assigns a probability to every senten
 
 ## 5. Worked Example: Two Trees for *people fish tanks with rods* 🟡
 
-This sentence has exactly 2 parses under the slide's grammar (notebook Part B). The question is **where does *with rods* attach?**
+This sentence has exactly 2 parses under this grammar (notebook Part B). The question is **where does *with rods* attach?**
 
 ![The two PCFG trees with the probability of each rule at its node](images/04_pcfg_two_trees.png)
 
@@ -252,7 +250,7 @@ Full CNF is a pain:
 - Reconstructing n-ary rules afterwards is **easy** (just remove the `@` nodes).
 - Reconstructing unaries and empties is **trickier**.
 
-The key fact: **binarization is what you really need** for O(n³) CKY parsing. Removing unaries is optional (it just makes the algorithm a bit cleaner and faster), so the slide's CKY grammar keeps unaries and handles them inside each cell.
+The key fact: **binarization is what you really need** for O(n³) CKY parsing. Removing unaries is optional (it just makes the algorithm a bit cleaner and faster), so the CKY grammar below keeps unaries and handles them inside each cell.
 
 **Binarizing `VP → V NP PP`:**
 
@@ -284,9 +282,9 @@ Number the gaps between words: for *fish people fish tanks*, the gaps are 0 fish
 
 The answer is **score[0][n][S]**.
 
-### 7.2 The grammar used in the CKY slides
+### 7.2 The grammar used for CKY
 
-The CKY slides use a slightly different, **binarized** PCFG with unaries:
+CKY uses a slightly different, **binarized** PCFG with unaries (a second grammar, not a correction of the one in §4.2; do not mix the two when computing):
 
 ```
 S  → NP VP     0.9     @VP_V → NP PP  1.0     N → people 0.5    V → people 0.1
@@ -336,11 +334,11 @@ Then apply unaries again in that cell.
 - S → NP VP: 0.14 × 0.01 × 0.9 = 0.00126
 - then the unary S → VP: 0.1 × 0.105 = **0.0105**, which beats 0.00126, so S is replaced.
 
-That's exactly what the slides show: S → NP VP 0.00126 is first written in and then overwritten by S → VP 0.0105.
+So in the chart: S → NP VP 0.00126 is first written in and then overwritten by S → VP 0.0105.
 
 **Cell [1,3] = *people fish***: S → NP VP = 0.35 × 0.06 × 0.9 = **0.0189** (people + fish as a verb: "people fish").
 
-**The finished chart** (notebook Part D, matches the slides number for number):
+**The finished chart** (notebook Part D, every number is printed by the notebook cell):
 
 ![Final probabilistic CKY chart for fish people fish tanks](images/04_cky_chart.png)
 
@@ -380,7 +378,7 @@ $$
 F_1 = \frac{2 \cdot \text{LP} \cdot \text{LR}}{\text{LP} + \text{LR}}
 $$
 
-### Slide example: *Sales executives were examining the figures with great care yesterday .*
+### Worked example: *Sales executives were examining the figures with great care yesterday .*
 
 The gold tree attaches *yesterday* as its own NP at the sentence level. The parser wrongly glues it into the NP *great care yesterday*.
 
@@ -423,7 +421,7 @@ Rules of a dependency tree:
 
 So a sentence with n words always has **exactly n arcs**.
 
-![Dependency trees for "The boy put the tortoise on the rug" and the slide's arc-eager example](images/04_dependency_trees.png)
+![Dependency trees for "The boy put the tortoise on the rug" and an arc-eager example](images/04_dependency_trees.png)
 
 ### 9.2 Typed dependencies
 
@@ -446,7 +444,7 @@ The arrows are usually **labeled** with the grammatical relation:
 | **appos** | apposition | Brownback → Republican |
 | **punct** | punctuation | like → . |
 
-The slide's big example, *Bills on ports and immigration were submitted by Senator Brownback, Republican of Kansas*, uses many of these: *submitted* is the root, with *Bills* (nsubjpass), *were* (auxpass) and *by* (prep) hanging off it.
+A bigger example, *Bills on ports and immigration were submitted by Senator Brownback, Republican of Kansas*, uses many of these: *submitted* is the root, with *Bills* (nsubjpass), *were* (auxpass) and *by* (prep) hanging off it.
 
 ---
 
@@ -486,13 +484,13 @@ Root = *put*: 7 arcs + 1 root arc for 8 words ✔.
 | 3 | **Constraint satisfaction** | start with all possible arcs and delete those that break hard constraints | Karlsson (1990) |
 | 4 | **Deterministic ("transition-based") parsing** | read the sentence left to right and make greedy attachment decisions using a classifier | **MaltParser**, Nivre et al. (2008) |
 
-The lecture goes into detail on #4.
+Option 4 is treated in detail below.
 
 ---
 
 ## 12. What Tells a Parser Where Arcs Go? 🟢
 
-Four sources of information (slide example: *ROOT Discussion of the outstanding issues was completed .*):
+Four sources of information (example: *ROOT Discussion of the outstanding issues was completed .*):
 
 1. **Bilexical affinities**: some word pairs naturally go together. *issues → the* is plausible; *the → was* is not.
 2. **Dependency distance**: most arcs connect **nearby** words.
@@ -520,7 +518,7 @@ At every step a **classifier** (an "oracle" during training) looks at the stack 
 
 ### 13.2 The basic parser (arc-standard)
 
-From the slide, with s = top of stack, b = front of buffer:
+With s = top of stack, b = front of buffer:
 
 | Action | Before → after | Plain meaning |
 |---|---|---|
@@ -557,9 +555,9 @@ Arc-eager lets a head take its **right** dependent **immediately**, before that 
 | **Reduce** | σ\|s, β → σ, β | s **already has a head** | s is completely done; pop it |
 | **Shift** | σ, b\|β → σ\|b, β | | read the next word |
 
-### 13.4 The slide's full trace: *Happy children like to play with their friends .*
+### 13.4 A full trace: *Happy children like to play with their friends .*
 
-Gold tree: amod(children, Happy), nsubj(like, children), root(ROOT, like), aux(play, to), xcomp(like, play), prep(play, with), poss(friends, their), pobj(with, friends), punct(like, .). Notebook Part H.1 reproduces the slide step by step:
+Gold tree: amod(children, Happy), nsubj(like, children), root(ROOT, like), aux(play, to), xcomp(like, play), prep(play, with), poss(friends, their), pobj(with, friends), punct(like, .). Notebook Part H.1 reproduces it step by step:
 
 | # | Action | Stack | Buffer | New arc | Why |
 |--:|---|---|---|---|---|
@@ -604,7 +602,7 @@ $$
 - **UAS** (Unlabeled Attachment Score): the word has the **right head**.
 - **LAS** (Labeled Attachment Score): the word has the **right head and the right label**.
 
-**Slide example: *She saw the video lecture*** (notebook Part I):
+**Worked example: *She saw the video lecture*** (notebook Part I):
 
 | Word | Gold (head, label) | Parsed (head, label) | Head right? | Head + label right? |
 |---|---|---|:-:|:-:|
@@ -616,7 +614,7 @@ $$
 
 **UAS = 4/5 = 80%**, **LAS = 2/5 = 40%**. LAS ≤ UAS always, because a correct label only counts if the head is also correct.
 
-**Representative English UAS numbers (slide):**
+**Representative English UAS numbers (from the literature):**
 
 | Parser | Type | UAS % |
 |---|---|--:|
@@ -638,7 +636,7 @@ Across 13 languages in the CoNLL-X 2006 shared task, MaltParser's LAS ranged fro
 
 Dependencies extracted from a CFG tree using head rules are **always projective**. But dependency theory does allow **non-projective** trees, because some sentences have **displaced constituents** whose meaning you can't capture otherwise.
 
-### 15.2 The slide's example: *Who did Bill buy the coffee from yesterday?*
+### 15.2 Example: *Who did Bill buy the coffee from yesterday?*
 
 *Who* is the object of the preposition *from* (Bill bought the coffee **from whom**?), but it has moved to the front of the question. Its arc *from → Who* has to jump over *buy*, and it crosses buy → yesterday, buy → ? and ROOT → buy (notebook Part J):
 
@@ -660,26 +658,12 @@ The arc-eager parser above **can only build projective trees**. Options:
 
 ---
 
-## 16. ⚠️ Worth Knowing About the Slides
-
-| Slide | What it says | What's right |
-|---|---|---|
-| CKY chart, cell [3,4] | `V → tanks 0.1` | The grammar says **V → tanks 0.3**, and the same cell's VP → V 0.03 = 0.1 × 0.3 only works with 0.3. It's a typo in the cell (notebook Part D checks both). |
-| A Phrase Structure Grammar | lists `NP → e` without comment | It's needed: without it, *people fish with rods* has **no** parse (the only PP rule for VP needs an object NP). |
-| Context-Free Grammar (6-tuple) | lexicon items X → x with "X ∈ P" | Should be **X ∈ C** (the preterminal set); there is no set P in that tuple. |
-| CKY pseudocode | `score[begin]end][A]` | Missing bracket: `score[begin][end][A]`. |
-| Two different PCFGs | the PCFG slide has S → NP VP 1.0, VP → V NP 0.6; the CKY slides have S → NP VP 0.9, VP → V NP 0.5 … | Not an error: the CKY slides use a **second, binarized grammar with unaries**. Don't mix the two when computing. |
-| Evaluating constituency | "PP-(6-9)", "NP-(7,9)" | Mixed notation; all brackets mean (label, start, end), e.g. PP (6:9). |
-| Arc-eager example | label "punc" | The standard (Stanford/UD) label is **punct**. |
-
----
-
-## 17. ⚠️ Common Confusions
+## 16. ⚠️ Common Confusions
 
 | Confusion | Clear-up |
 |---|---|
 | "P(sentence) = probability of the best tree" | No. P(s) is the **sum** over all trees; the best tree is the **max**. CKY with max gives the parse; the inside algorithm (sum) gives P(s). |
-| "Arrows point from dependent to head" | Convention on these slides (and in UD): from **head** to **dependent**. The *label* is written r(head, dependent). |
+| "Arrows point from dependent to head" | Convention here (and in UD): from **head** to **dependent**. The *label* is written r(head, dependent). |
 | "CNF changes what sentences the grammar accepts" | No, same language (weak generative capacity); only the tree shapes change. |
 | "Left-Arc means the arrow points left" | It means the **head is on the right** (buffer) and the dependent on the left (stack): r(b, s). |
 | "Arc-eager's Right-Arc finishes the dependent" | In **arc-standard** it does; in **arc-eager** the dependent is pushed and can still collect dependents. That's what *eager* means. |
@@ -689,7 +673,7 @@ The arc-eager parser above **can only build projective trees**. Options:
 
 ---
 
-## 18. 📝 Quiz-Style Questions
+## 17. 📝 Quiz-Style Questions
 
 <details>
 <summary><b>Q1.</b> Name the two views of linguistic structure.</summary>
@@ -734,7 +718,7 @@ X → Y Z and X → w. Binarization lets CKY run in cubic time, O(n³|G|).
 </details>
 
 <details>
-<summary><b>Q7.</b> In the slide's example, what are LP, LR and F1?</summary>
+<summary><b>Q7.</b> In the *Sales executives were examining…* example of §8, what are LP, LR and F1?</summary>
 
 3/7 = 42.9%, 3/8 = 37.5%, F1 = 40.0% (tagging accuracy 100%).
 
@@ -748,7 +732,7 @@ Stack = [ROOT], buffer = the whole sentence, arcs = ∅.
 </details>
 
 <details>
-<summary><b>Q9.</b> Define UAS and LAS. Compute them for the slide's *She saw the video lecture* example.</summary>
+<summary><b>Q9.</b> Define UAS and LAS. Compute them for the *She saw the video lecture* example of §14.</summary>
 
 UAS = fraction of words with the correct head; LAS = correct head and label. 4/5 = 80% and 2/5 = 40%.
 
@@ -777,12 +761,12 @@ Bilexical affinities, dependency distance, intervening material (verbs, punctuat
 
 ---
 
-## 19. 📝 Practice Problems
+## 18. 📝 Practice Problems
 
 20 problems, 🟢 easy · 🟡 medium · 🔴 hard. Numbers are checked in the notebook.
 
 <details>
-<summary><b>P1 🟢</b> Using the slide's PCFG (§4.2), compute P(t) for the only parse of <i>people fish tanks</i>.</summary>
+<summary><b>P1 🟢</b> Using the PCFG of §4.2, compute P(t) for the only parse of <i>people fish tanks</i>.</summary>
 
 Tree: (S (NP (N people)) (VP (V fish) (NP (N tanks)))).
 
@@ -804,7 +788,7 @@ All the other rules (S → NP VP, the three NP → N, the words, PP → P NP) ap
 
 P(t1) / P(t2) = P(VP → V NP PP) / ( P(VP → V NP) × P(NP → NP PP) ) = 0.4 / (0.6 × 0.2) = 3.33.
 
-For a tie: 0.4 / (0.6 · x) = 1 → x = 0.4 / 0.6 ≈ **0.667**. With the slide's 0.2, the verb attachment is 3.33 times more likely.
+For a tie: 0.4 / (0.6 · x) = 1 → x = 0.4 / 0.6 ≈ **0.667**. With the grammar's value of 0.2, the verb attachment is 3.33 times more likely.
 
 </details>
 
@@ -824,7 +808,7 @@ Each new symbol records what has been seen so far, which makes the detransform e
 <details>
 <summary><b>P5 🟢</b> How many cells does the CKY chart have for an n-word sentence? For n = 4?</summary>
 
-n(n+1)/2 cells (one per span). For n = 4: 10, the triangle in the slides.
+n(n+1)/2 cells (one per span). For n = 4: 10, the triangle in the CKY chart.
 
 </details>
 
@@ -833,12 +817,12 @@ n(n+1)/2 cells (one per span). For n = 4: 10, the triangle in the slides.
 
 NP[1,2] = 0.35 (NP → N on *people*: 0.7 × 0.5), VP[2,3] = 0.06 (VP → V on *fish*: 0.1 × 0.6).
 
-S = 0.35 × 0.06 × 0.9 = **0.0189** ✔ (matches the slide).
+S = 0.35 × 0.06 × 0.9 = **0.0189** ✔ (matches the chart).
 
 </details>
 
 <details>
-<summary><b>P7 🟡</b> In cell [0,2] (<i>fish people</i>), why does the slide replace S → NP VP 0.00126 with S → VP 0.0105?</summary>
+<summary><b>P7 🟡</b> In cell [0,2] (<i>fish people</i>), why does the chart replace S → NP VP 0.00126 with S → VP 0.0105?</summary>
 
 After the binary step, S = 0.14 × 0.01 × 0.9 = 0.00126 and VP → V NP = 0.6 × 0.35 × 0.5 = 0.105. The unary step then tries S → VP: 0.1 × 0.105 = 0.0105 > 0.00126, so the cell keeps the better (imperative "fish people!") reading.
 
@@ -907,7 +891,7 @@ root(ROOT, ate), ate → Ram, ate → mango, mango → the, ate → with, with �
 </details>
 
 <details>
-<summary><b>P15 🟡</b> Run the arc-eager oracle on the slide's <i>She saw the video lecture</i> using the <b>gold</b> tree.</summary>
+<summary><b>P15 🟡</b> Run the arc-eager oracle on <i>She saw the video lecture</i> using the <b>gold</b> tree.</summary>
 
 Shift → LA-nsubj (saw → She) → RA-root (ROOT → saw) → Shift (the) → Shift (video) → LA-nn (lecture → video) → LA-det (lecture → the) → RA-dobj (saw → lecture). 8 transitions, 5 arcs (notebook check).
 
@@ -944,40 +928,50 @@ All heads right: UAS = 3/3 = 100%. *fish* has the wrong label: LAS = 2/3 = 66.7%
 <details>
 <summary><b>P20 🔴</b> Show that arc-eager parsing takes at most 2n transitions for n words.</summary>
 
-Each word enters the stack exactly once (by Shift or Right-Arc, both of which consume a buffer word), giving n transitions. Each word leaves the stack at most once (by Left-Arc or Reduce), giving at most n more. Total ≤ 2n, so parsing is **linear time** (the slide's 9-word example took 16 ≤ 18).
+Each word enters the stack exactly once (by Shift or Right-Arc, both of which consume a buffer word), giving n transitions. Each word leaves the stack at most once (by Left-Arc or Reduce), giving at most n more. Total ≤ 2n, so parsing is **linear time** (the 9-word example of §13.4 took 16 ≤ 18).
 
 </details>
 
 ---
 
-## 20. 🧾 Cheat Sheet
+## 19. 🧾 Cheat Sheet
 
 - **Two views:** constituency (nested phrases, CFG) vs dependency (head → dependent arrows, one head per word).
 - **Constituent tests:** movement/distribution, substitution by a pro-form, coordination, fragment.
 - **CFG** = (T, N, S, R); NLP version adds preterminals C and lexicon L; ROOT on top; e = empty.
 - **PCFG** = (T, N, S, R, P), rules with the same LHS sum to 1. **P(t) = ∏ rule probs**, **P(s) = Σ_t P(t)**.
-- **Slide numbers:** P(t1) = 0.0008232 (verb attach), P(t2) = 0.00024696 (noun attach), P(s) = 0.00107016.
+- **Key numbers:** P(t1) = 0.0008232 (verb attach), P(t2) = 0.00024696 (noun attach), P(s) = 0.00107016.
 - **CNF:** X → Y Z or X → w; same language. **Binarize** n-ary rules with @-symbols: needed for O(n³) CKY.
 - **CKY:** score[i][j][A] = best A over words i..j−1; lexical → unaries → binary (all splits, all rules) → unaries. Time O(n³|G|). Answer score[0][n][S]; *fish people fish tanks* = 0.00018522.
-- **PARSEVAL:** LP = correct/candidate, LR = correct/gold, F1; slide: 42.9%, 37.5%, 40.0%.
+- **PARSEVAL:** LP = correct/candidate, LR = correct/gold, F1; example: 42.9%, 37.5%, 40.0%.
 - **Head rules:** NP → noun, VP → verb, PP → preposition, S → VP; convert trees to projective dependencies.
 - **Dependency parsing methods:** DP (Eisner O(n³)), graph (MST), constraints, transition-based (MaltParser).
 - **Arc-eager:** Left-Arc (s has no head, s ≠ ROOT), Right-Arc (push b), Reduce (s has a head), Shift; stop when buffer empty; ≤ 2n steps.
 - **Classifier:** 4 untyped / 2|R| + 2 typed actions; features from stack top and buffer front; greedy, linear time.
-- **UAS** = right head; **LAS** = right head + label; slide: 80% / 40%.
+- **UAS** = right head; **LAS** = right head + label; example: 80% / 40%.
 - **Projective** = no crossing arcs; *Who did Bill buy the coffee from yesterday?* is not. Fixes: give up, post-process, extra transitions (Swap), or MSTParser.
 
 ---
 
-## 21. 📚 Go Deeper
+## 20. 📚 Go Deeper
 
 | What | Why | Link |
 |---|---|---|
 | Textbook: constituency | CFGs, treebanks, CKY, PARSEVAL | [Jurafsky & Martin SLP3, Ch. 18 *Context-Free Grammars and Constituency Parsing*](https://web.stanford.edu/~jurafsky/slp3/18.pdf) |
 | Textbook: dependency | Dependency relations, transition-based and graph-based parsing, UAS/LAS | [J&M SLP3, Ch. 19 *Dependency Parsing*](https://web.stanford.edu/~jurafsky/slp3/19.pdf) |
 | Textbook: PCFGs | Probabilistic CKY, lexicalized parsing | [J&M SLP3, Appendix C *Statistical Constituency Parsing*](https://web.stanford.edu/~jurafsky/slp3/C.pdf) |
-| Lecture videos | Stanford CS224N lecture on dependency parsing (same slides lineage) | [CS224N YouTube playlist](https://www.youtube.com/playlist?list=PLoROMvodv4rOaMFbaqxPDoLWjDaRAdP9D) |
+| Lecture videos | Stanford CS224N lecture on dependency parsing | [CS224N YouTube playlist](https://www.youtube.com/playlist?list=PLoROMvodv4rOaMFbaqxPDoLWjDaRAdP9D) |
 | The MaltParser paper | Nivre et al. 2007, *MaltParser: A language-independent system for data-driven dependency parsing* | [Natural Language Engineering 13(2)](https://doi.org/10.1017/S1351324906004505) |
 | Neural transition parser | Chen & Manning 2014: the SVM replaced by a neural net | [ACL Anthology D14-1082](https://aclanthology.org/D14-1082/) |
 | Universal Dependencies | The label set used by modern parsers in 100+ languages (incl. Hindi, Tamil, Telugu, Marathi) | [universaldependencies.org](https://universaldependencies.org/) |
 | Try it | Parse any sentence and see both kinds of tree | [Stanza demo](http://stanza.run/) · [spaCy displaCy](https://explosion.ai/demos/displacy) |
+
+---
+
+## Appendix: Errors in the Class Slides
+
+- **CKY chart, cell [3,4]:** the slide has `V → tanks 0.1`. Correct: the grammar says **V → tanks 0.3**, and the same cell's VP → V 0.03 = 0.1 × 0.3 only works with 0.3. It's a typo in the cell (notebook Part D checks both).
+- **Context-Free Grammar (6-tuple):** the slide has lexicon items X → x with "X ∈ P". Correct: should be **X ∈ C** (the preterminal set); there is no set P in that tuple.
+- **CKY pseudocode:** the slide has `score[begin]end][A]`. Correct: missing bracket: `score[begin][end][A]`.
+- **Evaluating constituency:** the slide has "PP-(6-9)", "NP-(7,9)". Correct: mixed notation; all brackets mean (label, start, end), e.g. PP (6:9).
+- **Arc-eager example:** the slide has label "punc". Correct: the standard (Stanford/UD) label is **punct**.
