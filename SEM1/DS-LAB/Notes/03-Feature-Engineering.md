@@ -25,9 +25,9 @@
 11. [Does Feature Engineering Help?](#11-does-feature-engineering-help-)
 12. [Manual Errata](#12--manual-errata)
 13. [Real-World Case Studies](#13-real-world-case-studies-)
-14. [Common Confusions](#14--common-confusions)
+14. [Common Confusions](#14-️-common-confusions)
 15. [Quiz-Style Questions](#15--quiz-style-questions)
-16. [Practice Problems](#16--practice-problems)
+16. [Practice Problems](#16-️-practice-problems)
 17. [Cheat Sheet](#17--cheat-sheet)
 18. [Go Deeper](#18--go-deeper-curated-links)
 

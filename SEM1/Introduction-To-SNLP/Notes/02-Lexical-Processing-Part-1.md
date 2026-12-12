@@ -33,7 +33,7 @@
 15. [Real-World Case Studies](#15-real-world-case-studies-)
 16. [Class Q&A: Code-Mixed Social Media Text](#16-class-qa-code-mixed-social-media-text-)
 17. [Professor Emphasised](#17--professor-emphasised)
-18. [Common Confusions](#18--common-confusions)
+18. [Common Confusions](#18-️-common-confusions)
 19. [Quiz-Style Questions](#19--quiz-style-questions)
 20. [Practice Problems](#20--practice-problems)
 21. [Cheat Sheet](#21--cheat-sheet)

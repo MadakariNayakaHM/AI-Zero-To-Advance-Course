@@ -32,9 +32,9 @@
 16. [Pitfalls in pandas 2 / 3: Copy-on-Write](#16-pitfalls-in-pandas-2--3-copy-on-write-)
 17. [Manual Errata](#17--manual-errata)
 18. [Real-World Case Studies](#18-real-world-case-studies-)
-19. [Common Confusions](#19--common-confusions)
+19. [Common Confusions](#19-️-common-confusions)
 20. [Quiz-Style Questions](#20--quiz-style-questions)
-21. [Practice Problems](#21--practice-problems)
+21. [Practice Problems](#21-️-practice-problems)
 22. [Cheat Sheet](#22--cheat-sheet)
 23. [Go Deeper](#23--go-deeper-curated-links)
 

@@ -246,7 +246,7 @@ flowchart LR
 - **Token:** one piece from the vocabulary. It may be a whole word ("speech"), part of a word ("spee"), a single character or a single byte.
 - **Token ID:** the piece's position in the vocabulary, an integer such as 31.
 - **Byte-pair encoding (BPE):** the usual way to build the vocabulary. Start from single bytes. Find the pair of neighbouring pieces that occurs most often in a training text, glue it into one new piece, and repeat a fixed number of times (Sennrich et al., 2016). Full worked example: [SNLP Note 02 §12.1](02-Lexical-Processing-Part-1.md#121-bpe-byte-pair-encoding).
-- **Embedding:** the LLM keeps a table with one vector (a list of, say, 4,096 numbers) per token ID. Looking up the ID gives the vector the transformer actually works with. See [MLP Note 12 §4](../../Machine-Learning-Paradigms/Notes/12-Transformers-Explained.md#4-step-1-of-the-input-word-embeddings-slide-5-).
+- **Embedding:** the LLM keeps a table with one vector (a list of, say, 4,096 numbers) per token ID. Looking up the ID gives the vector the transformer actually works with. See [MLP Note 12 §4](../../Machine-Learning-Paradigms/Notes/12-Transformers-Explained.md#4-step-1-of-the-input-word-embeddings-).
 
 **Reading slide 12.** A **byte sequence** of 7 coloured boxes (blue, green, pink, grey, yellow, blue, green) passes through **BPE** and becomes a **token sequence** of 3 boxes with IDs **31, 42, 31**:
 
@@ -274,9 +274,9 @@ So 7 bytes become 3 tokens. Why those merges and not others? The second bullet s
 | **Add & Norm** | A shortcut connection plus normalisation, which keeps training stable |
 | **Linear + Softmax** | Turns the final vector into one probability per vocabulary token |
 
-Self-attention vs cross-attention is the distinction named on slide 11, and it matters for speech: Whisper (slide 25, left panel) uses **cross-attention** from a text decoder into an audio encoder. In the original transformer, each red box is stacked 6 times; the slide draws one copy. The full step-by-step treatment, with a worked attention example, is in [MLP Note 12 §6](../../Machine-Learning-Paradigms/Notes/12-Transformers-Explained.md#6-self-attention-from-scratch-slides-78-) and [§13.2](../../Machine-Learning-Paradigms/Notes/12-Transformers-Explained.md#132-cross-attention-encoder-decoder-attention).
+Self-attention vs cross-attention is the distinction named on slide 11, and it matters for speech: Whisper (slide 25, left panel) uses **cross-attention** from a text decoder into an audio encoder. In the original transformer, each red box is stacked 6 times; the slide draws one copy. The full step-by-step treatment, with a worked attention example, is in [MLP Note 12 §6](../../Machine-Learning-Paradigms/Notes/12-Transformers-Explained.md#6-self-attention-from-scratch-) and [§13.2](../../Machine-Learning-Paradigms/Notes/12-Transformers-Explained.md#132-cross-attention-encoder-decoder-attention).
 
-Modern chat LLMs (GPT, Llama, Qwen, Phi) are **decoder-only**: they keep only the right-hand box (without cross-attention) and treat the prompt and the answer as one sequence ([MLP Note 12 §16](../../Machine-Learning-Paradigms/Notes/12-Transformers-Explained.md#16-three-families-encoder-only-decoder-only-encoder-decoder-slide-20-)).
+Modern chat LLMs (GPT, Llama, Qwen, Phi) are **decoder-only**: they keep only the right-hand box (without cross-attention) and treat the prompt and the answer as one sequence ([MLP Note 12 §16](../../Machine-Learning-Paradigms/Notes/12-Transformers-Explained.md#16-three-families-encoder-only-decoder-only-encoder-decoder-)).
 
 ### 8.3 Autoregressive generation and the Transformer Explainer (slide 14)
 

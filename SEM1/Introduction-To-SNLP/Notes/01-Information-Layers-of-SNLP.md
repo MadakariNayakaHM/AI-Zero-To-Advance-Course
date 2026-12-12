@@ -30,7 +30,7 @@
 14. [Ambiguity at Every Layer](#14-ambiguity-at-every-layer-)
 15. [Real-World Case Studies](#15--real-world-case-studies)
 16. [Code Walkthrough: the Companion Notebook](#16--code-walkthrough-the-companion-notebook)
-17. [Common Confusions](#17--common-confusions)
+17. [Common Confusions](#17-️-common-confusions)
 18. [Quiz-Style Questions](#18--quiz-style-questions)
 19. [Practice Problems](#19--practice-problems)
 20. [Cheat Sheet](#20--cheat-sheet)

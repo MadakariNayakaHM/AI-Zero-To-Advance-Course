@@ -33,7 +33,7 @@
 14. [Code Walkthrough: the Deep-Dive Notebook](#14--code-walkthrough-the-deep-dive-notebook)
 15. [Real-World Case Studies](#15--real-world-case-studies)
 16. [From MLPs to Transformers & LLMs](#16--from-mlps-to-transformers--llms)
-17. [Common Confusions](#17--common-confusions)
+17. [Common Confusions](#17-️-common-confusions)
 18. [Exam / Interview Questions & Practice Problems](#18--exam--interview-questions--practice-problems)
 19. [Cheat Sheet](#19--cheat-sheet)
 20. [Go Deeper](#20--go-deeper-curated-links)

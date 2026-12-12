@@ -2,15 +2,13 @@
 
 > **Course:** Machine Learning Paradigms (DS602) · Dr. Sunil Saumya · IIIT Dharwad
 >
-> **Deck:** `06_MLP_Semi_Supervised_Learning (1).pdf` (dated 29 Oct 2026, 27 slides). **Slide numbers in this note are PDF page numbers** (the deck has one slide per page, so they are the same as the "n / 27" counter on each slide).
->
-> **Status:** Based on the slides (no class transcript yet). Sections 2–19 follow the deck in order (slide 1 is the title page, slide 3 a section title, slide 27 "Thank You!"; the slide-2 reading list is in §28). Sections 20–21 cover a method the deck lists but does not explain (cluster-then-label) and a small demo that compares the methods; they are marked 🔴 where they go beyond the syllabus. The slides' label-propagation results (slides 19–20) are wrong; §15, §16 and §22 give the corrected numbers.
+> **Topic:** semi-supervised learning: the assumptions that make unlabeled data useful, graph label propagation (transductive), pseudo-labeling and co-training (inductive), and cluster-then-label.
 >
 > **Written for beginners.** Each idea starts with an everyday picture, then the definition (every symbol explained), then a small example worked by hand, then where it is used in practice.
 >
 > **Figures and numbers:** generated and checked by [`code/figures_07.py`](code/figures_07.py) (scikit-learn 1.9.0). Run it to reproduce every number in this note.
 >
-> **Difficulty tags:** 🟢 core / on the slides · 🟡 needs practice / exam-standard · 🔴 beyond the slides
+> **Difficulty tags:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 
 ---
 
@@ -37,13 +35,12 @@
 19. [Co-Training](#19-co-training-)
 20. [Cluster-Then-Label](#20-cluster-then-label-)
 21. [Demo: Six Labels, 300 Points](#21-demo-six-labels-300-points-)
-22. [Slide Corrections](#22-slide-corrections)
-23. [Real-World Case Studies](#23-real-world-case-studies-)
-24. [Common Confusions](#24--common-confusions)
-25. [Exam / Interview Questions](#25--exam--interview-questions)
-26. [Practice Problems](#26--practice-problems)
-27. [Cheat Sheet](#27--cheat-sheet)
-28. [Go Deeper: Curated Links](#28--go-deeper-curated-links)
+22. [Real-World Case Studies](#22-real-world-case-studies-)
+23. [Common Confusions](#23--common-confusions)
+24. [Exam / Interview Questions](#24--exam--interview-questions)
+25. [Practice Problems](#25--practice-problems)
+26. [Cheat Sheet](#26--cheat-sheet)
+27. [Go Deeper: Curated Links](#27--go-deeper-curated-links)
 
 ---
 
@@ -75,7 +72,7 @@ flowchart LR
 
 ## 2. Revisiting the Supervised Workflow 🟢
 
-**Slide 4** shows the usual pipeline: a box of shapes (**labeled data**) and a box of their names (**labels**: "Hexagon", "Square", "Triangle") both go into **model training**; the trained model then receives new **test data** (a square and a triangle) and its **prediction** is "Square" or "Triangle".
+The usual supervised pipeline: a set of shapes (**labeled data**) and their names (**labels**: "Hexagon", "Square", "Triangle") both go into **model training**; the trained model then receives new **test data** (say a square and a triangle) and outputs a **prediction** for each ("Square", "Triangle").
 
 Two words worth fixing now:
 
@@ -92,7 +89,7 @@ Supervised learning needs **every** training example to be a pair $`(x, y)`$. Th
 
 ## 3. Why Labeled Data Is Hard to Get 🟢
 
-**Slide 5** lists three limitations of labeled datasets, illustrated with four labeling jobs (image classification, object detection, image segmentation, DNA sequence labeling):
+Labeled datasets have three limitations, easiest to see in four labeling jobs (image classification, object detection, image segmentation, DNA sequence labeling):
 
 | Limitation | What it means | Example |
 |---|---|---|
@@ -106,12 +103,12 @@ Supervised learning needs **every** training example to be a pair $`(x, y)`$. Th
 
 ## 4. What Goes Wrong with Very Few Labels 🟢
 
-**Slide 6** shows the "two moons" picture: two curved bands of points. Only a handful are labeled (coloured); the rest are grey.
+Picture the classic "two moons" data: two curved bands of points. Only a handful are labeled (coloured); the rest are unlabeled (grey).
 
 * **Left (supervised only):** a model trained on just the few coloured points draws a **straight horizontal line** through the middle. It cuts both moons in half.
 * **Right (ideal):** the boundary should snake **between** the two moons, following the gap.
 
-The slide's bullets describe what goes wrong:
+What goes wrong:
 
 1. **Very few labeled points available.**
 2. **Poor generalisation**: the model does badly on new data.
@@ -127,7 +124,7 @@ The slide's bullets describe what goes wrong:
 
 ## 5. What Is Semi-Supervised Learning? 🟢
 
-**Definition (slide 7).** Semi-supervised learning **combines a small amount of labeled data with a large amount of unlabeled data during training**. It uses the **structure or distribution** of the unlabeled data, under certain assumptions (smoothness, clustering, manifold), to improve performance.
+**Definition.** Semi-supervised learning **combines a small amount of labeled data with a large amount of unlabeled data during training**. It uses the **structure or distribution** of the unlabeled data, under certain assumptions (smoothness, clustering, manifold), to improve performance.
 
 In symbols:
 
@@ -139,7 +136,7 @@ In symbols:
 * $`\mathcal{D}_U`$: the unlabeled set, $`u`$ inputs with no answers.
 * $`u \gg l`$: "u is much bigger than l", for example 50 labels and 50,000 unlabeled photos.
 
-The slide's cartoon: "A bit of labeled data" + "Lots of unlabeled data" → **Model**, with "Some type of label-propagation!" drawn as a loop arrow on the model: the model uses what it learned to put (provisional) labels on the unlabeled data, and learns again.
+In a picture: "a bit of labeled data" + "lots of unlabeled data" → **Model**, with a loop on the model labelled "some type of label propagation": the model uses what it learned to put (provisional) labels on the unlabeled data, and learns again.
 
 **Where it sits among the paradigms:**
 
@@ -160,11 +157,11 @@ Two pieces of notation first:
 * $`p(x)`$: **how the inputs are spread out**. Where do points pile up, where is it empty? You can estimate this from unlabeled data alone.
 * $`p(y \mid x)`$: **the probability of each label given an input**, "if I see this $`x`$, how likely is each class?". This is what a classifier must learn.
 
-**The fundamental condition (slide 8):** the shape of $`p(x)`$ must contain **useful information about** $`p(y \mid x)`$. Otherwise looking at unlabeled points (which only tell you about $`p(x)`$) cannot help you predict labels.
+**The fundamental condition:** the shape of $`p(x)`$ must contain **useful information about** $`p(y \mid x)`$. Otherwise looking at unlabeled points (which only tell you about $`p(x)`$) cannot help you predict labels.
 
-> 🐱🐶 **The slide's example.** To train a cat-vs-dog classifier, the unlabeled pictures must also be cats and dogs. Pictures of horses and motorcycles tell you nothing about where the cat/dog boundary lies. **Unlabeled data must be task-relevant.**
+> 🐱🐶 **Example.** To train a cat-vs-dog classifier, the unlabeled pictures must also be cats and dogs. Pictures of horses and motorcycles tell you nothing about where the cat/dog boundary lies. **Unlabeled data must be task-relevant.**
 
-The slide writes this as $`p(x) \to p(y \mid x)`$: the arrow is shorthand for "knowing $`p(x)`$ tells you something about $`p(y \mid x)`$", not a mathematical operation. From this condition come the **four assumptions** that most SSL methods rely on:
+This is often written $`p(x) \to p(y \mid x)`$: the arrow is shorthand for "knowing $`p(x)`$ tells you something about $`p(y \mid x)`$", not a mathematical operation. From this condition come the **four assumptions** that most SSL methods rely on:
 
 | Assumption | One-line version | Picture |
 |---|---|---|
@@ -185,7 +182,7 @@ The slide writes this as $`p(x) \to p(y \mid x)`$: the arrow is shorthand for "k
 
 **Formal statement.** If $`x_i`$ and $`x_j`$ are close (small distance $`\lVert x_i - x_j \rVert`$) in a high-density region, then $`y_i = y_j`$ is likely.
 
-**The slide's key point (slide 9): the label travels in steps.**
+**The key point: the label travels in steps.**
 
 * $`x_1`$ is labeled.
 * $`x_2`$ is unlabeled and **close to** $`x_1`$ → it probably shares $`x_1`$'s label.
@@ -209,14 +206,14 @@ A plain nearest-labeled-neighbour rule would agree here, but on curved shapes (t
 
 ## 8. Assumptions 2 & 3: Clusters and Low-Density Separation 🟢
 
-**Slide 10** ("Cluster Assumption with low Density Separation") combines them. Its one-line definition, "decision boundaries should lie in low-density regions between clusters", is really the low-density-separation form of the cluster assumption; the two say the same thing from two sides.
+These two are usually stated together: "decision boundaries should lie in low-density regions between clusters". That is really the low-density-separation form of the cluster assumption; the two say the same thing from two sides.
 
 * **Cluster assumption:** points in the same cluster (dense group) are likely to share a label.
 * **Low-density separation:** a good boundary avoids cutting through crowds of points; it passes through **sparse** regions between clusters.
 
-The slide's picture: a few blue points (Cluster A, Class 1) lower left, a few red points (Cluster B, Class 2) upper right, and the decision boundary as a vertical dashed line in the **empty gap** between them.
+Picture it: a few blue points (Cluster A, Class 1) lower left, a few red points (Cluster B, Class 2) upper right, and the decision boundary as a dashed line in the **empty gap** between them.
 
-The slide's three implications: points in the same cluster likely share a label; a good classifier avoids cutting through high-density clusters; this lets us use unlabeled data that naturally form class-consistent clusters.
+Three implications: points in the same cluster likely share a label; a good classifier avoids cutting through high-density clusters; this lets us use unlabeled data that naturally form class-consistent clusters.
 
 **Why this helps.** With two labeled points, one in each cluster, there are infinitely many lines separating them. The unlabeled points rule most out: any line that cuts through a crowd is suspicious. The best line is the one in the gap.
 
@@ -234,13 +231,13 @@ The slide's three implications: points in the same cluster likely share a label;
 
 > 🧑‍🏫 **Analogy.** A road winding through mountains is a 1-D path in a 3-D world. Two cars might be close "as the crow flies" (across a valley) but far apart **by road**. For labels, the road distance is the one that matters.
 
-**Slide 11's implications:**
+**Implications:**
 
 1. Data sit in a high-dimensional space, but the **label structure is governed by the lower-dimensional geometry**.
 2. SSL methods can learn decision functions that are **smooth along the manifold**: the label changes slowly as you move along the surface.
 3. This **regularises** learning (limits how wiggly the model can be), which reduces overfitting.
 
-The slide's picture is a U-shaped curve with points on it, titled "Data lie on a curved manifold", with the caption "high-dimensional space" for the surrounding space. The right panel of the figure in §6 shows a spiral: two points can be close straight across but far apart along the spiral, and the colours follow the spiral, not straight-line distance.
+Picture a U-shaped curve with points on it: the data lie on a curved manifold inside the surrounding high-dimensional space. The right panel of the figure in §6 shows a spiral: two points can be close straight across but far apart along the spiral, and the colours follow the spiral, not straight-line distance.
 
 **Where it shows up:** graph methods (§12–17) approximate the manifold by connecting each point only to its nearest neighbours, so the graph follows the curve. The same idea underlies dimensionality-reduction methods (Isomap, t-SNE, UMAP).
 
@@ -248,16 +245,16 @@ The slide's picture is a U-shaped curve with points on it, titled "Data lie on a
 
 ## 10. The Map of Methods: Transductive vs Inductive 🟢
 
-**Slide 12** sorts the methods into two families.
+SSL methods fall into two families.
 
 | | **Transductive** | **Inductive (wrapper)** |
 |---|---|---|
 | Goal | label **the unlabeled points you already have** | learn a **function** $`f(x)`$ that works on **new** points too |
 | Output | a label for each point in $`\mathcal{D}_U`$ | a trained model |
 | New point arrives? | must rerun (or extend) the whole procedure | just call $`f(x_\text{new})`$ |
-| Slide examples | graph-based label propagation; active learning* | self-training / pseudo-labeling; co-training; cluster-then-label |
+| Typical examples | graph-based label propagation; active learning* | self-training / pseudo-labeling; co-training; cluster-then-label |
 
-\* The slide places **active learning** under transductive methods. Active learning is really a separate paradigm: the model **asks a human** (an "oracle") to label the most useful points (Note 08). It shares the goal of saving labels, but it adds new *true* labels rather than inferring them. See §24.
+\* Some course material places **active learning** under transductive methods. Active learning is really a separate paradigm: the model **asks a human** (an "oracle") to label the most useful points (Note 08). It shares the goal of saving labels, but it adds new *true* labels rather than inferring them. See §23.
 
 > 🧑‍🏫 **Analogy.** *Transductive*: you are given this year's exam paper in advance and you only need answers for those questions. *Inductive*: you learn the subject so you can answer any future paper.
 
@@ -267,9 +264,9 @@ The slide's picture is a U-shaped curve with points on it, titled "Data lie on a
 
 ## 11. Transductive Learning 🟢
 
-**Definition (slide 13).** Transductive learning predicts labels **only for the specific unlabeled points available during training**, without building a general model for future inputs.
+**Definition.** Transductive learning predicts labels **only for the specific unlabeled points available during training**, without building a general model for future inputs.
 
-**The slide's picture:** a small graph of 8 nodes joined by edges: **one** blue node (labeled) in the upper group of four, **one** purple node (labeled) in the lower group of four, and 6 grey (unlabeled) nodes. After the arrow, the whole upper group is blue and the whole lower group is purple: each grey node takes the colour of the labeled node it is connected to. This is **label propagation**: labels spread from labeled nodes to their unlabeled neighbours based on similarity.
+**Picture:** a small graph of 8 nodes joined by edges: **one** blue node (labeled) in the upper group of four, **one** purple node (labeled) in the lower group of four, and 6 grey (unlabeled) nodes. After the arrow, the whole upper group is blue and the whole lower group is purple: each grey node takes the colour of the labeled node it is connected to. This is **label propagation**: labels spread from labeled nodes to their unlabeled neighbours based on similarity.
 
 **Term introduced by** Vladimir Vapnik, whose principle was: *when solving a problem of interest, do not solve a more general problem as an intermediate step.* If you only need labels for 1,000 known points, do not insist on learning a rule for every possible input.
 
@@ -277,15 +274,15 @@ The slide's picture is a U-shaped curve with points on it, titled "Data lie on a
 
 ## 12. Graph-Based Label Propagation: Motivation 🟢
 
-**Idea (slide 14).** Treat each data point as a **node** (a dot) in a **graph**. Join similar points with **edges** (lines), and give each edge a **weight** saying how similar they are. Then let labels flow from labeled nodes to unlabeled ones along the edges, more strongly along heavy edges.
+**Idea.** Treat each data point as a **node** (a dot) in a **graph**. Join similar points with **edges** (lines), and give each edge a **weight** saying how similar they are. Then let labels flow from labeled nodes to unlabeled ones along the edges, more strongly along heavy edges.
 
-**Why (slide 14):**
+**Why:**
 
 1. Many datasets are naturally graphs (citations, friendships, hyperlinks) or have a similarity structure you can turn into one.
 2. Labeling is expensive, so use a few labeled nodes to infer the rest.
 3. It enforces **smoothness** (§7): connected (similar) nodes end up with similar labels.
 
-**Applications (slide 14):**
+**Applications:**
 
 | Application | Nodes | Edges |
 |---|---|---|
@@ -295,19 +292,19 @@ The slide's picture is a U-shaped curve with points on it, titled "Data lie on a
 
 > 🧑‍🏫 **Analogy: dye in water pipes.** Pour red dye in one tap and blue in another. Dye flows through the pipes, more through wide pipes (heavy edges). After a while, each junction is mostly red or mostly blue depending on which tap it is better connected to.
 
-The algorithm has four steps (slides 15–20): build the graph → normalise → repeat the update → read off labels.
+The algorithm has four steps: build the graph → normalise → repeat the update → read off labels.
 
 ---
 
 ## 13. Step 1: Build the Similarity Graph 🟢
 
-**Slide 15.** The dataset becomes a graph $`G = (V, E)`$:
+The dataset becomes a graph $`G = (V, E)`$:
 
 * $`V`$ (**vertices**): one node per sample.
 * $`E`$ (**edges**): connections, each with a weight = similarity.
 * All weights are stored in a **similarity matrix** $`W`$, where $`W_{ij}`$ = similarity between node $`i`$ and node $`j`$ (0 = not connected). $`W`$ is **symmetric** ($`W_{ij} = W_{ji}`$): A is as similar to B as B is to A.
 
-**The slide's 5-node example:**
+**A 5-node example:**
 
 |   | A | B | C | D | E |
 |---|---|---|---|---|---|
@@ -331,7 +328,7 @@ Reading it: A and B are very similar (0.9); D and E are similar (0.8); C is the 
 
 ### 13.1 Where do the weights come from? 🔴
 
-The slide gives $`W`$ directly. In practice you compute it from the feature vectors. Two common recipes:
+Above, $`W`$ was given directly. In practice you compute it from the feature vectors. Two common recipes:
 
 1. **Gaussian (RBF) weight:**
 
@@ -355,7 +352,7 @@ W_{ij} = \exp\!\left(-\frac{\lVert x_i - x_j \rVert^2}{2\sigma^2}\right)
 
 **Why normalise?** We want each node's new score to be a **weighted average** of its neighbours' scores. In a weighted average, the weights must add up to 1. So we divide each row of $`W`$ by its sum.
 
-**Degree matrix $`D`$ (slides 16–17).** The **degree** of a node is the sum of its row of $`W`$: "how much total similarity does this node have?". $`D`$ is a **diagonal** matrix (zeros everywhere except the diagonal) holding these sums:
+**Degree matrix $`D`$.** The **degree** of a node is the sum of its row of $`W`$: "how much total similarity does this node have?". $`D`$ is a **diagonal** matrix (zeros everywhere except the diagonal) holding these sums:
 
 | Node | Row of W | Degree $`d_i`$ |
 |---|---|---|
@@ -371,7 +368,7 @@ D = \operatorname{diag}(2.3,\; 2.4,\; 2.9,\; 2.5,\; 2.1)
 
 **Row-normalised matrix** $`S = D^{-1}W`$. $`D^{-1}`$ (the inverse of a diagonal matrix) just has $`1/d_i`$ on the diagonal, so multiplying by it **divides row $`i`$ of $`W`$ by $`d_i`$**.
 
-Row A, step by step (slide 16):
+Row A, step by step:
 
 ```math
 S_A = \frac{1}{2.3}\,[1,\ 0.9,\ 0.4,\ 0,\ 0] = [0.435,\ 0.391,\ 0.174,\ 0,\ 0]
@@ -379,7 +376,7 @@ S_A = \frac{1}{2.3}\,[1,\ 0.9,\ 0.4,\ 0,\ 0] = [0.435,\ 0.391,\ 0.174,\ 0,\ 0]
 
 Check: 0.435 + 0.391 + 0.174 = 1.000 ✓.
 
-The full matrix (slide 17, to 3 decimals):
+The full matrix (to 3 decimals):
 
 |   | A | B | C | D | E | row sum |
 |---|---|---|---|---|---|---|
@@ -389,8 +386,6 @@ The full matrix (slide 17, to 3 decimals):
 | **D** | 0 | 0 | 0.280 | 0.400 | 0.320 | 1 |
 | **E** | 0 | 0 | 0.143 | 0.381 | 0.476 | 1 |
 
-(Slide 17 rounds to 2 decimals: 0.43, 0.39, 0.17, ...; all 25 entries match.)
-
 **Interpretation.** $`S_{ij}`$ is "how much node $`i`$ listens to node $`j`$". A matrix whose rows are non-negative and sum to 1 is called **(row-)stochastic**. You can also read $`S_{ij}`$ as the probability that a random walker at $`i`$ steps to $`j`$ next.
 
 > 📝 Note that $`S`$ is **not** symmetric any more: $`S_{AC} = 0.174`$ but $`S_{CA} = 0.138`$. C has more neighbours, so it pays less attention to each one.
@@ -399,7 +394,7 @@ The full matrix (slide 17, to 3 decimals):
 
 ## 15. Step 3: The Propagation Update 🟡
 
-### 15.1 The rule (slide 18)
+### 15.1 The rule
 
 ```math
 F^{(t+1)} = \alpha\, S\, F^{(t)} + (1 - \alpha)\, Y
@@ -418,7 +413,7 @@ Every symbol:
 
 In words: **new belief = 90% "what my neighbours believe" + 10% "what I was told at the start".**
 
-The slide's starting labels:
+The starting labels:
 
 | Node | Class 0 | Class 1 | |
 |---|---|---|---|
@@ -449,7 +444,7 @@ What this says:
 * **D and E have no score yet.** They are not directly connected to any labeled node. After one step the labels have only travelled one edge.
 * A and B are **not** exactly clamped in this formula: their scores mix their neighbours' beliefs with their own label, but each still favours its own class.
 
-> ⚠️ **The slide's table (slide 19) is different and cannot come from this rule:** it shows C = (0.35, 0.65) leaning to class 1, D = (0.60, 0.40) and E = (0.68, 0.32). After one step D and E must be exactly zero, since none of their neighbours has a label yet. See §22.
+> ⚠️ **The class slides get this wrong (see Appendix):** their first-iteration table shows D and E with non-zero scores, which is impossible. After one step D and E must be exactly zero, since none of their neighbours has a label yet.
 
 ### 15.3 Watching it converge
 
@@ -473,7 +468,7 @@ Repeating until nothing changes by more than $`10^{-4}`$ takes **20 iterations**
 | D | (0.117, 0.110) | (0.515, 0.485) | **0** |
 | E | (0.109, 0.102) | (0.515, 0.485) | **0** |
 
-![Label propagation on the slide graph](images/07_label_propagation_iterations.png)
+![Label propagation on the example graph](images/07_label_propagation_iterations.png)
 
 *Share of class-1 score for the three unlabeled nodes at each iteration. C gets a score at step 1, D and E at step 2. All three settle just below 0.5, on B's side.*
 
@@ -500,13 +495,13 @@ The original "label propagation" (Zhu & Ghahramani, 2002; scikit-learn `LabelPro
 1. $`F \leftarrow S F`$
 2. Reset rows A and B to their one-hot labels.
 
-On the slide graph this converges to C = D = E = (0.556, 0.444): still class 0, same conclusion.
+On this graph this converges to C = D = E = (0.556, 0.444): still class 0, same conclusion.
 
 ---
 
 ## 16. Step 4: Final Label Assignment 🟢
 
-**Rule (slide 20):**
+**Rule:**
 
 ```math
 \hat{y}_i = \arg\max_j F_{ij}
@@ -524,7 +519,7 @@ With the correct converged scores (§15.3):
 | D | 0.117 | 0.110 | **Class 0** |
 | E | 0.109 | 0.102 | **Class 0** |
 
-The slide's final table instead predicts **C = Class 1**, which follows from its incorrect $`F^{(1)}`$ (§22). D and E as class 0 agree with the correct answer, but for the wrong reason.
+⚠️ The class slides predict **C = Class 1** here; that is wrong (see Appendix).
 
 > 💡 The **scores** are useful too, not only the argmax: C, D, E at 0.515 vs 0.485 are low-confidence predictions. In practice you would flag them for a human (that is active learning, Note 08).
 
@@ -532,7 +527,7 @@ The slide's final table instead predicts **C = Class 1**, which follows from its
 
 ## 17. When to Stop Propagating 🟢
 
-**Slide 21** gives three stopping rules.
+There are three common stopping rules.
 
 **1. Convergence threshold (recommended).** Stop when the scores barely change:
 
@@ -540,7 +535,7 @@ The slide's final table instead predicts **C = Class 1**, which follows from its
 \lVert F^{(t+1)} - F^{(t)} \rVert < \epsilon, \qquad \text{e.g. } \epsilon = 10^{-4}
 ```
 
-$`\lVert \cdot \rVert`$ is a size measure of the change matrix (e.g. the largest absolute entry, or the square root of the sum of squares). $`\epsilon`$ ("epsilon") is a small tolerance. On the slide graph, with the largest-entry measure, this takes 20 iterations (23 with the square-root-of-sum-of-squares measure).
+$`\lVert \cdot \rVert`$ is a size measure of the change matrix (e.g. the largest absolute entry, or the square root of the sum of squares). $`\epsilon`$ ("epsilon") is a small tolerance. On this graph, with the largest-entry measure, this takes 20 iterations (23 with the square-root-of-sum-of-squares measure).
 
 **2. Fixed number of iterations.** Stop after e.g. 20 or 100 steps. Useful for huge graphs, or when a rough answer is enough.
 
@@ -548,13 +543,13 @@ $`\lVert \cdot \rVert`$ is a size measure of the change matrix (e.g. the largest
 
 > 🧑‍🏫 **Analogy.** Stirring dye into water: you stop when the colour stops changing (rule 1), or after a fixed number of stirs (rule 2), or when it matches a colour sample (rule 3).
 
-**Demo (slide 21):** the slide's "Demo Link" opens the instructor's Colab notebook: [Label propagation demo (Google Colab)](https://colab.research.google.com/drive/1fnHbYjyUJIz_nYPa8AfOTr_N30SIwgzv?usp=sharing). §21 is an extra, self-contained demo.
+**Demo:** the instructor's Colab notebook: [Label propagation demo (Google Colab)](https://colab.research.google.com/drive/1fnHbYjyUJIz_nYPa8AfOTr_N30SIwgzv?usp=sharing). §21 is a self-contained demo.
 
 ---
 
 ## 18. Inductive SSL and Pseudo-Labeling 🟢
 
-### 18.1 Inductive SSL (slide 22)
+### 18.1 Inductive SSL
 
 **Goal:** learn a function $`f(x)`$ that works on **unseen** data.
 
@@ -562,9 +557,9 @@ $`\lVert \cdot \rVert`$ is a size measure of the change matrix (e.g. the largest
 * Unlabeled data are used to **regularise** (constrain) or **augment** (enlarge) training.
 * Future predictions are just $`f(x_\text{new})`$.
 
-The slide names **pseudo-labeling** as the example technique: assign labels to high-confidence unlabeled data and use them as extra training data (§18.2). Its diagram: a labeled point $`x_1`$ and unlabeled points $`u_1, u_2`$ all feed into $`f(x)`$, which then predicts for a new point $`x_\text{new}`$.
+The standard example technique is **pseudo-labeling**: assign labels to high-confidence unlabeled data and use them as extra training data (§18.2). As a diagram: a labeled point $`x_1`$ and unlabeled points $`u_1, u_2`$ all feed into $`f(x)`$, which then predicts for a new point $`x_\text{new}`$.
 
-### 18.2 Pseudo-labeling / self-training (slides 23–25)
+### 18.2 Pseudo-labeling / self-training
 
 **Idea:** let the model label the unlabeled data itself, keep only the guesses it is **very confident** about, treat them as if they were true labels (**pseudo-labels**), and retrain.
 
@@ -572,7 +567,7 @@ The slide names **pseudo-labeling** as the example technique: assign labels to h
 
 **What "confidence" means.** For a classifier that outputs probabilities, confidence = the largest class probability. If the model says (cat 0.97, dog 0.03), confidence is 0.97. A typical threshold is 0.9 or higher.
 
-**The loop (slide 23's five steps: train on labeled data → predict on unlabeled data → select high-confidence predictions → add them to the training set as pseudo-labeled → retrain, iteratively):**
+**The loop (five steps: train on labeled data → predict on unlabeled data → select high-confidence predictions → add them to the training set as pseudo-labeled → retrain, iteratively):**
 
 ```mermaid
 flowchart TD
@@ -587,9 +582,9 @@ flowchart TD
     G -- yes --> H["Final model"]
 ```
 
-Slide 24 (shapes): a large purple set of unlabeled shapes and a small green labeled set go into a machine-learning model; it produces a **pseudo-labeled dataset**; an ML model trained on pseudo-labeled + labeled data then predicts "either a square or a triangle". The bottom half of the same slide shows the trained model applied to new "data to be predicted": it splits them into **two groups**, and "a human could label group 1 as squares and group 2 as triangles" (the cluster-then-label idea of §20).
+**With shapes:** a large set of unlabeled shapes and a small labeled set go into a machine-learning model; it produces a **pseudo-labeled dataset**; an ML model trained on pseudo-labeled + labeled data then predicts "either a square or a triangle". The trained model can also be applied to new "data to be predicted": it splits them into **two groups**, and "a human could label group 1 as squares and group 2 as triangles" (the cluster-then-label idea of §20).
 
-Slide 25 (iteration diagram): train a supervised model on labeled data → predict on the unlabeled data → take predictions that satisfy a **probability threshold** or a **k_best** criterion (the $`k`$ most confident ones) into the pseudo-labeled set → combine labeled + pseudo-labeled data and train the next model → predict on the *remaining* unlabeled data → add to the pseudo-labeled set → repeat until **all data are labeled, no more points satisfy the criterion, or the maximum number of iterations is reached** → evaluate the final model on test data.
+**The iteration in full:** train a supervised model on labeled data → predict on the unlabeled data → take predictions that satisfy a **probability threshold** or a **k_best** criterion (the $`k`$ most confident ones) into the pseudo-labeled set → combine labeled + pseudo-labeled data and train the next model → predict on the *remaining* unlabeled data → add to the pseudo-labeled set → repeat until **all data are labeled, no more points satisfy the criterion, or the maximum number of iterations is reached** → evaluate the final model on test data.
 
 ### 18.3 Worked example 🟡
 
@@ -632,7 +627,7 @@ Example: 50 true labels; 600 points pass the threshold with 95% pseudo-label acc
 
 ## 19. Co-Training 🟡
 
-**Slide 26** (image from AltexSoft). **Idea:** two models, each looking at a **different view** (a different set of features) of the same data, **teach each other**.
+**Idea:** two models, each looking at a **different view** (a different set of features) of the same data, **teach each other**.
 
 > 🧑‍🏫 **Analogy.** Two detectives investigate the same cases. One only reads the witness statements, the other only looks at the CCTV. Each time one is very sure about a case, they pass their conclusion to the other as a solved example.
 
@@ -660,7 +655,7 @@ Example: 50 true labels; 600 points pass the threshold with 95% pseudo-label acc
 
 ## 20. Cluster-Then-Label 🔴
 
-Listed on slide 12 but not explained. **Idea:** cluster all the data (labeled + unlabeled) while ignoring labels (Notes 05–06: k-means, DBSCAN), then give every point in a cluster the **majority label** of the labeled points inside that cluster.
+A third inductive method. **Idea:** cluster all the data (labeled + unlabeled) while ignoring labels (Notes 05–06: k-means, DBSCAN), then give every point in a cluster the **majority label** of the labeled points inside that cluster.
 
 > 🧑‍🏫 **Analogy.** At a party, people form groups. You know only one person's job in each group; you guess the whole group works in the same field.
 
@@ -675,7 +670,7 @@ Listed on slide 12 but not explained. **Idea:** cluster all the data (labeled + 
 
 ## 21. Demo: Six Labels, 300 Points 🔴
 
-The slide-6 situation, done for real in [`code/figures_07.py`](code/figures_07.py): 300 "two moons" points, only **3 labeled per class** (6 in total), 294 unlabeled.
+The two-moons situation of §4, done for real in [`code/figures_07.py`](code/figures_07.py): 300 "two moons" points, only **3 labeled per class** (6 in total), 294 unlabeled.
 
 ![Supervised vs self-training vs label spreading](images/07_two_moons_ssl.png)
 
@@ -687,7 +682,7 @@ The slide-6 situation, done for real in [`code/figures_07.py`](code/figures_07.p
 
 **What to notice:**
 
-* **Supervised only** draws a rough diagonal boundary: the slide's "incorrect decision boundary".
+* **Supervised only** draws a rough diagonal boundary: the "incorrect decision boundary" of §4.
 * **Self-training** helps a little. Over 4 rounds it added 54, 195, 39 and 3 pseudo-labels; a 5th round found nothing new, and 3 points never reached the threshold. The 54 round-1 pseudo-labels were all correct, but rounds 2–4 added 12, 21 and 2 **wrong** ones, and once added they were never revisited, so the errors were locked in (§18.4). (A 3-NN model's probabilities can only be 0, 1/3, 2/3 or 1, so threshold 0.9 means "all 3 neighbours agree".)
 * **Label spreading** follows the moons almost perfectly, because the graph links each point only to near neighbours, so labels travel **along** each moon (smoothness + manifold assumptions).
 
@@ -695,41 +690,26 @@ The slide-6 situation, done for real in [`code/figures_07.py`](code/figures_07.p
 
 ---
 
-## 22. Slide Corrections
+## 22. Real-World Case Studies 🟢
 
-Every claim below was re-derived from the slide images and checked in [`code/figures_07.py`](code/figures_07.py). Slide numbers are PDF page numbers (= the "n / 27" counter on the slides).
-
-1. **Slide 19: the first-iteration table cannot come from the slide's own rule.** With $`F^{(1)} = 0.9\,S F^{(0)} + 0.1\,F^{(0)}`$ (slide 18) and the slide's own $`S`$ (slide 17) and $`F^{(0)}`$ (slide 18), the correct $`F^{(1)}`$ is A = (0.352, 0.491), B = (0.475, 0.338), **C = (0.155, 0.124), D = (0, 0), E = (0, 0)**. The slide shows A = (0.03, 0.97), B = (0.97, 0.03), C = (0.35, 0.65), D = (0.60, 0.40), E = (0.68, 0.32). D and E cannot have any score after one step, because none of their neighbours is labeled (§15.2).
-2. **Slide 19: "A and B are clamped (unchanged)" is wrong twice.** Under the slide's update rule A and B are not clamped: A goes from (0, 1) to (0.352, 0.491). The slide's own table also contradicts "unchanged", since it shows A = (0.03, 0.97) instead of (0, 1). True clamping is the different algorithm of §15.5.
-3. **Slides 19–20: C's predicted label is wrong.** C leans to **class 0** (B's label) at every iteration and at convergence (shares 0.515 vs 0.485), because C is more similar to B (0.5) than to A (0.4). The slides say C leans to / is predicted as Class 1. Hard-clamped propagation also gives class 0 (0.556 vs 0.444).
-4. **Slide 20 assigns final labels from $`F^{(1)}`$**, i.e. after a single iteration, although slide 21 says to iterate until the scores stop changing. After one correct iteration D and E have no score at all, so no label could be assigned to them yet; with the converged scores (§16) C, D and E are all class 0.
-5. **Slide 25: the footnote URL is garbled.** It was typeset as maths, so the underscore became a subscript and the hyphens became minus signs (the slide shows "@gayatri", then a small subscript "s", then "harma/a − gentle − introduction − ..."). It is meant to point to the Medium post "A gentle introduction to semi-supervised learning" by user `gayatri_sharma`.
-6. **Typos:** slide 4 "Lables" → **Labels**; slide 10 title "Seperation" → **Separation**; slide 24 "Preedictions" → **Predictions**.
-
-**A classification remark (not a factual error).** Slide 12 lists *Active Learning* under transductive SSL methods. Most textbooks treat active learning as its own paradigm, because it asks a human for **true** labels instead of inferring them (Note 08; see §10 and §24). Keep the slide's grouping in mind for the exam, but know the distinction.
-
----
-
-## 23. Real-World Case Studies 🟢
-
-### 23.1 Web-page classification with co-training
+### 22.1 Web-page classification with co-training
 Blum & Mitchell (1998) classified university web pages using two views: page text and incoming link text. Starting from only **12 labeled pages** plus 776 unlabeled ones, co-training halved the error of the page-text and combined classifiers compared with simple (naive Bayes) classifiers trained on the 12 labeled pages alone (the link-text classifier gained less). It made co-training a standard method.
 
-### 23.2 Speech recognition
+### 22.2 Speech recognition
 Transcribing audio by hand takes many times the audio's length. Modern speech systems train an initial model on transcribed audio, then pseudo-label huge amounts of untranscribed audio and retrain (iterative pseudo-labeling / self-training). This is how speech models scale to thousands of hours when only a fraction is hand-transcribed.
 
-### 23.3 Image classification at web scale
+### 22.3 Image classification at web scale
 "Noisy Student" (Google, 2020): a teacher network labels 300 million unlabeled images; a larger student is trained on labeled + pseudo-labeled images with noise (dropout, augmentation); the student becomes the next teacher. It improved ImageNet accuracy over training on the labeled set alone.
 
-### 23.4 Medical imaging
+### 22.4 Medical imaging
 Hospitals hold millions of scans but few with expert annotations (especially pixel-level tumour masks). SSL methods (pseudo-labels, consistency training) let models use the unannotated scans. Because a confidently wrong pseudo-label can be dangerous, these systems usually keep a radiologist in the loop, which combines SSL with active learning (Note 08).
 
-### 23.5 Social networks and fraud
-Platforms know the status of a small set of accounts (confirmed bots, verified fraudsters). Graph label propagation over the "who interacts with whom" graph spreads suspicion scores to connected accounts, flagging candidates for review. This is slide 14's "social network user profiling".
+### 22.5 Social networks and fraud
+Platforms know the status of a small set of accounts (confirmed bots, verified fraudsters). Graph label propagation over the "who interacts with whom" graph spreads suspicion scores to connected accounts, flagging candidates for review. This is the "social network user profiling" application of §12.
 
 ---
 
-## 24. ❗ Common Confusions
+## 23. ❗ Common Confusions
 
 | Confusion | Clarification |
 |---|---|
@@ -745,7 +725,7 @@ Platforms know the status of a small set of accounts (confirmed bots, verified f
 
 ---
 
-## 25. 🎯 Exam / Interview Questions
+## 24. 🎯 Exam / Interview Questions
 
 1. **Define semi-supervised learning and give two reasons it is needed.** Few labeled + many unlabeled data during training. Labels are time-consuming and expensive (expert annotation); unlabeled data are plentiful.
 2. **State the fundamental condition of SSL.** $`p(x)`$ must carry information about $`p(y \mid x)`$, i.e. unlabeled data must be task-relevant.
@@ -755,7 +735,7 @@ Platforms know the status of a small set of accounts (confirmed bots, verified f
 6. **Given $`W`$, compute $`D`$ and $`S = D^{-1}W`$.** §14.
 7. **Write the label propagation update and explain each term.** §15.1.
 8. **Why can an unlabeled node with no labeled neighbour have zero score after one iteration?** $`S F^{(0)}`$ only averages over direct neighbours; information travels one edge per iteration.
-9. **What is the effect of α?** §24 and P10.
+9. **What is the effect of α?** §23 and P10.
 10. **Give three stopping criteria for label propagation.** §17.
 11. **Describe pseudo-labeling and its main failure mode.** §18; confirmation bias.
 12. **What is co-training and what two conditions does it need?** §19.
@@ -765,7 +745,7 @@ Platforms know the status of a small set of accounts (confirmed bots, verified f
 
 ---
 
-## 26. 📝 Practice Problems
+## 25. 📝 Practice Problems
 
 18 problems: 🟢 basic · 🟡 exam-standard · 🔴 derivation / beyond syllabus. Every number was checked in Python.
 
@@ -792,7 +772,7 @@ Node 3: 0.8·(0.111, 0.556) + 0.2·(0, 1) = **(0.089, 0.644)**.
 </details>
 
 <details>
-<summary><b>P3 🟢.</b> Using the slide graph, compute row D of S.</summary>
+<summary><b>P3 🟢.</b> Using the 5-node graph of §13, compute row D of S.</summary>
 
 Row D of W = [0, 0, 0.7, 1, 0.8], degree 2.5. S_D = [0, 0, **0.28, 0.40, 0.32**]. Sum = 1.
 
@@ -843,7 +823,7 @@ Round 1 confidences: 2 → 0.875, 4 → 0.625, 5 → 0.5, 6 → 0.625, 8.5 → 0
 <details>
 <summary><b>P10 🟡.</b> In F⁽ᵗ⁺¹⁾ = αSF⁽ᵗ⁾ + (1 − α)Y, what happens when α = 0? When α is close to 1?</summary>
 
-**α = 0:** F = Y at every step; nothing spreads, unlabeled nodes stay at zero. **α → 1:** the update is almost pure neighbour averaging; labels spread far, the original labels are only weakly enforced, and convergence is slow (differences shrink by a factor α per step). Zhou et al. used α = 0.99 in their experiments; the slides use 0.9; scikit-learn's `LabelSpreading` default is 0.2 (same meaning of α).
+**α = 0:** F = Y at every step; nothing spreads, unlabeled nodes stay at zero. **α → 1:** the update is almost pure neighbour averaging; labels spread far, the original labels are only weakly enforced, and convergence is slow (differences shrink by a factor α per step). Zhou et al. used α = 0.99 in their experiments; the worked example above uses 0.9; scikit-learn's `LabelSpreading` default is 0.2 (same meaning of α).
 
 </details>
 
@@ -897,7 +877,7 @@ Rearrange: F − αSF = (1 − α)Y → (I − αS)F = (1 − α)Y → multiply 
 </details>
 
 <details>
-<summary><b>P18 🟡.</b> On the slide graph, explain without computing why D and E must end up with exactly the same class-share as C.</summary>
+<summary><b>P18 🟡.</b> On the 5-node graph, explain without computing why D and E must end up with exactly the same class-share as C.</summary>
 
 D and E connect only to each other and to C, and they have no label of their own, so their fixed-point equations have no $`Y`$ term: $`F_D = \alpha(S_{DC}F_C + S_{DD}F_D + S_{DE}F_E)`$ and the same for $`F_E`$. Solving these two equations gives $`F_D`$ and $`F_E`$ each as a positive number times $`F_C`$, the same number for both class columns. So at convergence D and E have exactly C's class ratio (0.515 : 0.485 here). During the iterations they are only approximately equal, because C's ratio was still changing. A bridge node decides the label for everything behind it.
 
@@ -905,7 +885,7 @@ D and E connect only to each other and to C, and they have no label of their own
 
 ---
 
-## 27. 🧾 Cheat Sheet
+## 26. 🧾 Cheat Sheet
 
 | Concept | One line |
 |---|---|
@@ -963,17 +943,32 @@ pred = F_new.argmax(1)
 
 ---
 
-## 28. 📚 Go Deeper: Curated Links
+## 27. 📚 Go Deeper: Curated Links
 
 * [scikit-learn User Guide: Semi-supervised learning](https://scikit-learn.org/stable/modules/semi_supervised.html): `SelfTrainingClassifier`, `LabelPropagation`, `LabelSpreading`, with examples.
 * Zhu & Goldberg, *Introduction to Semi-Supervised Learning* (Morgan & Claypool, 2009): short, beginner-friendly book covering all of this lecture.
-* Chapelle, Schölkopf & Zien (eds.), *Semi-Supervised Learning* (MIT Press, 2006): chapter 1 states the smoothness, cluster and manifold assumptions as used on slide 8.
-* van Engelen & Hoos, ["A survey on semi-supervised learning"](https://doi.org/10.1007/s10994-019-05855-6), *Machine Learning* 109 (2020): the inductive / transductive taxonomy of slide 12.
-* Zhou, Bousquet, Lal, Weston & Schölkopf, "Learning with Local and Global Consistency", NeurIPS 2003: the update rule of slide 18.
+* Chapelle, Schölkopf & Zien (eds.), *Semi-Supervised Learning* (MIT Press, 2006): chapter 1 states the smoothness, cluster and manifold assumptions used here.
+* van Engelen & Hoos, ["A survey on semi-supervised learning"](https://doi.org/10.1007/s10994-019-05855-6), *Machine Learning* 109 (2020): the inductive / transductive taxonomy of §10.
+* Zhou, Bousquet, Lal, Weston & Schölkopf, "Learning with Local and Global Consistency", NeurIPS 2003: the update rule of §15.1.
 * Zhu & Ghahramani, "Learning from Labeled and Unlabeled Data with Label Propagation", CMU tech report CMU-CALD-02-107 (2002): the hard-clamped version (§15.5).
-* Blum & Mitchell, "Combining Labeled and Unlabeled Data with Co-Training", COLT 1998: §19 and case study 23.1.
+* Blum & Mitchell, "Combining Labeled and Unlabeled Data with Co-Training", COLT 1998: §19 and case study 22.1.
 * Lee, "Pseudo-Label: The Simple and Efficient Semi-Supervised Learning Method for Deep Neural Networks", ICML 2013 Workshop.
 * Sohn et al., ["FixMatch: Simplifying Semi-Supervised Learning with Consistency and Confidence"](https://arxiv.org/abs/2001.07685) (2020) and Xie et al., ["Self-training with Noisy Student improves ImageNet classification"](https://arxiv.org/abs/1911.04252) (2020): modern pseudo-labeling.
-* Slide image sources: [Mad Devs: Understanding Semi-Supervised Learning](https://maddevs.io/blog/semi-supervised-learning-explained/) (slide 4), [IBM: What Is Semi-Supervised Learning?](https://www.ibm.com/think/topics/semi-supervised-learning) (slide 6), [AltexSoft: Semi-Supervised Learning, Explained with Examples](https://www.altexsoft.com/blog/semi-supervised-learning/) (slide 26). Slide 25's figure comes from a Medium post by Gayatri Sharma, "A gentle introduction to semi-supervised learning" (its URL is garbled on the slide, see §22).
-* Instructor's demo (slide 21): [Label propagation demo (Google Colab)](https://colab.research.google.com/drive/1fnHbYjyUJIz_nYPa8AfOTr_N30SIwgzv?usp=sharing).
-* Course reading list (slide 2): Duda & Hart, *Pattern Classification* (Wiley, 2001); Bishop, *Neural Networks for Pattern Recognition* (1995); Yegnanarayana, *Artificial Neural Networks* (PHI, 1999); Bishop, *Pattern Recognition and Machine Learning* (PRML, Springer, 2006); Géron, *Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow* (O'Reilly, 2019); [scikit-learn](https://scikit-learn.org/stable/).
+* Image sources for the illustrations of the supervised pipeline, the two-moons problem and co-training: [Mad Devs: Understanding Semi-Supervised Learning](https://maddevs.io/blog/semi-supervised-learning-explained/), [IBM: What Is Semi-Supervised Learning?](https://www.ibm.com/think/topics/semi-supervised-learning), [AltexSoft: Semi-Supervised Learning, Explained with Examples](https://www.altexsoft.com/blog/semi-supervised-learning/), and Gayatri Sharma, "A gentle introduction to semi-supervised learning" (Medium).
+* Instructor's demo: [Label propagation demo (Google Colab)](https://colab.research.google.com/drive/1fnHbYjyUJIz_nYPa8AfOTr_N30SIwgzv?usp=sharing).
+* Course reading list: Duda & Hart, *Pattern Classification* (Wiley, 2001); Bishop, *Neural Networks for Pattern Recognition* (1995); Yegnanarayana, *Artificial Neural Networks* (PHI, 1999); Bishop, *Pattern Recognition and Machine Learning* (PRML, Springer, 2006); Géron, *Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow* (O'Reilly, 2019); [scikit-learn](https://scikit-learn.org/stable/).
+
+---
+
+## Appendix: Errors in the Class Slides
+
+Every claim below was checked in [`code/figures_07.py`](code/figures_07.py). Slide numbers are PDF page numbers (= the "n / 27" counter on the slides).
+
+1. **Slide 19: the first-iteration table cannot come from the slide's own rule.** With $`F^{(1)} = 0.9\,S F^{(0)} + 0.1\,F^{(0)}`$ (slide 18) and the slide's own $`S`$ (slide 17) and $`F^{(0)}`$ (slide 18), the correct $`F^{(1)}`$ is A = (0.352, 0.491), B = (0.475, 0.338), **C = (0.155, 0.124), D = (0, 0), E = (0, 0)**. The slide shows A = (0.03, 0.97), B = (0.97, 0.03), C = (0.35, 0.65), D = (0.60, 0.40), E = (0.68, 0.32). D and E cannot have any score after one step, because none of their neighbours is labeled (§15.2).
+2. **Slide 19: "A and B are clamped (unchanged)" is wrong twice.** Under the slide's update rule A and B are not clamped: A goes from (0, 1) to (0.352, 0.491). The slide's own table also contradicts "unchanged", since it shows A = (0.03, 0.97) instead of (0, 1). True clamping is the different algorithm of §15.5.
+3. **Slides 19–20: C's predicted label is wrong.** C leans to **class 0** (B's label) at every iteration and at convergence (shares 0.515 vs 0.485), because C is more similar to B (0.5) than to A (0.4). The slides say C leans to / is predicted as Class 1. Hard-clamped propagation also gives class 0 (0.556 vs 0.444).
+4. **Slide 20 assigns final labels from $`F^{(1)}`$**, i.e. after a single iteration, although slide 21 says to iterate until the scores stop changing. After one correct iteration D and E have no score at all, so no label could be assigned to them yet; with the converged scores (§16) C, D and E are all class 0.
+5. **Slide 25: the footnote URL is garbled.** It was typeset as maths, so the underscore became a subscript and the hyphens became minus signs (the slide shows "@gayatri", then a small subscript "s", then "harma/a − gentle − introduction − ..."). It is meant to point to the Medium post "A gentle introduction to semi-supervised learning" by user `gayatri_sharma`.
+6. **Typos:** slide 4 "Lables" → **Labels**; slide 10 title "Seperation" → **Separation**; slide 24 "Preedictions" → **Predictions**.
+
+**A classification remark (not a factual error).** Slide 12 lists *Active Learning* under transductive SSL methods. Most textbooks treat active learning as its own paradigm, because it asks a human for **true** labels instead of inferring them (Note 08; see §10 and §23). Keep the slide's grouping in mind for the exam, but know the distinction.

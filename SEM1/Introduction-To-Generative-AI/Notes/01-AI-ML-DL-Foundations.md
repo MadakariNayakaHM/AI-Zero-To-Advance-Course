@@ -30,7 +30,7 @@
 12. [Bridge to Gen AI: Discriminative vs Generative Models](#12--bridge-to-gen-ai-discriminative-vs-generative-models)
 13. [Real-World Case Studies](#13--real-world-case-studies)
 14. [Code Walkthrough](#14--code-walkthrough)
-15. [Common Confusions](#15--common-confusions)
+15. [Common Confusions](#15-️-common-confusions)
 16. [Exam / Interview Questions](#16--exam--interview-questions)
 17. [Practice Problems](#17--practice-problems)
 18. [Cheat Sheet](#18--cheat-sheet)

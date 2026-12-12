@@ -2,37 +2,31 @@
 
 > **Course:** Machine Learning Paradigms (DS602) · Dr. Sunil Saumya · IIIT Dharwad
 >
-> **Lecture:** 1 October 2026 (Week 1), recorded in two parts.
->
-> **Decks:** `01_MLP_Introduction.pdf` (dated 1 Oct 2026, 15 slides / 19 PDF pages) and `MLP_Course_Plan_Sep2026.pdf` (9 pages). **Slide numbers** in this note are the deck's own footer numbers ("n / 15"). Slides 1–13 equal their PDF page; slide 13 is then built up over PDF pages 13–17, so slide 14 = PDF page 18 and slide 15 = PDF page 19.
->
-> **Transcripts:** `Class-Transcribe/Machine Learning Paradigms.pdf` is **part 1** (started 6:43 PM, 45 min): it begins in the middle of slide 4 and ends at the ChatGPT example for self-supervised learning (slide 9). `Class-Transcribe/Machine Learning Paradigms.txt` is **part 2** (7:30 PM, 23 min): generative learning, a long Q&A, then slides 10–13. Part 1 has three short gaps where the recording dropped (10:20–12:11, 26:29–28:22, 36:39–38:12); part 2 loses about a minute (13:13–14:17) in the middle of a question on pre-processing. The third file in that folder (3 Oct) belongs to [Note 02](02-ML-Pipeline-Hands-On.md).
->
-> **Status:** Sections 2–12 follow the lecture in order and cover every slide and every class question. Sections 13–19 are deep-dive material that goes beyond the slides (tagged 🟡/🔴); read them after the core.
+> **Topic:** what machine learning is, when to use it, the main learning paradigms (supervised, unsupervised, reinforcement, semi-supervised, self-supervised, generative), the ML workflow, and data drift; Sections 13-19 are deeper material (tagged 🟡/🔴).
 >
 > **Written for beginners.** No prior machine learning assumed. Each idea starts with an everyday picture, then the definition (every symbol explained), then a small example worked by hand, then where it is used.
 >
 > **Code and figures:** notebook [`code/01_paradigms_hands_on.ipynb`](code/01_paradigms_hands_on.ipynb), figures from [`code/figures_01.py`](code/figures_01.py). Every number in this note was checked in Python (NumPy 2.4, scikit-learn 1.9.0, SciPy 1.18, SymPy 1.14); the notebook was re-executed end to end and every output quoted here matches. Every complete code block in this note was run and its exact output is shown under it; the three-line `if-else` rule in Section 3 is a fragment (Practice Problem P26 runs it), and the short blocks in Section 19 are marked as excerpts from the notebook.
 >
-> **Difficulty tags:** 🟢 core / on the slides · 🟡 needs practice / exam-standard · 🔴 beyond the slides
+> **Difficulty tags:** 🟢 core · 🟡 needs practice / exam-standard · 🔴 advanced / beyond the syllabus
 >
-> ⚠️ **Important:** slide 4's `if-else` rule puts a student with exactly 60 marks in the **third** division, and slides 6 and 13 use **opposite** codes for positive/negative. [Section 20](#20-️-slide-corrections) lists every correction.
+> ⚠️ **Important:** the common `if-else` rule `total > 60` puts a student with exactly 60 marks in the **third** division, and the two review datasets in Sections 5 and 11 use **opposite** codes for positive/negative. The class slides contain both pitfalls; the [Appendix](#appendix-errors-in-the-class-slides) lists every slide error.
 
 ---
 
 ## 📌 Table of Contents
 
 1. [Big Picture](#1-big-picture)
-2. [What is Machine Learning? (Slides 2–3)](#2-what-is-machine-learning-slides-23-)
-3. [Conventional Programming vs Machine Learning (Slide 4)](#3-conventional-programming-vs-machine-learning-slide-4-)
-4. [When to Use (and NOT Use) ML (Slide 5)](#4-when-to-use-and-not-use-ml-slide-5-)
-5. [Case Study: Why Rule-Based Sentiment Analysis Fails (Slide 6)](#5-case-study-why-rule-based-sentiment-analysis-fails-slide-6-)
+2. [What is Machine Learning?](#2-what-is-machine-learning-)
+3. [Conventional Programming vs Machine Learning](#3-conventional-programming-vs-machine-learning-)
+4. [When to Use (and NOT Use) ML](#4-when-to-use-and-not-use-ml-)
+5. [Case Study: Why Rule-Based Sentiment Analysis Fails](#5-case-study-why-rule-based-sentiment-analysis-fails-)
 6. [Algorithm vs Model vs Code](#6-algorithm-vs-model-vs-code-)
 7. [Two Phases: Training & Testing](#7-two-phases-training--testing-)
 8. [Data Must Become Numbers: Features, Vectors, Embeddings](#8-data-must-become-numbers-features-vectors-embeddings-)
-9. [The Learning Paradigms (Slides 7–9)](#9-the-learning-paradigms-slides-79-)
-10. [Paradigm Comparison & How to Choose (Slides 10–11)](#10-paradigm-comparison--how-to-choose-slides-1011-)
-11. [The ML Workflow and Our First Case Study (Slides 12–14)](#11-the-ml-workflow-and-our-first-case-study-slides-1214-)
+9. [The Learning Paradigms](#9-the-learning-paradigms-)
+10. [Paradigm Comparison & How to Choose](#10-paradigm-comparison--how-to-choose-)
+11. [The ML Workflow and Our First Case Study](#11-the-ml-workflow-and-our-first-case-study-)
 12. [Data Drift & Why Models Degrade](#12-data-drift--why-models-degrade-)
 13. [Each Paradigm as an Optimisation Problem](#13-each-paradigm-as-an-optimisation-problem-)
 14. [Inductive Bias and the No-Free-Lunch Theorem](#14-inductive-bias-and-the-no-free-lunch-theorem-)
@@ -41,13 +35,13 @@
 17. [Classifying Real Scenarios by Paradigm](#17-classifying-real-scenarios-by-paradigm-)
 18. [Real-World Case Studies](#18-real-world-case-studies-)
 19. [Code Walkthrough: the Hands-On Notebook](#19-code-walkthrough-the-hands-on-notebook-)
-20. [Slide Corrections](#20-️-slide-corrections)
-21. [Professor Emphasised](#21--professor-emphasised)
-22. [Common Confusions](#22-️-common-confusions)
-23. [Exam / Interview Questions](#23--exam--interview-questions)
-24. [Practice Problems](#24--practice-problems)
-25. [Cheat Sheet](#25--cheat-sheet)
-26. [Go Deeper: Curated Links](#26--go-deeper-curated-links)
+20. [Professor Emphasised](#20--professor-emphasised)
+21. [Common Confusions](#21-️-common-confusions)
+22. [Exam / Interview Questions](#22--exam--interview-questions)
+23. [Practice Problems](#23--practice-problems)
+24. [Cheat Sheet](#24--cheat-sheet)
+25. [Go Deeper: Curated Links](#25--go-deeper-curated-links)
+26. [Appendix: Errors in the Class Slides](#appendix-errors-in-the-class-slides)
 
 ---
 
@@ -81,7 +75,7 @@ The lecture uses these words constantly. Learn them now; each is explained again
 | **Data point** (row, example, sample) | one thing we have information about | one student, one product review |
 | **Feature** (input, attribute, column) | one measured property of a data point | a student's total marks; the number of nouns in a review |
 | **Label** (output, target, class) | the answer we want the machine to predict | the student's division (1, 2, 3); review sentiment (0/1) |
-| **Dataset** | a table of data points, one per row | the 5-student marks table on slide 4 |
+| **Dataset** | a table of data points, one per row | the 5-student marks table of Section 3 |
 | **Labelled data** | every row has its label filled in | reviews that a human has marked positive/negative |
 | **Rule / pattern / threshold** | the logic that turns inputs into the output | "total ≥ 60 → first division" |
 | **Algorithm** | a general recipe for finding rules from data | logistic regression, k-means (Section 6) |
@@ -91,7 +85,7 @@ The lecture uses these words constantly. Learn them now; each is explained again
 
 The professor said in class: *"Output and label, I'll be using it interchangeably, but both are same."*
 
-### 1.2 The course plan (`MLP_Course_Plan_Sep2026.pdf`) 🟢
+### 1.2 The course plan 🟢
 
 **Course facts (plan p. 2):** Machine Learning Paradigms, code **DS602**, credits **3-0-0-0-3** (written as L-T-P-S-C on the plan: 3 lecture hours, 3 credits). **Prerequisites:** basic linear algebra, probability, statistics and programming.
 
@@ -119,7 +113,7 @@ The professor said in class: *"Output and label, I'll be using it interchangeabl
 | 13 | Other emerging paradigms | State-of-the-art exploration, student presentations |
 | 14 | Wrap-up & final projects | Reviews, evaluations, demos |
 
-The plan is "tentative": the actual lectures took longer (see the [MLP index](README.md) for what was covered when), and page 4's week ranges do not match this table (Section 20).
+The plan is "tentative": the actual lectures took longer (see the [MLP index](README.md) for what was covered when), and page 4's week ranges do not match this table (see the Appendix).
 
 **Evaluation (pp. 7–8):**
 
@@ -135,43 +129,43 @@ The plan is "tentative": the actual lectures took longer (see the [MLP index](RE
 
 Engagement components (attendance, notes, project) total 35%; assessment components 65%.
 
-> 💡 **Tip:** the Cheat Sheet at the end of each note ([Section 25](#25--cheat-sheet) here) ends with a 50–100 word summary you can adapt for the class-notes component.
+> 💡 **Tip:** the Cheat Sheet at the end of each note ([Section 24](#24--cheat-sheet) here) ends with a 50–100 word summary you can adapt for the class-notes component.
 
 ---
 
-## 2. What is Machine Learning? (Slides 2–3) 🟢
+## 2. What is Machine Learning? 🟢
 
 ### Everyday picture
 
 How did you learn to tell a ripe mango from an unripe one? Nobody gave you a rulebook ("if the skin is yellow above 73% and it gives 2 mm under the thumb…"). You saw many mangoes, tasted some, got some wrong, and your brain worked out the pattern. **Machine learning is getting a computer to learn a pattern from examples in the same way**, instead of being handed the rule.
 
-### Definition (slide 3)
+### Definition
 
 * The term **"Machine Learning"** was coined by **Arthur Samuel**, an MIT alumnus, in **1959**. He built a checkers (draughts) program that got better by playing games, including against itself, until it played better than Samuel himself.
 * ML grew out of **statistical learning** (using statistics to find patterns in data) and **pattern recognition** (teaching computers to recognise shapes, sounds, characters).
 * **Goal:** make computers **learn from data without being explicitly programmed** with the rules.
 
-Slide 3's picture puts the two approaches side by side:
+The two approaches side by side:
 
 ```mermaid
 flowchart LR
-    subgraph C3["Conventional approach (slide 3)"]
+    subgraph C3["Conventional approach"]
       DI1["Data / input"] --> X1["+"]
       PR1["Program"] --> X1
       X1 --> OUT1["Output"]
     end
-    subgraph M3["Machine learning approach (slide 3)"]
+    subgraph M3["Machine learning approach"]
       DI2["Data / input"] --> X2["+"]
       OU2["Output"] --> X2
       X2 -->|"Algorithm"| PR2["Program"]
     end
 ```
 
-In conventional programming you supply the data and the program, and get the output. In machine learning you supply the data **and the output** (examples of right answers), and an algorithm produces the "program": the rules. Slide 4 repeats this picture with marks and divisions, and calls the produced program **"Rules"**.
+In conventional programming you supply the data and the program, and get the output. In machine learning you supply the data **and the output** (examples of right answers), and an algorithm produces the "program": the rules. Section 3 repeats this picture with marks and divisions, and calls the produced program **"Rules"**.
 
 ### A more formal definition (Tom Mitchell, 1997) 🟡
 
-Not on the slides, but the standard textbook definition and a common exam question:
+The standard textbook definition, and a common exam question:
 
 > A program is said to **learn** from experience **E** with respect to some task **T** and performance measure **P**, if its performance at T, as measured by P, improves with experience E.
 
@@ -194,19 +188,19 @@ Artificial Intelligence (AI): any technique that makes machines act intelligentl
 
 Professor (Q&A, part 2): *"LLM is a neural network. A neural network is machine learning. And machine learning is a part of AI."* Asked "GenAI is deep machine learning, right? Deep neural network?", he agreed: generative AI is built on **deep** neural networks (networks with many layers; [Note 09](09-Neural-Networks-and-Self-Supervised-Learning.md) builds one from scratch).
 
-### The reading list (slide 2)
+### The reading list
 
 Duda & Hart, *Pattern Classification* (Wiley, 2001) · C. M. Bishop, *Neural Networks for Pattern Recognition* (1995) · B. Yegnanarayana, *Artificial Neural Networks* (PHI, 1999) · C. M. Bishop, *Pattern Recognition and Machine Learning* ("PRML", Springer, 2006) · A. Géron, *Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow* (O'Reilly, 2019) · the [scikit-learn documentation](https://scikit-learn.org/stable/). For a beginner, Géron is the friendliest; Bishop's PRML is the most mathematical.
 
 ---
 
-## 3. Conventional Programming vs Machine Learning (Slide 4) 🟢
+## 3. Conventional Programming vs Machine Learning 🟢
 
 ### Everyday picture
 
 *Conventional:* your grandmother gives you her written recipe; you follow it exactly. *Machine learning:* you are given 50 plates of her finished dish and the ingredients that went into each, and you must work out the recipe yourself. Same kitchen, opposite direction.
 
-### The slide example: computing a student's Division
+### The example: computing a student's Division
 
 | Quiz I (/15) | Quiz II (/15) | Mid Sem (/30) | End Sem (/40) | **Total (Input)** | **Division (Label)** |
 |---|---|---|---|---|---|
@@ -226,7 +220,7 @@ elif total >= 45: division = "second"
 else:             division = "third"
 ```
 
-(The slide's own version writes `totalMarks > 60` and `totalMarks < 60`, which accidentally sends a student with exactly 60 to the third division. Run it with 60 and see; [Section 20](#20-️-slide-corrections) has the details. The version above is the corrected one.)
+(⚠️ A common slip is to write `totalMarks > 60` and `totalMarks < 60`, which accidentally sends a student with exactly 60 to the third division; the class slides do exactly this (see the [Appendix](#appendix-errors-in-the-class-slides)). Run it with 60 and see. The version above is the correct one.)
 
 **ML approach:** give the machine the `(total, division)` pairs plus a learning algorithm. The machine **discovers the thresholds itself**.
 
@@ -242,7 +236,7 @@ flowchart LR
     end
 ```
 
-The slide's caption for the right half: *"It learns by finding patterns in data."*
+In short, the machine learning side *learns by finding patterns in data.*
 
 > 🎯 **The fundamental difference (professor's words):** *"Rule extraction, program extraction, or threshold identification: the machine does, rather than we as human beings were doing in the conventional approach."*
 
@@ -253,7 +247,7 @@ A **decision tree** is a learning algorithm that looks for the best "is the inpu
 ```python
 from sklearn.tree import DecisionTreeClassifier, export_text
 
-totals    = [[67], [81], [53], [42], [69]]   # input: one column (slide 4)
+totals    = [[67], [81], [53], [42], [69]]   # input: one column
 divisions = [1, 1, 2, 3, 1]                  # label: division
 
 model = DecisionTreeClassifier(random_state=0).fit(totals, divisions)
@@ -294,13 +288,13 @@ A student asked whether ML means there is no program. Answer: we still **write c
 
 ---
 
-## 4. When to Use (and NOT Use) ML (Slide 5) 🟢
+## 4. When to Use (and NOT Use) ML 🟢
 
 ### Everyday picture
 
 You would not hire a data scientist to tell you that water boils at 100 °C; the rule is known. You *might* hire one to predict which of your customers will leave next month, because nobody can write that rule down.
 
-### Rule of thumb (slide 5)
+### Rule of thumb
 
 * **Rules are simple and can be hand-coded → DON'T use ML.**
 * **Data is high-dimensional, or rules are hard to define → USE ML.**
@@ -309,11 +303,11 @@ You would not hire a data scientist to tell you that water boils at 100 °C; the
 
 ### Case 1: one-dimensional, simple → no ML needed
 
-`Total → Division`. One input column; you can eyeball the threshold. ML *could* be used, but, in the professor's words, *"it will come with huge cost. Cost in terms of preparing the data, … training your machine learning models."* A three-line `if-else` is cheaper and fully explainable. The slide calls this **rule-based**.
+`Total → Division`. One input column; you can eyeball the threshold. ML *could* be used, but, in the professor's words, *"it will come with huge cost. Cost in terms of preparing the data, … training your machine learning models."* A three-line `if-else` is cheaper and fully explainable. This is called a **rule-based** approach.
 
 ### Case 2: high-dimensional → ML suitable
 
-Each row describes a piece of text by five numbers; the class is 0 or 1 (slide 5, all 7 rows):
+Each row describes a piece of text by five numbers; the class is 0 or 1:
 
 | Nouns | Verbs | Entropy | Difficult Words | Lex Diversity | Class |
 |---|---|---|---|---|---|
@@ -325,7 +319,7 @@ Each row describes a piece of text by five numbers; the class is 0 or 1 (slide 5
 | 71 | 28 | 0.030 | 64 | 0.664 | 0 |
 | 39 | 23 | 0.042 | 31 | 0.651 | 1 |
 
-What the columns mean (the slide does not say; these are standard text-statistics features): **Nouns, Verbs** = how many of each word type; **Entropy** = a number measuring how unpredictable the word choice is; **Difficult Words** = words outside a list of common easy words; **Lex(ical) Diversity** = distinct words ÷ total words (1.0 means no word repeats).
+What the columns mean (these are standard text-statistics features): **Nouns, Verbs** = how many of each word type; **Entropy** = a number measuring how unpredictable the word choice is; **Difficult Words** = words outside a list of common easy words; **Lex(ical) Diversity** = distinct words ÷ total words (1.0 means no word repeats).
 
 Why hand-coding fails here (professor's reasons):
 
@@ -386,11 +380,11 @@ Section 15 turns this rule of thumb into a cost calculation.
 
 ---
 
-## 5. Case Study: Why Rule-Based Sentiment Analysis Fails (Slide 6) 🟢
+## 5. Case Study: Why Rule-Based Sentiment Analysis Fails 🟢
 
 ### The task
 
-**Sentiment analysis** = deciding whether a piece of text expresses a positive or negative opinion. Slide 6: *predict whether a product review is Positive (0) or Negative (1).*
+**Sentiment analysis** = deciding whether a piece of text expresses a positive or negative opinion. The task: *predict whether a product review is Positive (0) or Negative (1).*
 
 | ID | Rating | Review Text | Class |
 |---|---|---|---|
@@ -402,7 +396,7 @@ Section 15 turns this rule of thumb into a cost calculation.
 
 **Rating** is the star rating (1–5, a discrete number); **Review Text** is **unstructured** data: no fixed format, with "...", capitals, misspellings ("DISSAPOINTED"), short forms and emojis. ID 1 is simply not in the sample.
 
-> ⚠️ **Label codes are arbitrary.** On this slide **1 = negative, 0 = positive**. In the transcript the professor said the opposite (*"class 1, which may be the positive, or class 0, which is negative"*), and slide 13's case study also uses **1 = positive, 0 = negative**. Neither is wrong; a label is just a code. Always check which convention a dataset uses. Also notice row 5 ("cheated from Amazon", rating 1) is labelled **0 = positive** under this slide's own code: that looks like a **label-noise** example. Real datasets contain wrong labels too.
+> ⚠️ **Label codes are arbitrary.** In this dataset **1 = negative, 0 = positive**. In class the professor said the opposite (*"class 1, which may be the positive, or class 0, which is negative"*), and the case study in Section 11 uses **1 = positive, 0 = negative**. Neither is wrong; a label is just a code. Always check which convention a dataset uses. Also notice row 5 ("cheated from Amazon", rating 1) is labelled **0 = positive** under this dataset's own code: that looks like a **label-noise** example. Real datasets contain wrong labels too.
 
 **Why it matters (from the lecture):** e-commerce sites receive thousands of reviews per product. Classifying them lets new customers see at a glance whether a product is good and make an informed decision, and lets companies drill down to which **part** of a product people like or dislike ("battery: negative, camera: positive"). That finer version is called **Aspect-Based Sentiment Analysis (ABSA)**.
 
@@ -412,12 +406,12 @@ Section 15 turns this rule of thumb into a cost calculation.
 2. **Rule-based (a keyword dictionary):** `if review contains "worst", "disappointed", "didn't", "don't" → negative`. This is the conventional approach.
 3. **Machine learning:** learn the sentiment signal from labelled examples.
 
-### Worked example: run the professor's keyword rule on the slide's reviews
+### Worked example: run the professor's keyword rule on these five reviews
 
 The professor's dictionary in class was *worst, disappointed, didn't ("DINT"), don't*. Code it and test it on the five rows:
 
 ```python
-reviews = [  # (ID, review text, true class) from slide 6; 1 = negative, 0 = positive
+reviews = [  # (ID, review text, true class) from the review table above; 1 = negative, 0 = positive
     (0, "Worst product...power bank started to burn...what can I do...", 1),
     (2, "Don't buy...used product...full heating problem...", 1),
     (3, "It is the worst product...DISSAPOINTED...stopped working", 1),
@@ -450,7 +444,7 @@ Reading the result row by row:
 
 Score: 4/5 = 80% on five hand-picked rows, and two of the four "successes" are luck. On thousands of new reviews it would do much worse.
 
-### Why rule-based fails (slide 6 plus the professor's list)
+### Why rule-based fails (and the professor's list)
 
 | Problem | Example |
 |---|---|
@@ -462,7 +456,7 @@ Score: 4/5 = 80% on five hand-picked rows, and two of the four "successes" are l
 | **Language is contextual** | "This movie was *sick*!" (positive among young people); the same word can appear in positive or negative reviews |
 | Different readers, different readings | *"When you read, you can have one meaning. When I read, I can get some other meaning."* |
 
-### Why ML is suitable (slide 6)
+### Why ML is suitable
 
 * It **learns patterns and sentiment signals from training data** rather than from hand-written rules.
 * It **works with vectorised data** (text turned into lists of numbers such as TF-IDF or embeddings: Section 8).
@@ -488,13 +482,13 @@ A **recipe** in a cookbook (algorithm), the **dish** you actually cooked with to
 
 Professor: *"Algorithm is a series of steps to solve a particular task."* And when asked whether linear regression is an algorithm or a model: *"It's an algorithm which we convert into a model… because model can take the data, run on it, gets trained and give you the result. Algorithm is only: what is linear regression, what are the steps. It's like theory and implementation."* To the question "by algorithm you mean some kind of code?": *"No, algorithm is not a code."*
 
-**The linear-regression example, made concrete.** Take the five reviews of this deck's case study (slide 13, Section 11). The regression deck later uses the same five reviews with their votes (3, 15, 5, 20, 4) as the output and each review's word count (7, 8, 4, 7, 5, as that deck prints them) as the input.
+**The linear-regression example, made concrete.** Take the five reviews of the case study in Section 11. The regression note later uses the same five reviews with their votes (3, 15, 5, 20, 4) as the output and each review's word count (7, 8, 4, 7, 5) as the input.
 
 * **Algorithm:** linear regression, "find the straight line $`\text{votes} = m \times \text{words} + c`$ that misses the data as little as possible", where a miss is measured as (predicted votes − actual votes)², added up over all rows ($`m`$ = slope, how many extra votes per extra word; $`c`$ = intercept, where the line crosses 0 words). These steps are the same for any dataset.
 * **Model:** running that algorithm on these five reviews gives $`m = 29.6/10.8 = 2.74`$ and $`c = -7.59`$, i.e. the trained model **votes ≈ 2.74 × words − 7.59**. A 6-word review gets the prediction $`2.74 \times 6 - 7.59 = 8.85`$ votes.
 * **Code:** for example `np.polyfit(words, votes, 1)` or scikit-learn's `LinearRegression().fit(...)`, which both return 2.7407 and −7.5926.
 
-Different data would give the same algorithm different numbers, i.e. a different model. The full hand calculation is in [Note 03, Section 6](03-Supervised-Learning-Regression.md#6-worked-example--slide-correction-), which also shows that the regression slide's own answer (votes = 4.41 × words − 18.00) is an arithmetic error: that line misses the data more (average squared miss 36.44) than the correct one (30.41).
+Different data would give the same algorithm different numbers, i.e. a different model. The full hand calculation is in [Note 03, Section 6](03-Supervised-Learning-Regression.md#6-worked-example-ols-by-hand-), which also shows that the line votes = 4.41 × words − 18.00 is an arithmetic slip: it misses the data more (average squared miss 36.44) than the correct line (30.41).
 
 **Classification algorithms named in class** (classification = predicting a category such as positive/negative): **Logistic Regression** ([Note 04](04-Supervised-Learning-Classification.md)), **Support Vector Machine (SVM)**, **Neural Networks** ([Note 09](09-Neural-Networks-and-Self-Supervised-Learning.md)). All three can be trained on the same data; each would produce a different model.
 
@@ -525,12 +519,12 @@ flowchart LR
 
 ### Worked example: perfect in training, 60% on new students
 
-Train the decision tree of Section 3 on the five slide-4 students, then test it on five new students whose true division follows the real rule (≥ 60 first, ≥ 45 second):
+Train the decision tree of Section 3 on the five students of Section 3, then test it on five new students whose true division follows the real rule (≥ 60 first, ≥ 45 second):
 
 ```python
 from sklearn.tree import DecisionTreeClassifier
 
-# Phase 1, training: the five students on slide 4
+# Phase 1, training: the five students of Section 3
 model = DecisionTreeClassifier(random_state=0).fit([[67], [81], [53], [42], [69]], [1, 1, 2, 3, 1])
 print("training accuracy:", model.score([[67], [81], [53], [42], [69]], [1, 1, 2, 3, 1]))
 
@@ -582,7 +576,7 @@ flowchart LR
     T -->|"Approach 2: representation learning<br/>deep learning"| V["Vector / embedding<br/>learned automatically"] --> M2["Neural network"]
 ```
 
-1. **Feature extraction (manual):** a **domain expert** decides which features matter (a linguist for text, a doctor for medical records). The five columns of slide 5's Case 2 are such features. This is the usual route in classic ML, when datasets were small.
+1. **Feature extraction (manual):** a **domain expert** decides which features matter (a linguist for text, a doctor for medical records). The five columns of Section 4's Case 2 are such features. This is the usual route in classic ML, when datasets were small.
 2. **Automatic (deep learning):** convert the raw input to a vector and let a neural network learn the useful features itself. *"Both the work machine itself does."* This is needed now because data come in millions or billions of rows, where manual feature design does not scale.
 
 ### Worked example: turning three reviews into vectors (bag of words)
@@ -631,7 +625,7 @@ So the two complaints are the most similar pair. Bag of words already captures s
 ### Vector vs embedding
 
 * The professor: *"Embedding is a vector. Both are interchangeable. For now, let us understand embedding = vector… there is a meaning behind [the name]; we'll talk about that also."*
-* The nuance (beyond the slides): an **embedding** is a *learned*, dense (mostly non-zero) vector in which **geometry carries meaning**: words or sentences with similar meaning end up close together. The classic example: `vec("king") − vec("man") + vec("woman") ≈ vec("queen")`.
+* The nuance (beyond the basics): an **embedding** is a *learned*, dense (mostly non-zero) vector in which **geometry carries meaning**: words or sentences with similar meaning end up close together. The classic example: `vec("king") − vec("man") + vec("woman") ≈ vec("queen")`.
 
 > ⚠️ **Class confusion clarified:** a student asked whether the 0/1 class column is "the vector". No: *"Classification is for the output. Vectorisation is for the input."* The review text becomes a vector; the label (0/1) is the output we predict.
 
@@ -648,13 +642,13 @@ A: **What is learned depends on the data and the algorithm only.** Hardware (CPU
 
 ---
 
-## 9. The Learning Paradigms (Slides 7–9) 🟢
+## 9. The Learning Paradigms 🟢
 
-### Before the paradigms: ML in action (slide 7)
+### Before the paradigms: ML in action
 
-Slide 7 lists where ML already works around you (the professor: *"everywhere nowadays… in our day-to-day life, like YouTube, machine learning is working at the back end"*):
+Here is where ML already works around you (the professor: *"everywhere nowadays… in our day-to-day life, like YouTube, machine learning is working at the back end"*):
 
-| Domain (slide 7) | Application | What the model does |
+| Domain | Application | What the model does |
 |---|---|---|
 | Healthcare | disease detection | flags disease in scans or patient records |
 | Finance | credit scoring, fraud detection | predicts the risk that a loan defaults; flags suspicious transactions |
@@ -664,7 +658,7 @@ Slide 7 lists where ML already works around you (the professor: *"everywhere now
 
 ### Why "paradigms"?
 
-The course is named *Paradigms* because there are **multiple ways to make a machine learn**. *"The task is to make the machine learn from the data… we can make the machine learn from the data in multiple ways. That is what we say a paradigm."* Which way you use depends on the data situation and on the problem. Slide 8 pictures the three main ones:
+The course is named *Paradigms* because there are **multiple ways to make a machine learn**. *"The task is to make the machine learn from the data… we can make the machine learn from the data in multiple ways. That is what we say a paradigm."* Which way you use depends on the data situation and on the problem. The three main ones are:
 
 ```mermaid
 flowchart LR
@@ -684,7 +678,7 @@ flowchart LR
 
 **Everyday picture:** a student solving practice problems with the answer key at the back of the book. After each attempt, the key says how far off you were.
 
-* **Data:** input–output **pairs** $`(x_i, y_i)`$, where $`x_i`$ is the input of the $`i`$-th example (e.g. a review) and $`y_i`$ its correct output (e.g. 1 = positive). Such a dataset is called **labelled**. Slide 9: *learns a function from labelled input-output pairs* (a **function** = a rule that turns each input into an output).
+* **Data:** input–output **pairs** $`(x_i, y_i)`$, where $`x_i`$ is the input of the $`i`$-th example (e.g. a review) and $`y_i`$ its correct output (e.g. 1 = positive). Such a dataset is called **labelled**. In short: *learns a function from labelled input-output pairs* (a **function** = a rule that turns each input into an output).
 * **Why "supervised":** the true label acts like a **supervisor** (teacher). If the model says class 0 but the truth is 1, the error tells it to correct itself.
   * Professor's example: the model says $`2 \times 2 = 3`$; the target 4 tells it *"you are off by 1 unit, adjust"*. When it outputs 4, it is doing right.
   * Like a teacher correcting you in class, or parents guiding you at home.
@@ -696,7 +690,7 @@ flowchart LR
 
 **Everyday picture:** sorting a box of mixed buttons when nobody tells you the categories. You discover groups (by colour, size, number of holes) yourself.
 
-* **Data:** inputs only, **no labels**. Slide 9: *finds hidden patterns or structures in unlabelled data.*
+* **Data:** inputs only, **no labels**. In short: *finds hidden patterns or structures in unlabelled data.*
 * **Goal:** find **hidden structure**, most often **clusters** (groups of similar items).
 * Professor's example: take the review table and **delete the Class column**. You can still group similar reviews into clusters, but *"I cannot prove whether this cluster is correct… because there is no ground truth"* (no true labels to compare with). There are other ways to measure how *good* a cluster is (for example the silhouette score, [Note 05](05-Unsupervised-Learning-Clustering.md)), but you cannot say "this cluster is class 0".
 * **Professor's healthcare example:** a hospital hands you thousands of patient PDF files, with no labels, and asks you to group the patients by disease (cancer, liver problems, sinus…). That is clustering.
@@ -707,7 +701,7 @@ flowchart LR
 
 **Everyday picture:** learning to ride a bicycle. Nobody gives you a dataset; you try, wobble, fall (bad), stay up (good), and slowly your body learns what works.
 
-* **Data:** none up front! *"In the first case we had input-output both. In the second case only input. Third case, we don't have anything."* An **agent** learns by **acting** in an **environment** and receiving **rewards** (good) or **penalties** (bad). Slide 9: *learns by interacting with an environment to maximise cumulative rewards* ("cumulative" = added up over time).
+* **Data:** none up front! *"In the first case we had input-output both. In the second case only input. Third case, we don't have anything."* An **agent** learns by **acting** in an **environment** and receiving **rewards** (good) or **penalties** (bad). In short: *learns by interacting with an environment to maximise cumulative rewards* ("cumulative" = added up over time).
 * **Professor's example: an autonomous car**
   * **Agent** = the car (the learner that acts).
   * **Environment** = *"everything other than the agent"*: roads, traffic lights, pedestrians, other cars.
@@ -754,7 +748,7 @@ By hand: $`e^{-1} = 0.368`$, $`e^{1} = 2.718`$, $`e^{-5} = 0.0067`$; sum 3.093; 
 
 **Everyday picture:** a teacher marks 3 of your 100 practice answers. You use those 3 to understand the marking style, then check the other 97 by comparing them with the marked ones.
 
-* **Data:** a **few labelled** + **many unlabelled** examples. Slide 9: *learns from a small amount of labelled data with a large amount of unlabelled data.*
+* **Data:** a **few labelled** + **many unlabelled** examples. In short: *learns from a small amount of labelled data with a large amount of unlabelled data.*
 * **Lecture example:** you collect 1 lakh (100,000) tweets for sentiment analysis but can only afford to label 100 of them (0.1%). Semi-supervised learning uses **both** the 100 labelled and the 99,900 unlabelled tweets. (In class he first called this situation "self-supervised", then corrected himself to semi-supervised; the two are different, see 9.5.)
 * **Intuition:** the unlabelled data reveal the *shape* of the data (where the clusters are); the few labels tell you *which* cluster is which. One technique, **label propagation**, spreads the known labels to nearby unlabelled points ([Note 07](07-Semi-Supervised-Learning.md); a worked example is in Section 13.3).
 
@@ -762,7 +756,7 @@ By hand: $`e^{-1} = 0.368`$, $`e^{1} = 2.718`$, $`e^{-5} = 0.0067`$; sum 3.093; 
 
 **Everyday picture:** a fill-in-the-blank exercise you make yourself from any book: cover a word, guess it, uncover it to check. The book provides both the question and the answer; no teacher needed.
 
-* **Data:** no human labels, but we **create the supervision from the input itself**. Slide 9: *automatically generates labels from data itself to learn useful representations* (a **representation** = a useful vector description of the input, Section 8).
+* **Data:** no human labels, but we **create the supervision from the input itself**. In short: *automatically generates labels from data itself to learn useful representations* (a **representation** = a useful vector description of the input, Section 8).
 * **Professor's example (ChatGPT-style next-word prediction):** ChatGPT generates text one word at a time: first word, then the second, then the third. To learn that, take any sentence, e.g. *"finds hidden pattern or structure in unlabelled data"*, and cut it into (input → output) pairs:
 
 | Input (context) | Output (label) |
@@ -786,12 +780,12 @@ By hand: $`e^{-1} = 0.368`$, $`e^{1} = 2.718`$, $`e^{-5} = 0.0067`$; sum 3.093; 
 
 **Everyday picture:** after reading thousands of Kannada poems, you can write a new one in the same style.
 
-* Slide 9: *learns to model and generate new data similar to the training data* (images, text). It learns what typical data look like (the **data distribution**: how likely each possible example is) so that it can **produce new samples**: text (GPT), images (Stable Diffusion, DALL·E), music, code.
+* In short: *learns to model and generate new data similar to the training data* (images, text). It learns what typical data look like (the **data distribution**: how likely each possible example is) so that it can **produce new samples**: text (GPT), images (Stable Diffusion, DALL·E), music, code.
 * The professor described generative learning as *"also a kind of self-supervised learning"*: a next-word predictor (Section 9.5) can generate text by predicting a word, appending it, and repeating ([Note 12](12-Transformers-Explained.md)).
 
 ### 9.7 Meta, Multimodal, Continual Learning (and two more you will meet) 🟢
 
-Slide 9's last bullet bundles three paradigms; the course plan adds transfer and active learning. One line each, so that the names are not a mystery later:
+The last bullet of the paradigm overview bundles three paradigms; the course plan adds transfer and active learning. One line each, so that the names are not a mystery later:
 
 | Paradigm | One-liner | Example |
 |---|---|---|
@@ -820,9 +814,9 @@ flowchart LR
 
 ---
 
-## 10. Paradigm Comparison & How to Choose (Slides 10–11) 🟢
+## 10. Paradigm Comparison & How to Choose 🟢
 
-### The comparison table (slide 10)
+### The comparison table
 
 | Paradigm | Needs labels? | Learns from | Example task |
 |---|---|---|---|
@@ -833,9 +827,9 @@ flowchart LR
 | Reinforcement | No labels | Rewards *(from an environment)* | Game playing, robotics |
 | Generative | Yes/No | Patterns *(the data distribution)* | Text/image generation |
 
-*(Italic parts are our explanations; everything else is the slide's wording.)*
+*(Italic parts are extra explanations.)*
 
-### Why so many paradigms? (slide 11)
+### Why so many paradigms?
 
 * Different problems need different learning approaches.
 * Some need labels, some don't.
@@ -861,9 +855,9 @@ Section 17 practises this on 12 real scenarios.
 
 ---
 
-## 11. The ML Workflow and Our First Case Study (Slides 12–14) 🟢
+## 11. The ML Workflow and Our First Case Study 🟢
 
-### The pipeline (slide 12)
+### The pipeline
 
 A **pipeline** (workflow) is the sequence of stages every ML project goes through, *"the pipeline which we are going to follow for the entire course."*
 
@@ -876,7 +870,7 @@ flowchart TD
     E -.->|"drift detected (Section 12)"| A
 ```
 
-(The slide shows the five boxes; the dotted feedback arrow is added here because of the drift discussion in Section 12.)
+(The dotted feedback arrow is there because of the drift discussion in Section 12.)
 
 | Stage | What it means | In this course? |
 |---|---|---|
@@ -893,7 +887,7 @@ flowchart TD
 * There is no universal recipe. *"What is the problem you are solving? It all depends on that."* Example: emojis. **Remove** them for topic classification; **keep** them for sentiment analysis.
 * Modern LLM products do a lot of automatic pre-processing before your text reaches the model: **tokenisation** (cutting text into pieces and replacing each by an ID number), wrapping your query in a fixed **system-prompt template**, **safety filtering** (detecting jailbreak attempts, i.e. prompts designed to trick the model into breaking its rules), and converting token IDs back into words at the output. Autocomplete suggestions use the same machinery.
 
-### Our first case study (slide 13)
+### Our first case study
 
 **Problem statement:** *given product reviews along with votes and rating, predict whether the sentiment of the review is positive (1) or negative (0).*
 
@@ -906,27 +900,26 @@ flowchart TD
 | Late delivery and poor support. | 4 | 2.0 | 0 |
 
 * **Inputs (features):** Review Text (unstructured, so it must be converted to numbers), Votes (an integer), Rating (a decimal number). *"Whatever is given"* is an input; whether to use all three is our choice.
-* **Output (label):** Sentiment, **0 = negative, 1 = positive** (the opposite code from slide 6).
+* **Output (label):** Sentiment, **0 = negative, 1 = positive** (the opposite code from the Section 5 dataset).
 * **The output is categorical** (a category, not a quantity) → this is a **classification** problem, specifically **binary** classification (two classes).
 * Which paradigm? Every row has its label → **supervised** learning (Section 9.1).
 * The same five reviews come back in the regression lecture ([Note 03](03-Supervised-Learning-Regression.md)), where **Votes** becomes the output to predict: same data, different problem statement, different task (regression instead of classification). Section 6 above shows the model that lecture learns.
 
-The slide's **Demo-Classification** button links to the professor's Colab notebook ([Google Colab link from the deck](https://colab.research.google.com/drive/15KHj6RVI4O_5LmLipq5fGQdak7nnjVbK#scrollTo=CZdQBVHaL41v); it may need IIIT Dharwad access). The demo was run in the next class: the full walkthrough of this pipeline is **[Note 02](02-ML-Pipeline-Hands-On.md)**.
+The professor's demo is a Colab notebook ([Google Colab link](https://colab.research.google.com/drive/15KHj6RVI4O_5LmLipq5fGQdak7nnjVbK#scrollTo=CZdQBVHaL41v); it may need IIIT Dharwad access). The demo was run in the next class: the full walkthrough of this pipeline is **[Note 02](02-ML-Pipeline-Hands-On.md)**.
 
-### Let's discuss (slide 14)
+### Let's discuss
 
-The deck closes with two reflection questions. Suggested answers you can adapt:
+The lecture closed with two reflection questions. Suggested answers you can adapt:
 
 * **"Where do you see ML fitting into your domain?"** Pick a task with many inputs and no clean rule. Hospital IT: predicting which patients will need a blood transfusion (supervised, labels from past records). Banking: fraud scoring (supervised + anomaly detection). Teaching: grouping students by learning pattern (unsupervised).
 * **"What excites or worries you about this course?"** Excitement: one problem can be attacked in many ways. Worry: labels are costly, models degrade over time (Section 12), and much of the maths is new (Sections 13–16 are the gentle introduction).
 
-Slide 15 is the "Thank You!" slide.
 
 ---
 
 ## 12. Data Drift & Why Models Degrade 🟡
 
-*(Asked in class in part 1, just before slide 7. Kept here, after the pipeline, because it is about what happens after deployment.)*
+*(Asked in class in part 1, just before the paradigms were introduced. Kept here, after the pipeline, because it is about what happens after deployment.)*
 
 A classmate working in a hospital IT team, with ML models in production for blood-transfusion requirement, acute kidney disease and cardiac-arrest prediction, asked: *"The predictions get deteriorating over time. How is data drift and degradation of models generally handled?"*
 
@@ -938,7 +931,7 @@ A cricket coach who learned the game in the 1990s gives advice tuned to Test mat
 
 **Solution:** *"You just can't say that I have developed a model today and it will run forever."* Monitor the deployed model; when it degrades, **retrain** it on recent data, or train it from scratch again, or use **continual learning** (a paradigm in this course). There is **no fixed expiry** (6 months? 1 year?): you find out by monitoring. That is partly why we see model versions (GPT-4, GPT-5…). Even the big LLM makers, who have *"exhausted the data of the whole internet"*, keep retraining in new ways.
 
-### 🔴 Beyond the slides: three kinds of drift
+### 🔴 Three kinds of drift
 
 Notation (only for this table): $`X`$ = the inputs, $`Y`$ = the label. $`P(X)`$ = how often each kind of input appears. $`P(Y \mid X)`$ (read "probability of Y given X") = the true input→label relationship. $`P(Y)`$ = how common each label is.
 
@@ -954,7 +947,7 @@ Notation (only for this table): $`X`$ = the inputs, $`Y`$ = the label. $`P(X)`$ 
 
 ## 13. Each Paradigm as an Optimisation Problem 🟡→🔴
 
-> **Deep dive.** Everything from here to Section 19 goes beyond the Week-1 slides. Read Sections 1–12 first. Each paradigm gets its own lecture later; this section shows, side by side, *what each one is actually trying to do*, which is the cleanest way to answer *"how is paradigm A different from paradigm B?"* in an exam.
+> **Deep dive.** Everything from here to Section 19 goes beyond the Week-1 basics. Read Sections 1–12 first. Each paradigm gets its own lecture later; this section shows, side by side, *what each one is actually trying to do*, which is the cleanest way to answer *"how is paradigm A different from paradigm B?"* in an exam.
 
 ### Everyday picture
 
@@ -1025,9 +1018,9 @@ Three lessons hidden in that one formula:
 * A richer hypothesis class ($`\lvert\mathcal{H}\rvert \uparrow`$) widens the gap: **overfitting** (fitting the training data's quirks instead of the pattern) is the price of flexibility, but it grows only logarithmically.
 * Zero training error says nothing by itself; the bound is what turns training error into a promise about test error. This is the formal version of the professor's "test on data the model has not seen" (Section 7).
 
-#### Worked Example 13.1: ERM learns the "first division" threshold from the slide table
+#### Worked Example 13.1: ERM learns the "first division" threshold from the marks table
 
-**Data (slide 4, Section 3):** totals $`67, 81, 53, 42, 69`$ with divisions $`1, 1, 2, 3, 1`$. Learn the rule "first division if and only if total ≥ t" with 0-1 loss. Here $`\mathcal{H}`$ = all such threshold rules, one per value of $`t`$.
+**Data:** totals $`67, 81, 53, 42, 69`$ with divisions $`1, 1, 2, 3, 1`$. Learn the rule "first division if and only if total ≥ t" with 0-1 loss. Here $`\mathcal{H}`$ = all such threshold rules, one per value of $`t`$.
 
 **Step 1: write the empirical risk for each candidate t.** Three rows (67, 81, 69) are first division; two (53, 42) are not.
 
@@ -1567,7 +1560,7 @@ The method: ask (1) *what is the output, and do we have it for the training exam
 * **Netflix Prize (2006–2009).** Netflix released 100,480,507 ratings that 480,189 users gave to 17,770 movies and offered USD 1,000,000 to the first team that beat its own rating predictor (Cinematch) by 10% in RMSE (root-mean-squared error: the typical size of a prediction error, in stars). On 21 September 2009 the prize went to *BellKor's Pragmatic Chaos*, with a 10.06% improvement. Paradigm view: predicting a star rating from (user, movie) is **supervised regression**; the winning blends relied heavily on **matrix factorisation**, which learns hidden "taste" factors for users and movies, a representation-learning idea close to unsupervised learning.
 * **Business value.** Netflix's own engineers (Gomez-Uribe & Hunt, *ACM Transactions on Management Information Systems*, 2015) reported that recommendations influence about 80% of hours streamed, and estimated that personalisation and recommendations save the company more than USD 1 billion a year by reducing cancellations.
 * **Amazon item-to-item collaborative filtering.** Amazon's 2003 paper (Linden, Smith & York, *IEEE Internet Computing*) described recommending items *similar to what you bought* by computing item–item similarity offline from co-purchase data. In 2017, for its 20th anniversary, *IEEE Internet Computing* chose it as the single paper in its history that had best withstood the "test of time" ([Amazon Science history](https://www.amazon.science/the-history-of-amazons-recommendation-algorithm)). Paradigm view: similarity from co-occurrence, with no explicit labels, is an **unsupervised** signal; modern systems add supervised click-prediction models and **bandit/RL** exploration (showing some new items to learn whether users like them).
-* **Lesson for this course:** one product uses several paradigms. The choice depends on the sub-problem (rating prediction, similarity, exploration), exactly the professor's "problem statement decides". (Slide 7 lists Netflix and Amazon under "daily life".)
+* **Lesson for this course:** one product uses several paradigms. The choice depends on the sub-problem (rating prediction, similarity, exploration), exactly the professor's "problem statement decides".
 
 ### 18.2 A medical model degraded by drift: the Epic Sepsis Model
 
@@ -1598,7 +1591,7 @@ Directly relevant to the class question on hospital models deteriorating over ti
 ### 18.5 UPI and bank fraud detection in India (supervised + unsupervised, under drift)
 
 * **Scale:** NPCI's monthly statistics show UPI crossing 10 billion transactions per month in August 2023 and growing since. Every transaction must be risk-scored within a few hundred milliseconds, which rules out manual review except for a tiny flagged fraction.
-* **Why rules alone fail:** fraud patterns (fake collect requests, QR-code scams, mule accounts) change constantly (concept drift) and depend on interactions among hundreds of signals (device, location, speed of transactions, payee history): exactly Section 4's "high-dimensional, rules hard to define". (Slide 7 lists fraud detection under finance.)
+* **Why rules alone fail:** fraud patterns (fake collect requests, QR-code scams, mule accounts) change constantly (concept drift) and depend on interactions among hundreds of signals (device, location, speed of transactions, payee history): exactly Section 4's "high-dimensional, rules hard to define".
 * **Typical design:** a **supervised** classifier trained on confirmed fraud labels (which arrive with a delay, after complaints and chargebacks), plus **unsupervised** anomaly scores for never-seen patterns, plus hard rules for regulatory limits. In December 2024 the Reserve Bank of India announced *MuleHunter.AI*, an AI/ML model from the Reserve Bank Innovation Hub to help banks detect mule accounts (accounts used to move stolen money).
 * **Class imbalance:** in the widely used public European credit-card dataset (ULB, on Kaggle), only 492 of 284,807 transactions (0.172%) are fraud. A model that never flags anything is 99.83% "accurate", so the field reports precision, recall and PR-AUC instead (Worked Example 15.2).
 * **Drift monitoring:** PSI on the model score and on key features, tracked weekly; alert spikes during festival sales (label drift) are expected and must be told apart from real attacks.
@@ -1607,7 +1600,7 @@ Directly relevant to the class question on hospital models deteriorating over ti
 
 ## 19. Code Walkthrough: the Hands-On Notebook 🟡
 
-📓 **Notebook:** [`code/01_paradigms_hands_on.ipynb`](code/01_paradigms_hands_on.ipynb). It was re-executed from top to bottom for this note; every number in Sections 13–16 and in this section is its output. Figures come from [`code/figures_01.py`](code/figures_01.py). (The professor's own Colab demo for slide 13 is covered in [Note 02](02-ML-Pipeline-Hands-On.md).)
+📓 **Notebook:** [`code/01_paradigms_hands_on.ipynb`](code/01_paradigms_hands_on.ipynb). It was re-executed from top to bottom for this note; every number in Sections 13–16 and in this section is its output. Figures come from [`code/figures_01.py`](code/figures_01.py). (The professor's own Colab demo for the Section 11 case study is covered in [Note 02](02-ML-Pipeline-Hands-On.md).)
 
 ### Part A: one dataset, three paradigms
 
@@ -1685,30 +1678,7 @@ InfoNCE (0.4075 and 0.0028), the chain harmonic solution (0.75, 0.5, 0.25), k-me
 
 ---
 
-## 20. ⚠️ Slide Corrections
-
-Each item was re-checked against the rendered slide images (and, where numbers are involved, in Python). Slide numbers are the deck's footer numbers.
-
-| Where | Says | Correction |
-|---|---|---|
-| Slide 4 (conventional-approach box) | `if(totalMarks>60) first; else if (totalMarks>=45 && totalMarks<60) second; else third` | A total of exactly **60** satisfies neither `> 60` nor `< 60`, so it falls through to **third**. Running the slide's rule: 59.5 → second, **60 → third**, 60.5 → first. Use `totalMarks >= 60` for first and `totalMarks >= 45` for second (Section 3). |
-| Slide 3 | "learn from data without being explicitly program" | typo: "explicitly **programmed**". |
-| Slides 6 vs 13 | slide 6: "Positive (**0**) or Negative (**1**)"; slide 13: "positive (**1**) or negative (**0**)" | not an error in itself (labels are arbitrary codes), but the deck switches convention, and in class the professor described slide 6 with the slide-13 convention. Always state the code (Section 5). |
-| Slide 6, row ID 5 | "Worked well...then stopped working...cheated from Amazon", rating 1, Class **0** | under the slide's own code 0 = positive, but the text and the 1-star rating are clearly negative: most likely a **wrong label** (label noise). |
-| Slide 2 | Duda and Hart, "Pattern Classification", Wiley, 2001 | the 2001 (2nd) edition is by Duda, Hart **and Stork**. |
-| Course plan, p. 4 vs p. 5 | p. 4: weeks 1–6 foundational (supervised … self-supervised), weeks 7–9 advanced (**reinforcement**, transfer, generative), weeks 10–14 emerging (**zero/few-shot**, …), weeks 15–16 final evaluation | p. 5's schedule puts reinforcement learning in **week 6**, zero/one/few-shot in **week 9**, and ends at week 14. The two pages disagree; treat both as tentative (Section 1.2). |
-
-Not errors, but worth knowing:
-
-* The footer counts 15 slides while the PDF has 19 pages, because slide 13 is built up over pages 13–17.
-* Slide 6's sample skips ID 1, and its "DISSAPOINTED" is the reviewer's own spelling (exactly the kind of noise that breaks keyword rules, Section 5).
-* Slide 3's "coined … by MIT alumnus Arthur Samuel in 1959" is the standard account (his 1959 checkers paper); Samuel did study at MIT.
-* Slide 9 is titled "Other Machine Learning Paradigms" but starts by repeating slide 8's three main paradigms (supervised, unsupervised, reinforcement) before the "other" ones. Read it as an overview of all paradigms.
-* Slide 13's five reviews and votes (3, 15, 5, 20, 4) are the same data the regression deck uses from its slide 8 on (Section 6 here; that deck's slide 7 misprints the votes, see [Note 03](03-Supervised-Learning-Regression.md)); the professor said in class that the data were "slightly changed" from slide 6.
-
----
-
-## 21. 🎓 Professor Emphasised
+## 20. 🎓 Professor Emphasised
 
 1. **The fundamental difference:** in ML, the *machine* extracts rules/thresholds; in conventional programming, the *human* writes them.
 2. **Don't use ML if simple hand-coded rules work**: ML comes with large data, labelling and training costs.
@@ -1722,7 +1692,7 @@ Not errors, but worth knowing:
 
 ---
 
-## 22. ⚠️ Common Confusions
+## 21. ⚠️ Common Confusions
 
 | Confusion | Clarification |
 |---|---|
@@ -1732,7 +1702,7 @@ Not errors, but worth knowing:
 | Unsupervised = self-supervised | unsupervised uses the raw data as it is; self-supervised *creates* labels from the data |
 | Self-supervised labels can be wrong | they come from the data itself (the next word), so they are always "correct" for the training task |
 | Faster hardware = better model | hardware affects speed, not *what* is learned |
-| Class 1 always = positive | the encoding is arbitrary; slides 6 and 13 use opposite codes |
+| Class 1 always = positive | the encoding is arbitrary; the datasets of Sections 5 and 11 use opposite codes |
 | "100% training accuracy means the model is right" | the Section 7 tree scored 100% in training and 60% on new students; only unseen data tell the truth |
 | A model trained once works forever | data drift → monitor and retrain |
 | "No drift alarm on inputs means the model is fine" | concept drift changes $`P(Y \mid X)`$ and is invisible to PSI/KS on inputs; you need labels (Section 16.4) |
@@ -1745,7 +1715,7 @@ Not errors, but worth knowing:
 
 ---
 
-## 23. 📝 Exam / Interview Questions
+## 22. 📝 Exam / Interview Questions
 
 <details>
 <summary><b>Q1.</b> Differentiate conventional programming from machine learning with an example.</summary>
@@ -1819,7 +1789,7 @@ Machines only process numbers. (1) Feature engineering: an expert designs numeri
 
 ---
 
-## 24. 📝 Practice Problems
+## 23. 📝 Practice Problems
 
 > 29 problems: 🟢 basic · 🟡 intermediate · 🔴 advanced. Try each before opening the solution. Every number was checked in Python (most also appear in the notebook).
 
@@ -2073,9 +2043,9 @@ Exact: $`V_0 = -11600/1889`$, $`V_1 = -9980/1889`$, $`V_2 = -6380/1889`$. Compar
 </details>
 
 <details>
-<summary><b>P26 🟢 (Code reading).</b> Run slide 4's rule (`> 60` first; `>= 45 && < 60` second; else third) on totals 59.5, 60, 60.5, 45 and 44.9. Which answer is wrong, and how do you fix the rule?</summary>
+<summary><b>P26 🟢 (Code reading).</b> Run the rule (`> 60` first; `>= 45 && < 60` second; else third) on totals 59.5, 60, 60.5, 45 and 44.9. Which answer is wrong, and how do you fix the rule?</summary>
 
-59.5 → second; **60 → third** (60 is neither > 60 nor < 60, so it falls to `else`); 60.5 → first; 45 → second; 44.9 → third. Only 60 is wrong: by the 60%-and-above convention it should be **first**. Fix: `if total >= 60: first elif total >= 45: second else: third` (Section 20). Boundary values are exactly where hand-written rules break.
+59.5 → second; **60 → third** (60 is neither > 60 nor < 60, so it falls to `else`); 60.5 → first; 45 → second; 44.9 → third. Only 60 is wrong: by the 60%-and-above convention it should be **first**. Fix: `if total >= 60: first elif total >= 45: second else: third` (see the Appendix). Boundary values are exactly where hand-written rules break.
 
 </details>
 
@@ -2107,7 +2077,7 @@ Report **71%**: it is measured in the testing phase on unseen data, which is wha
 
 ---
 
-## 25. 🧾 Cheat Sheet
+## 24. 🧾 Cheat Sheet
 
 * **ML** (Samuel, 1959): computers learn patterns from data instead of being explicitly programmed. **Mitchell:** improves at task T, measured by P, with experience E.
 * **Conventional:** data + rules → output. **ML:** data + outputs → rules (the model).
@@ -2130,9 +2100,9 @@ Report **71%**: it is measured in the testing phase on unseen data, which is wha
 
 ---
 
-## 26. 📚 Go Deeper: Curated Links
+## 25. 📚 Go Deeper: Curated Links
 
-**Inside this course:** [Note 02](02-ML-Pipeline-Hands-On.md) (the slide-13 demo, train/test, fine-tuning) · [Note 03](03-Supervised-Learning-Regression.md) (regression) · [Note 04](04-Supervised-Learning-Classification.md) (classification, metrics) · [Note 05](05-Unsupervised-Learning-Clustering.md) (k-means) · [Note 07](07-Semi-Supervised-Learning.md) (label propagation) · [Note 08](08-Active-Learning.md) (active learning) · [Note 09](09-Neural-Networks-and-Self-Supervised-Learning.md) (neural networks, self-supervised datasets) · [Note 10](10-Contrastive-Learning.md) (SimCLR) · [Note 11](11-Transfer-Learning.md) (transfer, embeddings) · [Note 12](12-Transformers-Explained.md) (Transformers, GPT).
+**Inside this course:** [Note 02](02-ML-Pipeline-Hands-On.md) (the Section 11 demo, train/test, fine-tuning) · [Note 03](03-Supervised-Learning-Regression.md) (regression) · [Note 04](04-Supervised-Learning-Classification.md) (classification, metrics) · [Note 05](05-Unsupervised-Learning-Clustering.md) (k-means) · [Note 07](07-Semi-Supervised-Learning.md) (label propagation) · [Note 08](08-Active-Learning.md) (active learning) · [Note 09](09-Neural-Networks-and-Self-Supervised-Learning.md) (neural networks, self-supervised datasets) · [Note 10](10-Contrastive-Learning.md) (SimCLR) · [Note 11](11-Transfer-Learning.md) (transfer, embeddings) · [Note 12](12-Transformers-Explained.md) (Transformers, GPT).
 
 | Topic | Why read it | Link |
 |---|---|---|
@@ -2155,7 +2125,22 @@ Report **71%**: it is measured in the testing phase on unseen data, which is wha
 | Recommendation history | Section 18.1 sources | [Netflix Prize (Wikipedia)](https://en.wikipedia.org/wiki/Netflix_Prize) · [Amazon Science: history of Amazon's recommendation algorithm](https://www.amazon.science/the-history-of-amazons-recommendation-algorithm) |
 | Imbalanced fraud data to practise on | 284,807 transactions, 0.172% fraud | [Kaggle: Credit Card Fraud Detection (ULB)](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) |
 
-**Course textbooks (slide 2):** Duda, Hart & Stork, *Pattern Classification* · Bishop, *PRML* (2006) · Bishop, *Neural Networks for Pattern Recognition* · Yegnanarayana, *Artificial Neural Networks* · Géron, *Hands-On ML* ([code on GitHub](https://github.com/ageron/handson-ml3)) · [scikit-learn docs](https://scikit-learn.org/stable/)
+**Course textbooks:** Duda, Hart & Stork, *Pattern Classification* · Bishop, *PRML* (2006) · Bishop, *Neural Networks for Pattern Recognition* · Yegnanarayana, *Artificial Neural Networks* · Géron, *Hands-On ML* ([code on GitHub](https://github.com/ageron/handson-ml3)) · [scikit-learn docs](https://scikit-learn.org/stable/)
+
+---
+
+## Appendix: Errors in the Class Slides
+
+Each item was re-checked against the rendered slides (and, where numbers are involved, in Python). Slide numbers are the deck's footer numbers.
+
+* **Slide 4, division rule.** The slide's code is `if(totalMarks>60) first; else if (totalMarks>=45 && totalMarks<60) second; else third`. A total of exactly **60** satisfies neither `> 60` nor `< 60`, so it falls through to **third** (59.5 gives second, **60 gives third**, 60.5 gives first). Correct: `totalMarks >= 60` for first and `totalMarks >= 45` for second (Section 3).
+* **Slide 3, typo.** "learn from data without being explicitly program" should read "explicitly **programmed**".
+* **Slides 6 and 13, opposite label codes.** Slide 6 says "Positive (**0**) or Negative (**1**)"; slide 13 says "positive (**1**) or negative (**0**)". Labels are arbitrary codes, but the deck switches convention (and in class the professor described slide 6 with the slide-13 convention). Always state the code (Section 5).
+* **Slide 6, row ID 5.** "Worked well...then stopped working...cheated from Amazon" has rating 1 and Class **0**; under the slide's own code 0 = positive, but the text and the 1-star rating are clearly negative: most likely a **wrong label** (label noise).
+* **Slide 2, textbook.** Duda and Hart, "Pattern Classification" (Wiley, 2001) is by Duda, Hart **and Stork**.
+* **Course plan, p. 4 vs p. 5.** p. 4 puts reinforcement learning in weeks 7-9 and zero/few-shot learning in weeks 10-14 (final evaluation weeks 15-16); p. 5's schedule puts reinforcement learning in **week 6**, zero/one/few-shot in **week 9**, and ends at week 14. The two pages disagree; treat both as tentative (Section 1.2).
+* **Slide 9, title.** It is titled "Other Machine Learning Paradigms" but starts by repeating slide 8's three main paradigms before the "other" ones.
+* **Regression deck, slide 7 (minor).** It misprints the votes of the five reviews used in Section 11 (3, 15, 5, 20, 4); see [Note 03](03-Supervised-Learning-Regression.md).
 
 ---
 ⬅️ [MLP Index](README.md) · ➡️ [02 · ML Pipeline Hands-On](02-ML-Pipeline-Hands-On.md)

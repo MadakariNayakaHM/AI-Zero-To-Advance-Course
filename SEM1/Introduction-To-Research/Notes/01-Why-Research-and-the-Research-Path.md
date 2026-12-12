@@ -49,7 +49,7 @@
 **Part C · Revision**
 
 29. [Professor Emphasised](#29--professor-emphasised)
-30. [Common Misconceptions](#30--common-misconceptions)
+30. [Common Misconceptions](#30-️-common-misconceptions)
 31. [Reflection / Exam Questions](#31--reflection--exam-questions)
 32. [Practice Problems](#32--practice-problems)
 33. [Cheat Sheet & Class-Note Template](#33--cheat-sheet--class-note-template)

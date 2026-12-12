@@ -33,7 +33,7 @@
 17. [Manual Errata](#17-%EF%B8%8F-manual-errata)
 18. [Common Confusions](#18--common-confusions)
 19. [Quiz-Style Questions](#19--quiz-style-questions)
-20. [Practice Problems](#20--practice-problems)
+20. [Practice Problems](#20-️-practice-problems)
 21. [Cheat Sheet](#21--cheat-sheet)
 22. [Go Deeper](#22--go-deeper)
 
